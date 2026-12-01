@@ -209,6 +209,7 @@ export function validateMetar(metarText, expectedIcao) {
 
   return {
     text: report.replace(/^(?:METAR|SPECI)\s+/i, ''),
+    observedAt: reportDate.getTime(),
     ageMinutes
   };
 }
@@ -228,7 +229,7 @@ export function validateLatestMetar(metarText, expectedIcao) {
   for (const report of stationReports) {
     try {
       const validatedMetar = validateMetar(report, expectedIcao);
-      if (!latestMetar || validatedMetar.ageMinutes < latestMetar.ageMinutes) {
+      if (!latestMetar || validatedMetar.observedAt >= latestMetar.observedAt) {
         latestMetar = validatedMetar;
       }
     } catch (error) {

@@ -190,7 +190,13 @@ test('METAR validation rejects station mismatch, stale observations and invalid 
   expect(result.invalidTime).toContain('invalid observation time');
 });
 
-test('latest MET Norway report selects the freshest valid report for the requested station', async ({ page }) => {
+test('latest MET Norway report selects the freshest valid report for the requested station', {
+  annotation: [
+    { type: 'catalog-input', description: 'METAR-rapporter för ESSA med olika ålder, en nyare rapport för EFHK och en för gammal ESSA-rapport.' },
+    { type: 'catalog-pass', description: 'Den nyaste giltiga ESSA-rapporten väljs och den gamla rapporten avvisas.' },
+    { type: 'catalog-purpose', description: 'Verifierar val av aktuell rapport för rätt station.' },
+  ],
+}, async ({ page }) => {
   await openApp(page, 'SE-LTL');
   const older = makeTafmetarReport('ESSA', 45, '01003KT');
   const latest = makeTafmetarReport('ESSA', 6, '33008KT');
@@ -216,7 +222,31 @@ test('latest MET Norway report selects the freshest valid report for the request
   expect(result.staleError).toContain('too old');
 });
 
-test('MET Norway is tried first and its newest report is used without fallback', async ({ page }) => {
+test('a later corrected MET Norway report replaces the original when timestamps match', {
+  annotation: [
+    { type: 'catalog-input', description: 'Corrected ESSA METAR has the same observation time as the original report.' },
+    { type: 'catalog-pass', description: 'The corrected report wind is selected over the original report wind.' },
+    { type: 'catalog-purpose', description: 'Ensures a correction with the same timestamp is not ignored.' },
+  ],
+}, async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  const original = makeTafmetarReport('ESSA', 6, '01003KT');
+  const correction = original.replace(' 01003KT', ' COR 33008KT');
+  const selected = await page.evaluate((reports) =>
+    BeechcraftApp.results.validateLatestMetar(reports, 'ESSA'),
+  `${original}\n${correction}`);
+
+  expect(selected.text).toContain('COR 33008KT');
+  expect(selected.text).not.toContain('01003KT');
+});
+
+test('MET Norway is tried first and its newest report is used without fallback', {
+  annotation: [
+    { type: 'catalog-input', description: 'MET Norway svarar med två giltiga ESSA-rapporter; reservkällorna är tillgängliga.' },
+    { type: 'catalog-pass', description: 'MET Norway anropas först, den nyaste rapporten visas och inga reservkällor anropas.' },
+    { type: 'catalog-purpose', description: 'Verifierar källprioritet och val av senaste METAR.' },
+  ],
+}, async ({ page }) => {
   const requests = [];
   await page.route('https://api.met.no/**', (route) => {
     requests.push('MET Norway');
@@ -251,7 +281,13 @@ test('MET Norway is tried first and its newest report is used without fallback',
   expect(requests).not.toContain('Netlify Proxy');
 });
 
-test('stale MET Norway data and an invalid Worker report fall through to Netlify', async ({ page }) => {
+test('stale MET Norway data and an invalid Worker report fall through to Netlify', {
+  annotation: [
+    { type: 'catalog-input', description: 'En för gammal MET Norway-rapport, en Worker-rapport för fel station och en giltig Netlify-rapport.' },
+    { type: 'catalog-pass', description: 'Källorna prövas i ordning och den giltiga Netlify-rapporten visas.' },
+    { type: 'catalog-purpose', description: 'Verifierar reservkällor när tidigare METAR-svar är ogiltiga.' },
+  ],
+}, async ({ page }) => {
   const requests = [];
   await page.route('https://api.met.no/**', (route) => {
     requests.push('MET Norway');
