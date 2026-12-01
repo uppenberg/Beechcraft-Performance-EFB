@@ -162,10 +162,14 @@ export async function fetchMetarText(targetUrl, sourceName) {
   }
 }
 
+function matchesMetarStation(report, expectedIcao) {
+  const stationMatch = report.match(/^(?:(?:METAR|SPECI)\s+)?([A-Z]{4})\b/i);
+  return stationMatch?.[1].toUpperCase() === expectedIcao;
+}
+
 export function validateMetar(metarText, expectedIcao) {
   const report = metarText.split(/\r?\n/).map(line => line.trim()).find(Boolean) || '';
-  const stationMatch = report.match(/^(?:(?:METAR|SPECI)\s+)?([A-Z]{4})\b/i);
-  if (!stationMatch || stationMatch[1].toUpperCase() !== expectedIcao) {
+  if (!matchesMetarStation(report, expectedIcao)) {
     throw new Error(`METAR station does not match ${expectedIcao}`);
   }
 
@@ -214,10 +218,7 @@ export function validateLatestMetar(metarText, expectedIcao) {
     .split(/\r?\n/)
     .map(line => line.trim().replace(/=+$/, '').trim())
     .filter(Boolean)
-    .filter(report => {
-      const stationMatch = report.match(/^(?:(?:METAR|SPECI)\s+)?([A-Z]{4})\b/i);
-      return stationMatch?.[1].toUpperCase() === expectedIcao;
-    });
+    .filter(report => matchesMetarStation(report, expectedIcao));
   if (stationReports.length === 0) {
     throw new Error(`No METAR report found for ${expectedIcao}`);
   }
