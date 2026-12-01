@@ -11,3 +11,8 @@
 /referencefiles/Citation 560 Excel.pdf
 /referencefiles/Section 7 - Advisory Information.pdf
 /test-results-node/
+GLOSSARY.md
+.gitignore
+outputs/ESNU-C56X-fallback-utkast.pdf
+outputs/esnu-capture.json
+outputs/ESNU-C56X-fallback-utkast.html
