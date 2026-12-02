@@ -674,14 +674,17 @@
             <section class="card dispatch-presets" aria-labelledby="dispatch-presets-title">
                 <h3 id="dispatch-presets-title">Saved Dispatch presets</h3>
                 <fieldset id="dispatch-preset-controls" aria-label="Dispatch presets">
+                <div class="dispatch-preset-select-row">
                 <div class="dispatch-preset-search">
                     <label for="dispatch-preset-search">Find a preset</label>
                     <input id="dispatch-preset-search" type="text" placeholder="Search presets" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="grid" aria-expanded="false" aria-controls="dispatch-preset-search-results">
-                    <div id="dispatch-preset-search-results" class="dispatch-preset-search-results" role="grid" aria-label="Matching presets" hidden></div>
+                    <div id="dispatch-preset-search-results" class="dispatch-preset-search-results" role="listbox" aria-label="Matching presets" hidden></div>
+                </div>
+                <button type="button" id="dispatch-preset-delete" disabled>Delete selected preset</button>
                 </div>
                 <p class="dispatch-preset-hint">Local presets can be edited or deleted. Central presets are read-only.</p>
-                <button type="button" id="dispatch-preset-new">Save current airports as new preset</button>
-                <button type="button" id="dispatch-preset-delete" disabled>Delete selected preset</button>
+                    <button type="button" id="dispatch-preset-clear">Clear preset</button>
+                    <button type="button" id="dispatch-preset-new">Save current airports as new preset</button>
                 <p id="dispatch-preset-error" role="alert" hidden></p>
                 </fieldset>
             </section>

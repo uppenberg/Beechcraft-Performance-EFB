@@ -18,6 +18,32 @@ test('selects only passing runways and ignores informational EM Return', catalog
   expect(selectDispatchDeparture([{ runway: '05', headwind: 0, checks: [] }])).toBeNull();
 });
 
+test('runway selection handles zero and rejects invalid performance metrics', catalog(
+  'Passing runway candidates include zero, negative, and non-finite performance values, ties, and an empty collection.',
+  'Zero is accepted as a valid metric, negative or non-finite landing distances are excluded, ties resolve consistently, and empty inputs return no selection.',
+  'Verify runway selection boundaries and deterministic tie handling.'), async () => {
+  const { selectDispatchDeparture, selectDispatchLanding } = await import('../../js/dispatch-core.js');
+  const checks = [{ status: 'green' }];
+  const departure = selectDispatchDeparture([
+    { runway: '02', intersection: 'B', headwind: 0, checks },
+    { runway: '01', intersection: 'A', headwind: 0, checks },
+    { runway: '03', headwind: -5, checks },
+    { runway: '04', headwind: Number.NaN, checks },
+  ]);
+  const landing = selectDispatchLanding([
+    { runway: '02', distance: 0, checks },
+    { runway: '01', distance: 0, checks },
+    { runway: '03', distance: -1, checks },
+    { runway: '04', distance: Number.POSITIVE_INFINITY, checks },
+  ]);
+
+  expect(departure).toMatchObject({ runway: '01', intersection: 'A', headwind: 0 });
+  expect(landing).toMatchObject({ runway: '01', distance: 0 });
+  expect(selectDispatchDeparture([])).toBeNull();
+  expect(selectDispatchLanding([])).toBeNull();
+  expect(selectDispatchLanding([{ runway: '05', distance: -1, checks }])).toBeNull();
+});
+
 test('landing requires both wind cases and leaves original weather unchanged', catalog('Two runway candidates under probable and zero-wind conditions.', 'Each case selects its shortest passing runway and both must pass.', 'Verify independent landing cases.'), async () => {
   const { calculateDispatchLocation } = await import('../../js/dispatch-core.js');
   const location = { kind: 'landing', weather: { windDir: '270', windSpeed: '20' } };
@@ -109,6 +135,7 @@ test('update fetches selected locations, allows an empty second alternate and re
   });
   expect(alternateResult.results[3].entered).toBe(true);
   expect(alternateResult.results[3].passed).toBe(false);
+  expect(alternateResult.results[3].error).toBe('Airport or runway data unavailable.');
   expect(alternateResult.passed).toBe(false);
   let release;
   const waiting = new Promise((resolve) => { release = resolve; });
@@ -117,4 +144,55 @@ test('update fetches selected locations, allows an empty second alternate and re
   release({ windDir: '20', windSpeed: '8' });
   expect(await pending).toBeNull();
   expect(state.getResult()).toBeNull();
+});
+
+test('update normalizes ICAO values and rejects malformed or unavailable locations independently', catalog(
+  'Locations include whitespace and lowercase ICAO, malformed Unicode input, invalid mass, missing runways, and a weather service failure.',
+  'Valid ICAOs are normalized; each failed location reports an error without blocking other locations or publishing a passing overall result.',
+  'Verify Dispatch input boundaries and per-location failure isolation.'), async () => {
+  const { createDispatchCalculationState, updateDispatchCalculations } = await import('../../js/dispatch-core.js');
+  const state = createDispatchCalculationState();
+  const locations = [
+    { icao: ' essa ', kind: 'departure', weather: {}, setup: {} },
+    { icao: 'ÅSSA', kind: 'landing', weather: {}, setup: {} },
+    { icao: 'ESGG', kind: 'landing', invalidMass: true, weather: {}, setup: {} },
+    { icao: 'ESMS', kind: 'landing', useMetar: true, weather: {}, setup: {} },
+  ];
+  const requested = [];
+  const result = await updateDispatchCalculations(state, locations, {
+    getRunways: (icao) => ['ESSA', 'ESMS'].includes(icao) ? ['09'] : [],
+    fetchWeather: async (icao) => { requested.push(icao); throw new Error('weather timeout'); },
+    evaluate: async (_location, runway) => ({ runway, headwind: 0, distance: 0, checks: [{ status: 'green' }] }),
+  });
+
+  expect(result.locations[0].icao).toBe('ESSA');
+  expect(result.results[0].passed).toBe(true);
+  expect(result.results[1].error).toBe('Enter a valid ICAO.');
+  expect(result.results[2].error).toBe('Enter a mass within the aircraft range.');
+  expect(result.results[3].error).toBe('weather timeout');
+  expect(requested).toEqual(['ESMS']);
+  expect(result.passed).toBe(false);
+  expect(state.getResult()).toBe(result);
+  expect(locations[0].icao).toBe(' essa ');
+});
+
+test('empty required locations fail while an empty second alternate remains optional', catalog(
+  'Only departure and destination are entered; both alternate locations are empty.',
+  'The unentered Alternate 2 passes as optional while the missing required Alternate 1 prevents overall success.',
+  'Verify required and optional Dispatch location rules.'), async () => {
+  const { createDispatchCalculationState, updateDispatchCalculations } = await import('../../js/dispatch-core.js');
+  const state = createDispatchCalculationState();
+  const locations = ['ESSA', 'ESGG', '', ''].map((icao, index) => ({
+    icao, kind: index ? 'landing' : 'departure', weather: {}, setup: {},
+  }));
+  const result = await updateDispatchCalculations(state, locations, {
+    getRunways: () => ['09'],
+    fetchWeather: async () => { throw new Error('Manual weather should not be fetched'); },
+    evaluate: async (_location, runway) => ({ runway, headwind: 0, distance: 0, checks: [{ status: 'green' }] }),
+  });
+
+  expect(result.results.map((entry) => entry.entered)).toEqual([true, true, false, false]);
+  expect(result.results[2].passed).toBe(false);
+  expect(result.results[3].passed).toBe(true);
+  expect(result.passed).toBe(false);
 });

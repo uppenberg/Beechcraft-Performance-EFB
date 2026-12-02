@@ -95,6 +95,7 @@ export async function updateDispatchCalculations(state, locations, services) {
     try {
       if (!/^[A-Z0-9]{4}$/.test(location.icao)) throw new Error('Enter a valid ICAO.');
       if (location.invalidMass) throw new Error('Enter a mass within the aircraft range.');
+      if (location.scheduleError) throw new Error(location.scheduleError);
       const runways = services.getRunways(location.icao, location.kind);
       if (!runways.length) throw new Error('Airport or runway data unavailable.');
       const weather = location.useMetar || location.useTaf
@@ -244,16 +245,28 @@ function tafInterval(reference, parts, target = null) {
   return candidates.sort((a, b) => Math.abs(a.start - reference) - Math.abs(b.start - reference))[0] || null;
 }
 
-export function resolveDispatchForecastTime(time, now = new Date()) {
+export function resolveDispatchForecastTime(time, flightDate) {
   const parse = (value) => {
     const match = String(value || '').match(/^([01]\d|2[0-3]):([0-5]\d)$/);
     return match ? Number(match[1]) * 60 + Number(match[2]) : null;
   };
   const selectedMinutes = parse(time);
-  if (selectedMinutes === null || !Number.isFinite(now.getTime())) return null;
-  const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const day = flightDate instanceof Date && Number.isFinite(flightDate.getTime())
+    ? flightDate.toISOString().slice(0, 10) : flightDate;
+  if (selectedMinutes === null || !/^\d{4}-\d{2}-\d{2}$/.test(day || '')) return null;
+  const date = new Date(`${day}T00:00:00Z`);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
   date.setUTCMinutes(selectedMinutes);
   return date;
+}
+
+export function addDispatchDateTime(flightDate, time, triptime) {
+  const start = resolveDispatchForecastTime(time, flightDate);
+  const duration = String(triptime || '').match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+  if (!start || !duration) return null;
+  start.setUTCMinutes(start.getUTCMinutes() + Number(duration[1]) * 60 + Number(duration[2]));
+  const iso = start.toISOString();
+  return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
 }
 
 function tafWind(text, source) {

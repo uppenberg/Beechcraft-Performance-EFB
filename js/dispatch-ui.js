@@ -1,6 +1,6 @@
 import { AIRCRAFT_MODELS, AIRCRAFT_TYPE_BY_REGISTRATION, AIRPORT_LOOKUP_CELLS_BY_PAGE, AppState, CELL_MAPPING, TAKEOFF_RESULT_COLUMN_BY_FLAPS } from './app-state.js';
 import { airportCellValue, evaluateC56xTakeoffRunwayAvailability, getAirportLookupCellValue, getAirportRows, getC56xEngineOutClimbPath, getLandingAirportRecord, getRunwayHeading, getRunwayRows, getSelectedAirportRecord, handleAirportIcaoKeydown, persistAirportSelection, refreshRunwaySuggestionSelection, showAirportIcaoSuggestions, switchTab, syncAirportControls, updateCustomAirportData } from './airport-ui.js';
-import { addDispatchTriptime, createDispatchCalculationState, deleteDispatchPreset, latestTafReport, normalizeDispatchPreset, parseTafAtTime, readDispatchPresets, resolveDispatchForecastTime, resolveDispatchPresetTimes, saveDispatchPreset, updateDispatchCalculations, validateDispatchPreset } from './dispatch-core.js';
+import { addDispatchDateTime, addDispatchTriptime, createDispatchCalculationState, deleteDispatchPreset, latestTafReport, normalizeDispatchPreset, parseTafAtTime, readDispatchPresets, resolveDispatchForecastTime, resolveDispatchPresetTimes, saveDispatchPreset, updateDispatchCalculations, validateDispatchPreset } from './dispatch-core.js';
 import { getRunwayWindComponents, hasRequiredTakeoffInputs } from './performance-inputs.js';
 import { finiteNumber, windLimitStatus } from './performance-limits.js';
 import { MetarWeather } from './metar-weather.js';
@@ -62,14 +62,13 @@ function addHour(time) {
   return addDispatchTriptime(time);
 }
 
-function initialTimes() {
-  const now = new Date();
+function initialTimes(now = new Date()) {
   const etd = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}`;
   const destination = addHour(etd);
   return [etd, destination, addHour(destination), addHour(destination)];
 }
 
-function renderCard(name, index, model, time) {
+function renderCard(name, index, model, time, date) {
   const departure = index === 0;
   const c56x = model === AIRCRAFT_MODELS.C56X;
   const range = model.massRanges[departure ? 'takeoff' : 'landing'];
@@ -78,8 +77,13 @@ function renderCard(name, index, model, time) {
   return `<article class="card dispatch-card" data-index="${index}">
     <h3>${name}${index === 3 ? ' (optional)' : ''}</h3>
     <label>ICAO <span class="icao-autocomplete"><input id="dispatch-${index}-icao" data-field="icao" type="text" maxlength="4" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dispatch-${index}-suggestions"><span id="dispatch-${index}-suggestions" class="icao-suggestions" role="listbox" hidden></span></span></label>
-    <label>${departure ? 'ETD' : 'ETA'} (UTC) <input data-field="time" type="time" value="${time}"></label>
-    <div class="dispatch-weather-heading"><span>Weather</span><label class="dispatch-metar-toggle"><input data-field="useMetar" name="dispatch-${index}-weather" type="radio" ${departure ? 'checked' : ''}> METAR</label><label class="dispatch-metar-toggle"><input data-field="useTaf" name="dispatch-${index}-weather" type="radio" ${departure ? '' : 'checked'}> TAF</label><label class="dispatch-metar-toggle"><input data-field="useManual" name="dispatch-${index}-weather" type="radio"> Manual</label></div>
+    <label>${departure ? 'Departure' : 'Arrival'} date (UTC) <input data-field="date" type="date" value="${date}"></label>
+    <small data-schedule-note></small>
+    ${departure ? '<p data-date-review hidden>Saved flight dates were not recorded. Review all UTC dates, then <button type="button" data-confirm-dates>Confirm flight dates</button>.</p>' : ''}
+    <label>${departure ? 'ETD' : 'ETA'} (UTC) ${departure
+      ? `<span class="dispatch-now-row"><input data-field="time" type="time" value="${time}"><button type="button" data-use-now>Now</button></span>`
+      : `<input data-field="time" type="time" value="${time}">`}</label>
+    <div class="dispatch-weather-heading"><span>Weather</span>${index >= 2 ? '<strong>TAF only</strong><input data-field="useMetar" type="hidden"><input data-field="useTaf" type="hidden" value="true"><input data-field="useManual" type="hidden">' : `<label class="dispatch-metar-toggle"><input data-field="useMetar" name="dispatch-${index}-weather" type="radio" ${departure ? 'checked' : ''}> METAR</label><label class="dispatch-metar-toggle"><input data-field="useTaf" name="dispatch-${index}-weather" type="radio" ${departure ? '' : 'checked'}> TAF</label><label class="dispatch-metar-toggle"><input data-field="useManual" name="dispatch-${index}-weather" type="radio"> Manual</label>`}</div>
     <div class="dispatch-metar-row">
       <div class="dispatch-metar-title"><span>METAR:</span><button type="button" data-update-metar>Update</button></div>
       <span id="dispatch-${index}-metar-display" class="metar-display-line">-</span>
@@ -109,13 +113,70 @@ function renderCard(name, index, model, time) {
   </article>`;
 }
 
+function getWeatherMode(card) {
+  if (Number(card.dataset.index) >= 2) return 'useTaf';
+  return ['useMetar', 'useTaf', 'useManual'].find((field) =>
+    card.querySelector(`[data-field="${field}"]`).checked) || 'useManual';
+}
+
 function setWeatherMode(card) {
-  const useMetar = card.querySelector('[data-field="useMetar"]').checked;
-  const useTaf = card.querySelector('[data-field="useTaf"]').checked;
+  const index = Number(card.dataset.index);
+  if (index >= 2) {
+    card.querySelector('[data-field="useTaf"]').checked = true;
+    card.querySelector('[data-field="useMetar"]').checked = false;
+    card.querySelector('[data-field="useManual"]').checked = false;
+  }
+  const useMetar = getWeatherMode(card) === 'useMetar';
+  const useTaf = getWeatherMode(card) === 'useTaf';
   card.querySelectorAll('.dispatch-weather input').forEach((input) => { input.readOnly = useMetar || useTaf; });
   card.querySelector('[data-update-metar]').disabled = !useMetar && !useTaf;
   card.querySelector('.dispatch-taf-row').hidden = !useTaf;
   card.querySelector('.dispatch-weather-panel').open = !useMetar && !useTaf;
+}
+
+function showScheduleNotes(root) {
+  const cards = [...root.querySelectorAll('.dispatch-card')];
+  cards[0].querySelector('[data-date-review]').hidden = root.dataset.dateReviewRequired !== 'true';
+  const instant = (card) => resolveDispatchForecastTime(card.querySelector('[data-field="time"]').value,
+    card.querySelector('[data-field="date"]').value);
+  cards.forEach((card, index) => {
+    const target = instant(card);
+    const parent = index ? instant(cards[index === 1 ? 0 : 1]) : null;
+    const today = new Date().toISOString().slice(0, 10);
+    card.querySelector('[data-schedule-note]').textContent = !target ? 'Enter a UTC date and time.'
+      : parent && target < parent ? 'ETA precedes the preceding leg. Review the date and time.'
+        : target.toISOString().slice(0, 10) < today ? 'Saved flight date is in the past. Review before use.' : '';
+  });
+}
+
+function syncAutomaticSchedule(root) {
+  const cards = [...root.querySelectorAll('.dispatch-card')];
+  cards.slice(1).forEach((card, offset) => {
+    if (card.dataset.etaAutomatic === 'false') return;
+    const parent = cards[offset === 0 ? 0 : 1];
+    const arrival = addDispatchDateTime(parent.querySelector('[data-field="date"]').value,
+      parent.querySelector('[data-field="time"]').value, card.dataset.etaTriptime || '01:00');
+    card.querySelector('[data-field="date"]').value = arrival?.date || '';
+    if (arrival) card.querySelector('[data-field="time"]').value = arrival.time;
+  });
+  showScheduleNotes(root);
+}
+
+// Old drafts contain clock times only. Suggest a sequential date assignment,
+// but require review rather than silently treating that assumption as verified.
+function assignLegacyDates(root, saved) {
+  const cards = [...root.querySelectorAll('.dispatch-card')];
+  cards.slice(1).forEach((card, offset) => {
+    if (saved[offset + 1]?.date) return;
+    const parent = cards[offset === 0 ? 0 : 1];
+    const parentDate = parent.querySelector('[data-field="date"]').value;
+    const parentTime = parent.querySelector('[data-field="time"]').value;
+    const time = card.querySelector('[data-field="time"]').value;
+    const candidate = resolveDispatchForecastTime(time, parentDate);
+    const preceding = resolveDispatchForecastTime(parentTime, parentDate);
+    if (candidate && preceding && candidate < preceding) candidate.setUTCDate(candidate.getUTCDate() + 1);
+    card.querySelector('[data-field="date"]').value = candidate?.toISOString().slice(0, 10) || '';
+  });
 }
 
 function setManualEtaStyle(input, manual) {
@@ -135,8 +196,9 @@ function saveDispatchInputs() {
   try {
     const cards = [...document.querySelectorAll('.dispatch-card')].map((card) =>
       ({ ...Object.fromEntries([...card.querySelectorAll('[data-field]')].map((control) => [
-        control.dataset.field, control.type === 'radio' ? control.checked : control.value,
+        control.dataset.field, ['useMetar', 'useTaf', 'useManual'].includes(control.dataset.field) ? getWeatherMode(card) === control.dataset.field : control.value,
       ])), etaAutomatic: card.dataset.etaAutomatic !== 'false', etaTriptime: card.dataset.etaTriptime || '01:00',
+      dateReviewRequired: document.getElementById('dispatch-locations').dataset.dateReviewRequired === 'true',
       manualEtaFields: [...card.querySelectorAll('[data-manual-eta="true"]')].map((control) => control.dataset.field) }));
     localStorage.setItem(dispatchInputsKey(), JSON.stringify(cards));
     status.hidden = true;
@@ -154,6 +216,7 @@ function restoreDispatchInputs(root) {
   try {
     const saved = JSON.parse(localStorage.getItem(dispatchInputsKey()) || 'null');
     if (!Array.isArray(saved) || saved.length !== names.length) return false;
+    root.dataset.dateReviewRequired = String(saved.some((values) => !values?.date || values.dateReviewRequired));
     root.querySelectorAll('.dispatch-card').forEach((card, index) => {
       const values = saved[index];
       if (!values || typeof values !== 'object') return;
@@ -180,6 +243,8 @@ function restoreDispatchInputs(root) {
         ? values.manualEtaFields.includes('time') : values.etaAutomatic === false);
       setWeatherMode(card);
     });
+    if (root.dataset.dateReviewRequired === 'true') assignLegacyDates(root, saved);
+    showScheduleNotes(root);
     return true;
   } catch (error) {
     console.warn('Could not restore Dispatch inputs:', error);
@@ -196,10 +261,14 @@ function getLocations() {
     const read = (field) => card.querySelector(`[data-field="${field}"]`)?.value || '';
     return {
       icao: read('icao'), kind: index === 0 ? 'departure' : 'landing',
-      time: read('time'),
+      time: read('time'), date: read('date'),
+      forecastTarget: resolveDispatchForecastTime(read('time'), read('date'))?.toISOString(),
+      scheduleError: document.getElementById('dispatch-locations').dataset.dateReviewRequired === 'true'
+        ? 'Review and confirm the saved flight dates.'
+        : !resolveDispatchForecastTime(read('time'), read('date')) ? 'Enter a valid UTC date and time.' : '',
       maxDesignLandingWeight: model.maxDesignLandingWeightLb,
-      useMetar: card.querySelector('[data-field="useMetar"]').checked,
-      useTaf: card.querySelector('[data-field="useTaf"]').checked,
+      useMetar: getWeatherMode(card) === 'useMetar',
+      useTaf: getWeatherMode(card) === 'useTaf',
       invalidMass: !card.querySelector('[data-field="mass"]').validity.valid || !read('mass'),
       weather: Object.fromEntries(['windDir', 'windSpeed', 'oat', 'qnh'].map((key) => [key, read(key)])),
       setup: Object.fromEntries(['mass', 'rwcc', 'flaps', 'antiIce', 'reversers', 'deice', 'technique'].map((key) => [key, read(key)])),
@@ -262,9 +331,11 @@ function initPresets(root, model) {
   function load(preset) {
     try { validateDispatchPreset(preset, (icao) => getAirportRows(icao).length > 0); }
     catch (failure) { showError(error, failure.message || 'Preset airport data is unavailable.'); return false; }
+    const selectedDate = root.querySelector('[data-field="date"]').value;
     const defaults = initialTimes();
     const { times: loadedTimes, triptimes, automatic } = resolveDispatchPresetTimes(preset, defaults[0]);
-    root.innerHTML = names.map((name, index) => renderCard(name, index, model, loadedTimes[index])).join('');
+    root.innerHTML = names.map((name, index) => renderCard(name, index, model, loadedTimes[index], selectedDate)).join('');
+    root.querySelectorAll('.dispatch-card').forEach(setWeatherMode);
     presetFields.forEach((field, index) => { root.querySelector(`#dispatch-${index}-icao`).value = preset[field]; });
     root.querySelectorAll('.dispatch-card').forEach((card, index) => {
       if (index) {
@@ -272,6 +343,7 @@ function initPresets(root, model) {
         card.dataset.etaTriptime = triptimes[index - 1];
       }
     });
+    syncAutomaticSchedule(root);
     saveDispatchInputs();
     clearResults();
     scheduleAutomaticUpdate();
@@ -289,6 +361,25 @@ function initPresets(root, model) {
       closeSearch();
       updateActions();
     }
+  }
+  function clearPreset() {
+    const cards = [...root.querySelectorAll('.dispatch-card')];
+    cards.forEach((card, index) => {
+      card.querySelector('[data-field="icao"]').value = '';
+      if (index > 0) {
+        card.dataset.etaAutomatic = 'true';
+        card.dataset.etaTriptime = '01:00';
+        const time = card.querySelector('[data-field="time"]');
+        setManualEtaStyle(time, false);
+      }
+    });
+    search.value = '';
+    showError(error, '');
+    closeSearch();
+    syncAutomaticSchedule(root);
+    saveDispatchInputs();
+    clearResults();
+    scheduleAutomaticUpdate();
   }
   function selectedLocal() {
     const name = search.value.trim().toUpperCase();
@@ -311,23 +402,24 @@ function initPresets(root, model) {
       row.className = 'dispatch-preset-search-row';
       row.setAttribute('role', 'row');
       row.setAttribute('aria-selected', 'false');
-      const option = document.createElement('div');
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.id = `dispatch-preset-option-${index}`;
       option.className = 'dispatch-preset-search-option';
-      option.setAttribute('role', 'gridcell');
+      option.setAttribute('role', 'option');
       option.textContent = `${entry.preset.name}${entry.central ? ' · CENTRAL' : ' · LOCAL'}`;
-      option.addEventListener('pointerdown', (event) => event.preventDefault());
+      option.addEventListener('mousedown', (event) => event.preventDefault());
       option.addEventListener('click', () => chooseMatch(entry));
       row.append(option);
       if (!entry.central) {
         const cell = document.createElement('div');
-        cell.setAttribute('role', 'gridcell');
         const edit = document.createElement('button');
         edit.type = 'button';
         edit.disabled = !centralLoaded;
         edit.className = 'dispatch-preset-search-edit';
         edit.textContent = '✎';
         edit.setAttribute('aria-label', `Edit ${entry.preset.name}`);
-        edit.addEventListener('pointerdown', (event) => event.preventDefault());
+        edit.addEventListener('mousedown', (event) => event.preventDefault());
         edit.addEventListener('click', () => {
           search.value = entry.preset.name;
           closeSearch();
@@ -351,9 +443,6 @@ function initPresets(root, model) {
   search.addEventListener('focus', renderMatches);
   search.addEventListener('input', renderMatches);
   search.addEventListener('blur', (event) => { if (!searchResults.contains(event.relatedTarget)) closeSearch(); });
-  searchResults.addEventListener('focusout', (event) => {
-    if (event.relatedTarget !== search && !searchResults.contains(event.relatedTarget)) closeSearch();
-  });
   search.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') { closeSearch(); return; }
     if (event.key === 'Enter' && !searchResults.hidden && matches.length) {
@@ -367,8 +456,8 @@ function initPresets(root, model) {
     if (!matches.length) return;
     highlighted = event.key === 'ArrowDown' ? (highlighted + 1) % matches.length
       : (highlighted <= 0 ? matches.length - 1 : highlighted - 1);
-    searchResults.querySelectorAll('[role="row"]').forEach((row, index) => row.setAttribute('aria-selected', String(index === highlighted)));
-    search.setAttribute('aria-activedescendant', `dispatch-preset-match-${highlighted}`);
+    searchResults.querySelectorAll('.dispatch-preset-search-option').forEach((option, index) => option.setAttribute('aria-selected', String(index === highlighted)));
+    search.setAttribute('aria-activedescendant', `dispatch-preset-option-${highlighted}`);
     searchResults.children[highlighted].scrollIntoView({ block: 'nearest' });
   });
   function render() {
@@ -451,6 +540,7 @@ function initPresets(root, model) {
   });
   document.getElementById('dispatch-preset-cancel').addEventListener('click', () => dialog.close());
   document.getElementById('dispatch-preset-new').addEventListener('click', () => openEditor(currentAirports(), null));
+  document.getElementById('dispatch-preset-clear').addEventListener('click', clearPreset);
   document.getElementById('dispatch-preset-delete').addEventListener('click', () => {
     const preset = selectedLocal();
     if (!preset || !window.confirm(`Delete preset ${preset.name}?`)) return;
@@ -470,7 +560,80 @@ function initPresets(root, model) {
   }).finally(() => { centralLoaded = true; render(); });
 }
 
-function showCase(container, label, selected, candidates = []) {
+function assessDispatchAlternate(raw, arrivalTime) {
+  const parsed = new Date(arrivalTime);
+  const eta = Number.isFinite(parsed.getTime()) ? parsed : null;
+  const start = eta && new Date(eta.getTime() - 60 * 60 * 1000);
+  const end = eta && new Date(eta.getTime() + 60 * 60 * 1000);
+  const reasons = [];
+  const unavailable = 'TAF does not cover the full ETA ±1h window';
+  if (!raw || !start || !end) return { possible: false, reasons: [unavailable] };
+  const validity = raw.match(/\b(\d{2})(\d{2})\/(\d{2})(\d{2})\b/);
+  let validStart = null;
+  let validEnd = null;
+  if (validity) {
+    const [, sd, sh, ed, eh] = validity.map(Number);
+    for (let offset = -1; offset <= 1; offset += 1) {
+      const candidateStart = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + offset, sd, sh));
+      let candidateEnd = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + offset, ed, eh));
+      if (candidateEnd <= candidateStart) candidateEnd = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + offset + 1, ed, eh));
+      if (candidateStart <= start && candidateEnd >= end) { validStart = candidateStart; validEnd = candidateEnd; break; }
+    }
+  }
+  if (!validStart) reasons.push(unavailable);
+  let assessmentText = '';
+  if (validStart && validEnd) {
+    const markers = [...raw.matchAll(/(?:^|\s)(FM\d{6}|BECMG\s+\d{4}\/\d{4}|TEMPO\s+\d{4}\/\d{4}|PROB\d{2}(?:\s+TEMPO)?\s+\d{4}\/\d{4})/g)]
+      .map((match) => ({ start: match.index + match[0].length - match[1].length, marker: match[1] }));
+    const groups = [{ start: 0, end: markers[0]?.start ?? raw.length, interval: { start: validStart, end: validEnd }, kind: 'BASE' }];
+    markers.forEach((block, index) => {
+      const fm = block.marker.match(/^FM(\d{2})(\d{2})(\d{2})$/);
+      const range = block.marker.match(/(\d{2})(\d{2})\/(\d{2})(\d{2})/);
+      let interval = null;
+      if (fm) {
+        const [day, hour, minute] = fm.slice(1).map(Number);
+        const candidates = [-1, 0, 1].map((offset) => new Date(Date.UTC(validStart.getUTCFullYear(), validStart.getUTCMonth() + offset, day, hour, minute)));
+        const from = candidates.find((candidate) => candidate >= validStart && candidate < validEnd);
+        const nextFm = markers.slice(index + 1).map((next) => next.marker.match(/^FM(\d{2})(\d{2})(\d{2})$/)).find(Boolean);
+        let to = validEnd;
+        if (nextFm) {
+          const [nextDay, nextHour, nextMinute] = nextFm.slice(1).map(Number);
+          to = [-1, 0, 1].map((offset) => new Date(Date.UTC(validStart.getUTCFullYear(), validStart.getUTCMonth() + offset, nextDay, nextHour, nextMinute)))
+            .find((candidate) => candidate > (from || validStart) && candidate <= validEnd) || validEnd;
+        }
+        if (from) interval = { start: from, end: to };
+      } else if (range) {
+        const [, fromDay, fromHour, toDay, toHour] = range.map(Number);
+        for (let offset = -1; offset <= 1; offset += 1) {
+          const from = new Date(Date.UTC(validStart.getUTCFullYear(), validStart.getUTCMonth() + offset, fromDay, fromHour));
+          let to = new Date(Date.UTC(validStart.getUTCFullYear(), validStart.getUTCMonth() + offset, toDay, toHour));
+          if (to <= from) to = new Date(Date.UTC(validStart.getUTCFullYear(), validStart.getUTCMonth() + offset + 1, toDay, toHour));
+          if (from >= validStart && to <= validEnd) { interval = { start: from, end: to }; break; }
+        }
+      }
+      if (interval) groups.push({ start: block.start + block.marker.length, end: markers[index + 1]?.start ?? raw.length, interval, kind: fm ? 'FM' : /^BECMG/.test(block.marker) ? 'BECMG' : 'TEMPORARY' });
+    });
+    groups.forEach((group, index) => {
+      if (group.kind === 'BASE' || group.kind === 'FM') {
+        const next = groups.slice(index + 1).filter((item) => item.kind === 'FM' || item.kind === 'BECMG').sort((a, b) => a.interval.start - b.interval.start)[0];
+        if (next) group.interval.end = next.kind === 'BECMG' ? next.interval.end : next.interval.start;
+      } else if (group.kind === 'BECMG') {
+        const next = groups.slice(index + 1).filter((item) => item.kind === 'FM' || item.kind === 'BECMG').sort((a, b) => a.interval.start - b.interval.start)[0];
+        group.interval.end = next ? new Date(Math.min(next.interval.start.getTime(), validEnd.getTime())) : validEnd;
+      }
+    });
+    assessmentText = groups.filter((group) => group.start < raw.length && group.interval.start < end && start < group.interval.end)
+      .map((group) => raw.slice(group.start, group.end)).join(' ');
+  }
+  const rvr = [...assessmentText.matchAll(/R\d{2}[LCR]?\/([PM]?)(\d{3,4})/g)];
+  if (rvr.some((match) => Number(match[2]) <= 550 || match[1] === 'M')) reasons.push('RVR ≤ 550 m');
+  if ([...assessmentText.matchAll(/(?:^|\s)(\d{4})(?=\s|$)/g)].some((match) => Number(match[1]) < 1400)) reasons.push('visibility below 1,400 m');
+  if ([...assessmentText.matchAll(/\b(?:BKN|OVC|VV)(\d{3})/g)].some((match) => Number(match[1]) <= 3)) reasons.push('BKN/OVC/VV ceiling ≤ 300 ft');
+  if (/\bTS\b/.test(assessmentText)) reasons.push('thunderstorm (TS)');
+  return { possible: reasons.length === 0, reasons: [...new Set(reasons)] };
+}
+
+function showCase(container, label, selected, candidates = [], winds = []) {
   const caseElement = document.createElement('div');
   caseElement.className = 'dispatch-case';
   container.append(caseElement);
@@ -496,6 +659,14 @@ function showCase(container, label, selected, candidates = []) {
     content.append(list);
   }
   if (selected) {
+    const windSources = [...new Set(selected.checks.map((check) => check.label.match(/^(.*?) (?:Take-off|Landing|Runway|Crosswind|Headwind|Wind)/)?.[1]).filter(Boolean))];
+    const windCodes = windSources.map((source) => winds.find((wind) => wind.source === source)?.raw).filter(Boolean);
+    if (windCodes.length) {
+      const wind = document.createElement('p');
+      wind.className = 'dispatch-wind-used';
+      wind.textContent = `Wind used: ${[...new Set(windCodes)].join(', ')}`;
+      content.append(wind);
+    }
     appendChecks(selected.checks);
   } else {
     for (const candidate of candidates) {
@@ -542,7 +713,6 @@ async function update(automatic = false, forceRefreshIcao = '') {
   window.clearTimeout(autoUpdateTimer);
   autoUpdateTimer = null;
   const sequence = ++updateSequence;
-  const forecastDate = new Date();
   const isC56x = AIRCRAFT_TYPE_BY_REGISTRATION[dispatchRegistration] === 'C56X';
   let workbook;
   const status = document.getElementById('dispatch-status');
@@ -582,8 +752,8 @@ async function update(automatic = false, forceRefreshIcao = '') {
           throw new Error('METAR weather unavailable. Select Manual and enter weather manually.');
         }
         if (location.useTaf) {
-          const target = resolveDispatchForecastTime(location.time, forecastDate);
-          if (!target) throw new Error('Enter a valid UTC time for this location.');
+          const target = new Date(location.forecastTarget);
+          if (!Number.isFinite(target.getTime())) throw new Error('Enter a valid UTC date and time for this location.');
           const tafText = await fetchDispatchTaf(icao, automatic, forceRefreshIcao, sequence);
           let forecast;
           try { forecast = parseTafAtTime(tafText, icao, target); } catch (error) {
@@ -592,7 +762,6 @@ async function update(automatic = false, forceRefreshIcao = '') {
               ...(Number.isFinite(parsed.values.qnh) ? { qnh: String(parsed.values.qnh) } : {}) };
             throw error;
           }
-          if (forecast.winds.some((wind) => wind.variable && wind.gust > 0)) throw new Error('TAF variable wind needs manual weather entry.');
           if (!Number.isFinite(parsed.values.oat) || !Number.isFinite(parsed.values.qnh) || parsed.values.qnh <= 0) {
             throw new Error('METAR temperature or QNH unavailable. Enter weather manually.');
           }
@@ -676,28 +845,37 @@ async function update(automatic = false, forceRefreshIcao = '') {
       element.append(summary);
       if (location.error) element.append(document.createTextNode(location.error));
       if (location.entered && !location.error) {
-        if (location.weather?.metar) {
-          const details = document.createElement('details');
-          const heading = document.createElement('summary');
-          heading.textContent = 'METAR';
-          const metar = document.createElement('p');
-          metar.textContent = `METAR: ${location.weather.metar}`;
-          details.append(heading, metar);
-          element.append(details);
+        const source = result.locations[index].useTaf ? 'TAF' : result.locations[index].useMetar ? 'METAR' : 'Manual';
+        const weatherDetails = document.createElement('p');
+        weatherDetails.className = 'dispatch-metar-expanded';
+        if (source === 'TAF') {
+          weatherDetails.textContent = `Weather source: TAF${location.weather?.taf ? ` · ${location.weather.taf}` : ' · unavailable'}`;
+        } else if (source === 'METAR') {
+          weatherDetails.textContent = `Weather source: METAR${location.weather?.metar ? ` · ${location.weather.metar}` : ' · unavailable'}`;
+        } else {
+          const weather = location.weather || result.locations[index].weather;
+          const direction = String(weather.windDir || '').trim() && Number.isFinite(Number(weather.windDir))
+            ? String(Math.round(Number(weather.windDir))).padStart(3, '0') : '---';
+          const speed = String(weather.windSpeed || '').trim() && Number.isFinite(Number(weather.windSpeed))
+            ? String(Math.round(Number(weather.windSpeed))).padStart(2, '0') : '--';
+          weatherDetails.textContent = `Weather source: Manual · Wind ${direction}${speed}KT · OAT ${weather.oat || '—'} °C · QNH ${weather.qnh || '—'} hPa`;
         }
-        if (location.weather?.taf) {
-          const forecast = document.createElement('p');
-          forecast.textContent = `TAF for ${location.weather.forecastTarget.replace('T', ' ').slice(0, 16)} UTC: ${location.weather.taf}`;
-          element.append(forecast);
+        element.append(weatherDetails);
+        if (index >= 2 && location.weather?.taf) {
+          const assessment = assessDispatchAlternate(location.weather.taf, result.locations[index].forecastTarget);
+          const tag = document.createElement('p');
+          tag.className = `dispatch-alternate-assessment ${assessment.possible ? 'is-possible' : 'is-not-possible'}`;
+          tag.textContent = assessment.possible ? 'Possible alternate' : `Possible alternate: Planning minima not met · ${assessment.reasons.join(', ')}`;
+          element.append(tag);
         }
-        showCase(element, index ? 'Probable wind' : 'Take-off', location.probable, location.probableCandidates);
-        if (index) showCase(element, 'No wind', location.noWind, location.noWindCandidates);
+        showCase(element, index ? 'Probable wind' : 'Take-off', location.probable, location.probableCandidates, location.weather?.winds);
+        if (index) showCase(element, 'No wind', location.noWind, location.noWindCandidates, location.weather?.winds);
       }
     });
     saveDispatchInputs();
     status.textContent = result.passed ? 'All required locations pass.'
       : result.results.slice(0, 3).some((location) => !location.entered)
-        ? 'Enter Departure, Destination and Alternate 1.' : 'One or more required locations did not pass.';
+        ? 'Enter Departure, Destination and Alternate 1.' : '';
     document.getElementById('dispatch-verify').disabled = !result.passed;
     const expiries = result.results.flatMap((item) => [item.weather?.observedAt ? item.weather.observedAt + 60 * 60 * 1000 : null, item.weather?.tafValidUntil]).filter(Number.isFinite);
     if (expiries.length) {
@@ -844,8 +1022,12 @@ export function initDispatch() {
   if (!model) return;
   dispatchRegistration = registration;
   const root = document.getElementById('dispatch-locations');
-  const defaults = initialTimes();
-  root.innerHTML = names.map((name, index) => renderCard(name, index, model, defaults[index])).join('');
+  root.dataset.dateReviewRequired = 'false';
+  const now = new Date();
+  const defaults = initialTimes(now);
+  root.innerHTML = names.map((name, index) => renderCard(name, index, model, defaults[index], now.toISOString().slice(0, 10))).join('');
+  root.querySelectorAll('.dispatch-card').forEach(setWeatherMode);
+  syncAutomaticSchedule(root);
   const restored = restoreDispatchInputs(root);
   document.getElementById('dispatch-results').innerHTML = `<div class="dispatch-summary-row">${names.map((name, index) =>
     `<button type="button" class="dispatch-result-summary" data-result-index="${index}" aria-expanded="false" aria-controls="dispatch-result-${index}"><span>${name}</span><strong class="dispatch-summary-status">Not calculated</strong></button>`).join('')}</div>${names.map((name, index) =>
@@ -885,25 +1067,13 @@ export function initDispatch() {
     takeoffNavigationTimer = null;
   }));
   root.addEventListener('input', (event) => {
-    if (event.target.dataset.field === 'time') {
+    if (['date', 'time'].includes(event.target.dataset.field)) {
       const card = event.target.closest('.dispatch-card');
-      if (card.dataset.index === '0') {
-        const destination = root.querySelectorAll('.dispatch-card')[1];
-        if (destination.dataset.etaAutomatic !== 'false') {
-          destination.querySelector('[data-field="time"]').value = addDispatchTriptime(card.querySelector('[data-field="time"]').value, destination.dataset.etaTriptime || '01:00');
-        }
-      } else {
+      if (card.dataset.index !== '0') {
         card.dataset.etaAutomatic = 'false';
-        setManualEtaStyle(event.target, true);
+        setManualEtaStyle(card.querySelector('[data-field="time"]'), true);
       }
-      if (card.dataset.index === '0' || card.dataset.index === '1') {
-        const destination = root.querySelectorAll('.dispatch-card')[1];
-        [...root.querySelectorAll('.dispatch-card')].slice(2).forEach((item) => {
-          if (item.dataset.etaAutomatic !== 'false') {
-            item.querySelector('[data-field="time"]').value = addDispatchTriptime(destination.querySelector('[data-field="time"]').value, item.dataset.etaTriptime || '01:00');
-          }
-        });
-      }
+      syncAutomaticSchedule(root);
     }
     if (event.target.dataset.field === 'icao') {
       event.target.value = event.target.value.toUpperCase();
@@ -932,6 +1102,21 @@ export function initDispatch() {
     if (event.target.dataset.field === 'icao') handleAirportIcaoKeydown(event, event.target.id);
   });
   root.addEventListener('click', (event) => {
+    if (event.target.closest('[data-use-now]')) {
+      const time = root.querySelector('.dispatch-card[data-index="0"] [data-field="time"]');
+      const now = new Date();
+      time.value = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}`;
+      time.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+    if (event.target.closest('[data-confirm-dates]')) {
+      root.dataset.dateReviewRequired = 'false';
+      showScheduleNotes(root);
+      clearResults();
+      saveDispatchInputs();
+      scheduleAutomaticUpdate();
+      return;
+    }
     const button = event.target.closest('[data-update-metar], [data-update-taf]');
     if (!button) return;
     const icao = button.closest('.dispatch-card').querySelector('[data-field="icao"]').value.trim().toUpperCase();

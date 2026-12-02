@@ -8,6 +8,20 @@ const catalog = (input, pass, purpose) => ({ annotation: [
 const now = new Date('2026-01-31T22:00:00Z');
 const taf = 'TAF ESSA 312100Z 3121/0112 18010KT 9999 BKN020 FM010100 27015G25KT 9999 BKN025 TEMPO 0102/0104 32020KT BECMG 0104/0106 25008KT';
 
+test('explicit dispatch dates preserve rollover and reject invalid calendar dates', catalog(
+  'Explicit UTC dates with overnight, year-end and leap-day trip times.',
+  'Arrival dates roll correctly; invalid dates and durations are rejected.',
+  'Prevent clock-only inference of the forecast date.'), async () => {
+  const { resolveDispatchForecastTime, addDispatchDateTime } = await import('../../js/dispatch-core.js');
+  expect(resolveDispatchForecastTime('00:30', '2026-12-03').toISOString()).toBe('2026-12-03T00:30:00.000Z');
+  expect(resolveDispatchForecastTime('08:00', '2026-12-02').toISOString()).toBe('2026-12-02T08:00:00.000Z');
+  expect(resolveDispatchForecastTime('08:00', '2026-02-30')).toBeNull();
+  expect(resolveDispatchForecastTime('08:00', '')).toBeNull();
+  expect(addDispatchDateTime('2026-12-31', '23:30', '01:00')).toEqual({ date: '2027-01-01', time: '00:30' });
+  expect(addDispatchDateTime('2028-02-28', '23:30', '01:00')).toEqual({ date: '2028-02-29', time: '00:30' });
+  expect(addDispatchDateTime('2026-12-02', '23:30', 'bad')).toBeNull();
+});
+
 test('TAF selects prevailing and overlapping change winds across a month boundary', catalog('TAF with FM, TEMPO and BECMG across January and February.', 'The applicable prevailing and temporary winds change at their UTC boundaries.', 'Verify forecast period selection.'), async () => {
   const { parseTafAtTime } = await import('../../js/dispatch-core.js');
   const windsAt = (time) => parseTafAtTime(taf, 'ESSA', new Date(time), now).winds.map((wind) => `${wind.source}:${wind.direction}:${wind.speed}:${wind.gust}`);
