@@ -7,6 +7,7 @@ import * as airports from './airport-ui.js';
 import * as workbookEngine from './workbook-engine.js';
 import * as c56x from './c56x-ui.js';
 import * as results from './results-ui.js';
+import { initDispatch, setDispatchWorkbookTemplate } from './dispatch-ui.js';
 
 let pendingNextLeg = null;
 
@@ -164,4 +165,19 @@ function dispatchUiActions(event) {
   document.addEventListener(eventType, dispatchUiActions, eventType === 'focus');
 });
 
-document.addEventListener('DOMContentLoaded', aircraft.init);
+document.addEventListener('focus', (event) => {
+  const element = event.target;
+  if (!(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) ||
+      element.readOnly || element.disabled) return;
+  if (element instanceof HTMLInputElement &&
+      !['text', 'number', 'search', 'tel', 'url', 'email', 'password'].includes(element.type)) return;
+  element.select();
+}, true);
+
+document.addEventListener('DOMContentLoaded', () => {
+  const initialization = aircraft.init({ onWorkbookReady: setDispatchWorkbookTemplate });
+  const resumeDispatch = initDispatch();
+  initialization.then(() => {
+    if (!state.AppState.appInitializationFailed) resumeDispatch?.();
+  });
+});

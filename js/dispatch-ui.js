@@ -1,0 +1,1131 @@
+import { AIRCRAFT_MODELS, AIRCRAFT_TYPE_BY_REGISTRATION, AIRPORT_LOOKUP_CELLS_BY_PAGE, AppState, CELL_MAPPING, TAKEOFF_RESULT_COLUMN_BY_FLAPS } from './app-state.js';
+import { airportCellValue, evaluateC56xTakeoffRunwayAvailability, getAirportLookupCellValue, getAirportRows, getC56xEngineOutClimbPath, getLandingAirportRecord, getRunwayHeading, getRunwayRows, getSelectedAirportRecord, handleAirportIcaoKeydown, persistAirportSelection, refreshRunwaySuggestionSelection, showAirportIcaoSuggestions, switchTab, syncAirportControls, updateCustomAirportData } from './airport-ui.js';
+import { addDispatchTriptime, createDispatchCalculationState, deleteDispatchPreset, latestTafReport, normalizeDispatchPreset, parseTafAtTime, readDispatchPresets, resolveDispatchForecastTime, resolveDispatchPresetTimes, saveDispatchPreset, updateDispatchCalculations, validateDispatchPreset } from './dispatch-core.js';
+import { getRunwayWindComponents, hasRequiredTakeoffInputs } from './performance-inputs.js';
+import { finiteNumber, windLimitStatus } from './performance-limits.js';
+import { MetarWeather } from './metar-weather.js';
+import { fetchMetarForIcao, setTransferredMetar } from './results-ui.js';
+import { parseCellRef } from './workbook-adapter.js';
+import { persistFormState } from './workbook-data.js';
+
+const state = createDispatchCalculationState();
+let metarExpiryTimer = null;
+let autoUpdateTimer = null;
+let updateSequence = 0;
+const automaticMetarCache = new Map();
+const automaticTafCache = new Map();
+let verifiedLanding = [];
+let verifiedLandingSelection = 0;
+let dispatchRegistration = '';
+let dispatchWorkbookTemplate;
+let dispatchLocked = false;
+let takeoffNavigationTimer = null;
+const names = ['Departure', 'Destination', 'Alternate 1', 'Alternate 2'];
+const presetFields = ['departure', 'destination', 'alternate1', 'alternate2'];
+const presetTimes = ['etd', 'etaDestination', 'etaAlternate1', 'etaAlternate2'];
+const presetTriptimes = ['destinationTriptime', 'alternate1Triptime', 'alternate2Triptime'];
+
+// Capture the original aircraft workbook before the live forms modify it.
+export function setDispatchWorkbookTemplate(workbook) {
+  dispatchWorkbookTemplate = structuredClone(workbook.getAllSheetsSerialized());
+}
+
+// Every Dispatch update gets its own workbook and must supply all inputs.
+export function createIndependentWorkbook(source, hyperFormula) {
+  if (!source || !hyperFormula) throw new Error('Workbook calculator unavailable');
+  const sheets = typeof source.getAllSheetsSerialized === 'function' ? source.getAllSheetsSerialized() : source;
+  const instance = hyperFormula.buildFromSheets(structuredClone(sheets), { licenseKey: 'gpl-v3' });
+  return {
+    setValues(sheetName, valuesByRef) {
+      const sheet = instance.getSheetId(sheetName);
+      if (sheet === undefined) throw new Error(`Unknown workbook sheet: ${sheetName}`);
+      const updates = Object.entries(valuesByRef).map(([ref, value]) => {
+        const position = parseCellRef(ref);
+        if (!position) throw new Error(`Invalid workbook cell: ${ref}`);
+        return { position, value };
+      });
+      instance.batch(() => updates.forEach(({ position, value }) => {
+        instance.setCellContents({ sheet, ...position }, [[value]]);
+      }));
+    },
+    getValue(sheetName, ref) {
+      const sheet = instance.getSheetId(sheetName);
+      const position = parseCellRef(ref);
+      if (sheet === undefined || !position) throw new Error(`Invalid workbook cell: ${sheetName}!${ref}`);
+      return instance.getCellValue({ sheet, ...position });
+    },
+    destroy() { instance.destroy(); },
+  };
+}
+
+function addHour(time) {
+  return addDispatchTriptime(time);
+}
+
+function initialTimes() {
+  const now = new Date();
+  const etd = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}`;
+  const destination = addHour(etd);
+  return [etd, destination, addHour(destination), addHour(destination)];
+}
+
+function renderCard(name, index, model, time) {
+  const departure = index === 0;
+  const c56x = model === AIRCRAFT_MODELS.C56X;
+  const range = model.massRanges[departure ? 'takeoff' : 'landing'];
+  const flaps = departure ? model.takeoffFlaps.map((option) => `<option value="${option.value}">${option.label}</option>`).join('')
+    : c56x ? '<option value="35">35°</option>' : '<option value="DOWN">DOWN</option><option value="UP">UP</option>';
+  return `<article class="card dispatch-card" data-index="${index}">
+    <h3>${name}${index === 3 ? ' (optional)' : ''}</h3>
+    <label>ICAO <span class="icao-autocomplete"><input id="dispatch-${index}-icao" data-field="icao" type="text" maxlength="4" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dispatch-${index}-suggestions"><span id="dispatch-${index}-suggestions" class="icao-suggestions" role="listbox" hidden></span></span></label>
+    <label>${departure ? 'ETD' : 'ETA'} (UTC) <input data-field="time" type="time" value="${time}"></label>
+    <div class="dispatch-weather-heading"><span>Weather</span><label class="dispatch-metar-toggle"><input data-field="useMetar" name="dispatch-${index}-weather" type="radio" ${departure ? 'checked' : ''}> METAR</label><label class="dispatch-metar-toggle"><input data-field="useTaf" name="dispatch-${index}-weather" type="radio" ${departure ? '' : 'checked'}> TAF</label><label class="dispatch-metar-toggle"><input data-field="useManual" name="dispatch-${index}-weather" type="radio"> Manual</label></div>
+    <div class="dispatch-metar-row">
+      <div class="dispatch-metar-title"><span>METAR:</span><button type="button" data-update-metar>Update</button></div>
+      <span id="dispatch-${index}-metar-display" class="metar-display-line">-</span>
+    </div>
+    <div class="dispatch-taf-row" ${departure ? 'hidden' : ''}>
+      <div class="dispatch-metar-title"><span>TAF:</span><button type="button" data-update-taf>Update</button></div>
+      <span class="dispatch-taf-display">-</span>
+      <small class="dispatch-taf-error" role="alert" hidden></small>
+      <small class="dispatch-taf-source">TAF wind; temperature and QNH from the latest METAR.</small>
+    </div>
+    <details class="dispatch-weather-panel">
+      <summary>Weather inputs</summary>
+      <div class="dispatch-weather">
+      <label>Wind Direction <input data-field="windDir" type="number" min="0" max="360" readonly></label>
+      <label>Wind Spd <input data-field="windSpeed" type="number" min="0" readonly></label>
+      <label>OAT °C <input data-field="oat" type="number" readonly></label>
+      <label>QNH <input data-field="qnh" type="number" min="1" readonly></label>
+      </div>
+    </details>
+    <label>${departure ? 'Take-off' : 'Landing'} mass (lb) <input data-field="mass" type="number" min="${range.min}" max="${range.max}" step="50" value="${range.default}"></label>
+    <label>RWCC <select data-field="rwcc">${[6, 5, 4, 3, 2, 1].map((n) => `<option>${n}</option>`).join('')}</select></label>
+    <label>Flaps <select data-field="flaps">${flaps}</select></label>
+    ${departure || c56x ? '<label>Anti-ice <select data-field="antiIce"><option>OFF</option><option>ON</option></select></label>' : ''}
+    ${c56x ? '<label>Reversers <select data-field="reversers"><option value="AVAILABLE">Available</option><option>INOP</option></select></label>' : ''}
+    ${departure && c56x ? '<label>Type II/III/IV deice fluid <select data-field="deice"><option>NO</option><option>YES</option></select></label>' : ''}
+    ${departure && model === AIRCRAFT_MODELS.B190 ? '<label>Take-off technique <select data-field="technique"><option>Static T/O power</option><option>Rolling take off</option></select></label>' : ''}
+  </article>`;
+}
+
+function setWeatherMode(card) {
+  const useMetar = card.querySelector('[data-field="useMetar"]').checked;
+  const useTaf = card.querySelector('[data-field="useTaf"]').checked;
+  card.querySelectorAll('.dispatch-weather input').forEach((input) => { input.readOnly = useMetar || useTaf; });
+  card.querySelector('[data-update-metar]').disabled = !useMetar && !useTaf;
+  card.querySelector('.dispatch-taf-row').hidden = !useTaf;
+  card.querySelector('.dispatch-weather-panel').open = !useMetar && !useTaf;
+}
+
+function setManualEtaStyle(input, manual) {
+  input.dataset.manualEta = manual ? 'true' : 'false';
+  const highlighted = manual && input.value !== '';
+  input.style.color = highlighted ? '#d29922' : '#fff';
+  input.style.borderColor = highlighted ? '#d29922' : '#30363d';
+  input.style.background = highlighted ? '#221a05' : '#0d1117';
+}
+
+function dispatchInputsKey() {
+  return `dispatch_inputs_v1_${dispatchRegistration}`;
+}
+
+function saveDispatchInputs() {
+  const status = document.getElementById('dispatch-storage-status');
+  try {
+    const cards = [...document.querySelectorAll('.dispatch-card')].map((card) =>
+      ({ ...Object.fromEntries([...card.querySelectorAll('[data-field]')].map((control) => [
+        control.dataset.field, control.type === 'radio' ? control.checked : control.value,
+      ])), etaAutomatic: card.dataset.etaAutomatic !== 'false', etaTriptime: card.dataset.etaTriptime || '01:00',
+      manualEtaFields: [...card.querySelectorAll('[data-manual-eta="true"]')].map((control) => control.dataset.field) }));
+    localStorage.setItem(dispatchInputsKey(), JSON.stringify(cards));
+    status.hidden = true;
+    status.textContent = '';
+    return true;
+  } catch (error) {
+    console.warn('Could not save Dispatch inputs:', error);
+    status.textContent = 'Dispatch inputs could not be saved on this device. Keep this page open while you resolve the storage issue.';
+    status.hidden = false;
+    return false;
+  }
+}
+
+function restoreDispatchInputs(root) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(dispatchInputsKey()) || 'null');
+    if (!Array.isArray(saved) || saved.length !== names.length) return false;
+    root.querySelectorAll('.dispatch-card').forEach((card, index) => {
+      const values = saved[index];
+      if (!values || typeof values !== 'object') return;
+      card.dataset.etaAutomatic = values.etaAutomatic === false ? 'false' : 'true';
+      card.dataset.etaTriptime = /^([01]\d|2[0-3]):[0-5]\d$/.test(values.etaTriptime || '') ? values.etaTriptime : '01:00';
+      card.querySelectorAll('[data-field]').forEach((control) => {
+        const value = values[control.dataset.field];
+        if (control.type === 'radio') {
+          if (value === true) control.checked = true;
+        } else if (typeof value === 'string' && (!(control instanceof HTMLSelectElement) ||
+            [...control.options].some((option) => option.value === value))) {
+          control.value = value;
+        }
+      });
+      if (values.useManual || (values.useMetar === false && !values.useTaf)) card.querySelector('[data-field="useManual"]').checked = true;
+      else if (values.useMetar === true) card.querySelector('[data-field="useMetar"]').checked = true;
+      else if (values.useTaf === true) card.querySelector('[data-field="useTaf"]').checked = true;
+      // Old drafts predate TAF and stored METAR as the default on every card.
+      // Keep weather choices for entered airports, but use the new default on empty arrivals.
+      if (index > 0 && !values.icao && values.useTaf === undefined && values.useMetar === true) {
+        card.querySelector('[data-field="useTaf"]').checked = true;
+      }
+      if (index > 0) setManualEtaStyle(card.querySelector('[data-field="time"]'), Array.isArray(values.manualEtaFields)
+        ? values.manualEtaFields.includes('time') : values.etaAutomatic === false);
+      setWeatherMode(card);
+    });
+    return true;
+  } catch (error) {
+    console.warn('Could not restore Dispatch inputs:', error);
+    const status = document.getElementById('dispatch-storage-status');
+    status.textContent = 'Saved Dispatch inputs could not be read on this device.';
+    status.hidden = false;
+    return false;
+  }
+}
+
+function getLocations() {
+  const model = AIRCRAFT_MODELS[AIRCRAFT_TYPE_BY_REGISTRATION[dispatchRegistration]];
+  return [...document.querySelectorAll('.dispatch-card')].map((card, index) => {
+    const read = (field) => card.querySelector(`[data-field="${field}"]`)?.value || '';
+    return {
+      icao: read('icao'), kind: index === 0 ? 'departure' : 'landing',
+      time: read('time'),
+      maxDesignLandingWeight: model.maxDesignLandingWeightLb,
+      useMetar: card.querySelector('[data-field="useMetar"]').checked,
+      useTaf: card.querySelector('[data-field="useTaf"]').checked,
+      invalidMass: !card.querySelector('[data-field="mass"]').validity.valid || !read('mass'),
+      weather: Object.fromEntries(['windDir', 'windSpeed', 'oat', 'qnh'].map((key) => [key, read(key)])),
+      setup: Object.fromEntries(['mass', 'rwcc', 'flaps', 'antiIce', 'reversers', 'deice', 'technique'].map((key) => [key, read(key)])),
+    };
+  });
+}
+
+function clearResults() {
+  window.clearTimeout(metarExpiryTimer);
+  metarExpiryTimer = null;
+  state.invalidate();
+  document.getElementById('dispatch-verify').disabled = !dispatchLocked;
+  document.querySelectorAll('.dispatch-result').forEach((item, index) => {
+    item.textContent = `${names[index]}: Not calculated`;
+    item.className = 'dispatch-result';
+    const summary = document.querySelectorAll('.dispatch-result-summary')[index];
+    summary.classList.remove('is-passing', 'is-failing');
+    summary.querySelector('.dispatch-summary-status').textContent = 'Not calculated';
+  });
+  document.getElementById('dispatch-status').textContent = 'Inputs changed. Update Dispatch calculations.';
+}
+
+function initPresets(root, model) {
+  const search = document.getElementById('dispatch-preset-search');
+  const searchResults = document.getElementById('dispatch-preset-search-results');
+  const error = document.getElementById('dispatch-preset-error');
+  const dialog = document.getElementById('dispatch-preset-editor');
+  const form = document.getElementById('dispatch-preset-form');
+  const editorError = document.getElementById('dispatch-preset-editor-error');
+  const airports = document.getElementById('dispatch-preset-airports');
+  let editingName = null;
+  let editingTriptimes = {};
+  let centralPresets = [];
+  let centralError = '';
+  let centralLoaded = false;
+  let allPresets = [];
+  let matches = [];
+  let highlighted = -1;
+
+  airports.innerHTML = names.map((name, index) => `<section class="dispatch-preset-location"><label>${name} ICAO <span class="icao-autocomplete">
+    <input id="dispatch-preset-${index}-icao" name="${presetFields[index]}" type="text" maxlength="4" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dispatch-preset-${index}-suggestions">
+    <span id="dispatch-preset-${index}-suggestions" class="icao-suggestions" role="listbox" hidden></span></span></label>
+    ${index === 0 ? '<label>ETD (UTC) <input name="etd" type="time"></label>' : `<fieldset class="dispatch-preset-time-choice">
+      <legend>${name} time</legend>
+      <div class="dispatch-preset-time-modes">
+        <label><input type="radio" name="timeMode${index}" value="eta"> ETA</label>
+        <label><input type="radio" name="timeMode${index}" value="trip"> Trip time</label>
+      </div>
+      <label data-time-mode="eta">${name} ETA (UTC) <input name="${presetTimes[index]}" type="time"></label>
+      <label data-time-mode="trip">${name} trip time (HH:MM) <input name="${presetTriptimes[index - 1]}" type="time"></label>
+    </fieldset>`}</section>`).join('');
+
+  function showError(element, message) {
+    element.textContent = message;
+    element.hidden = !message;
+  }
+  function currentAirports() {
+    return Object.fromEntries(getLocations().flatMap((location, index) => [[presetFields[index], location.icao], [presetTimes[index], location.time]]));
+  }
+  function load(preset) {
+    try { validateDispatchPreset(preset, (icao) => getAirportRows(icao).length > 0); }
+    catch (failure) { showError(error, failure.message || 'Preset airport data is unavailable.'); return false; }
+    const defaults = initialTimes();
+    const { times: loadedTimes, triptimes, automatic } = resolveDispatchPresetTimes(preset, defaults[0]);
+    root.innerHTML = names.map((name, index) => renderCard(name, index, model, loadedTimes[index])).join('');
+    presetFields.forEach((field, index) => { root.querySelector(`#dispatch-${index}-icao`).value = preset[field]; });
+    root.querySelectorAll('.dispatch-card').forEach((card, index) => {
+      if (index) {
+        card.dataset.etaAutomatic = String(automatic[index]);
+        card.dataset.etaTriptime = triptimes[index - 1];
+      }
+    });
+    saveDispatchInputs();
+    clearResults();
+    scheduleAutomaticUpdate();
+    return true;
+  }
+  function closeSearch() {
+    searchResults.hidden = true;
+    search.setAttribute('aria-expanded', 'false');
+    search.removeAttribute('aria-activedescendant');
+    highlighted = -1;
+  }
+  function chooseMatch(entry) {
+    if (load(entry.preset)) {
+      search.value = entry.preset.name;
+      closeSearch();
+      updateActions();
+    }
+  }
+  function selectedLocal() {
+    const name = search.value.trim().toUpperCase();
+    return allPresets.find((entry) => !entry.central && entry.preset.name === name)?.preset;
+  }
+  function updateActions() {
+    const enabled = centralLoaded && !!selectedLocal();
+    document.getElementById('dispatch-preset-delete').disabled = !enabled;
+  }
+  function renderMatches() {
+    updateActions();
+    const query = search.value.trim().toUpperCase();
+    matches = allPresets.filter(({ preset }) => preset.name.includes(query));
+    searchResults.replaceChildren();
+    highlighted = -1;
+    search.removeAttribute('aria-activedescendant');
+    for (const [index, entry] of matches.entries()) {
+      const row = document.createElement('div');
+      row.id = `dispatch-preset-match-${index}`;
+      row.className = 'dispatch-preset-search-row';
+      row.setAttribute('role', 'row');
+      row.setAttribute('aria-selected', 'false');
+      const option = document.createElement('div');
+      option.className = 'dispatch-preset-search-option';
+      option.setAttribute('role', 'gridcell');
+      option.textContent = `${entry.preset.name}${entry.central ? ' · CENTRAL' : ' · LOCAL'}`;
+      option.addEventListener('pointerdown', (event) => event.preventDefault());
+      option.addEventListener('click', () => chooseMatch(entry));
+      row.append(option);
+      if (!entry.central) {
+        const cell = document.createElement('div');
+        cell.setAttribute('role', 'gridcell');
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.disabled = !centralLoaded;
+        edit.className = 'dispatch-preset-search-edit';
+        edit.textContent = '✎';
+        edit.setAttribute('aria-label', `Edit ${entry.preset.name}`);
+        edit.addEventListener('pointerdown', (event) => event.preventDefault());
+        edit.addEventListener('click', () => {
+          search.value = entry.preset.name;
+          closeSearch();
+          updateActions();
+          openEditor(entry.preset, entry.preset.name);
+        });
+        cell.append(edit);
+        row.append(cell);
+      }
+      searchResults.append(row);
+    }
+    if (!matches.length) {
+      const empty = document.createElement('div');
+      empty.className = 'dispatch-preset-search-empty';
+      empty.textContent = 'No matching presets';
+      searchResults.append(empty);
+    }
+    searchResults.hidden = false;
+    search.setAttribute('aria-expanded', 'true');
+  }
+  search.addEventListener('focus', renderMatches);
+  search.addEventListener('input', renderMatches);
+  search.addEventListener('blur', (event) => { if (!searchResults.contains(event.relatedTarget)) closeSearch(); });
+  searchResults.addEventListener('focusout', (event) => {
+    if (event.relatedTarget !== search && !searchResults.contains(event.relatedTarget)) closeSearch();
+  });
+  search.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { closeSearch(); return; }
+    if (event.key === 'Enter' && !searchResults.hidden && matches.length) {
+      event.preventDefault();
+      chooseMatch(matches[highlighted < 0 ? 0 : highlighted]);
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    if (searchResults.hidden) renderMatches();
+    if (!matches.length) return;
+    highlighted = event.key === 'ArrowDown' ? (highlighted + 1) % matches.length
+      : (highlighted <= 0 ? matches.length - 1 : highlighted - 1);
+    searchResults.querySelectorAll('[role="row"]').forEach((row, index) => row.setAttribute('aria-selected', String(index === highlighted)));
+    search.setAttribute('aria-activedescendant', `dispatch-preset-match-${highlighted}`);
+    searchResults.children[highlighted].scrollIntoView({ block: 'nearest' });
+  });
+  function render() {
+    let presets;
+    try { presets = readDispatchPresets(localStorage); } catch {
+      showError(error, 'Saved presets could not be read from this device.');
+      return;
+    }
+    showError(error, centralError);
+    allPresets = [
+      ...centralPresets.map((preset) => ({ preset, central: true })),
+      ...presets.map((preset) => ({ preset, central: false })),
+    ];
+    updateActions();
+    document.getElementById('dispatch-preset-new').disabled = !centralLoaded;
+    if (!searchResults.hidden) renderMatches();
+  }
+  function assertUniqueCentralName(name) {
+    if (centralPresets.some((preset) => preset.name === String(name || '').trim().toUpperCase())) {
+      throw new Error('A central preset with that name already exists.');
+    }
+  }
+  function openEditor(values, originalName) {
+    editingName = originalName;
+    editingTriptimes = Object.fromEntries(presetTriptimes
+      .filter((field) => values[field]).map((field) => [field, values[field]]));
+    form.elements.name.value = values.name || '';
+    for (const field of presetFields) form.elements[field].value = values[field] || '';
+    for (const field of presetTimes) form.elements[field].value = values[field] || '';
+    const defaults = resolveDispatchPresetTimes(values, values.etd || initialTimes()[0]).triptimes;
+    presetTriptimes.forEach((field, index) => {
+      form.elements[field].value = values[field] || defaults[index] || '01:00';
+      form.elements[`timeMode${index + 1}`].value = !values[presetTimes[index + 1]] && values[field] ? 'trip' : 'eta';
+    });
+    syncPresetTimeModes();
+    showError(editorError, '');
+    dialog.showModal();
+  }
+  function syncPresetTimeModes() {
+    airports.querySelectorAll('.dispatch-preset-time-choice').forEach((section, index) => {
+      const mode = form.elements[`timeMode${index + 1}`].value;
+      section.querySelectorAll('[data-time-mode]').forEach((label) => {
+        const active = label.dataset.timeMode === mode;
+        label.hidden = !active;
+        const input = label.querySelector('input');
+        input.disabled = !active;
+        input.required = active && mode === 'trip';
+      });
+    });
+  }
+  form.addEventListener('input', (event) => {
+    const input = event.target;
+    if (input.type === 'text') input.value = input.value.toUpperCase();
+    if (presetFields.includes(input.name)) showAirportIcaoSuggestions(input.value, input.id);
+  });
+  form.addEventListener('change', (event) => {
+    if (event.target.name.startsWith('timeMode')) syncPresetTimeModes();
+  });
+  form.addEventListener('keydown', (event) => {
+    if (presetFields.includes(event.target.name)) handleAirportIcaoKeydown(event, event.target.id);
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const values = { ...editingTriptimes, name: form.elements.name.value };
+    for (const field of presetFields) values[field] = form.elements[field].value;
+    for (const field of presetTimes) values[field] = form.elements[field].value;
+    presetTriptimes.forEach((field, index) => {
+      if (form.elements[`timeMode${index + 1}`].value === 'trip') {
+        values[presetTimes[index + 1]] = '';
+        values[field] = form.elements[field].value;
+      }
+    });
+    try {
+      assertUniqueCentralName(values.name);
+      saveDispatchPreset(localStorage, values, (icao) => getAirportRows(icao).length > 0, editingName);
+      search.value = values.name.trim().toUpperCase();
+      dialog.close();
+      render();
+    } catch (failure) { showError(editorError, failure.message || 'Preset could not be saved.'); }
+  });
+  document.getElementById('dispatch-preset-cancel').addEventListener('click', () => dialog.close());
+  document.getElementById('dispatch-preset-new').addEventListener('click', () => openEditor(currentAirports(), null));
+  document.getElementById('dispatch-preset-delete').addEventListener('click', () => {
+    const preset = selectedLocal();
+    if (!preset || !window.confirm(`Delete preset ${preset.name}?`)) return;
+    try { deleteDispatchPreset(localStorage, preset.name); search.value = ''; render(); }
+    catch { showError(error, 'Could not delete the preset from this device.'); }
+  });
+  render();
+  fetch('data/dispatch-presets.json').then((response) => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  }).then((data) => {
+    if (!Array.isArray(data.presets)) throw new Error('Invalid preset list');
+    centralPresets = data.presets.map(normalizeDispatchPreset);
+  }).catch((failure) => {
+    console.warn('Could not load central Dispatch presets:', failure);
+    centralError = 'Central Dispatch presets could not be loaded. Local presets remain available.';
+  }).finally(() => { centralLoaded = true; render(); });
+}
+
+function showCase(container, label, selected, candidates = []) {
+  const caseElement = document.createElement('div');
+  caseElement.className = 'dispatch-case';
+  container.append(caseElement);
+  const title = document.createElement('strong');
+  title.textContent = `${label}: ${selected ? `RWY ${selected.runway}${selected.intersection ? ` / ${selected.intersection}` : ''}` : 'No passing runway'}`;
+  caseElement.append(title);
+  const content = document.createElement('div');
+  caseElement.append(content);
+  function appendChecks(checks) {
+    const list = document.createElement('div');
+    list.className = 'dispatch-kpi-grid';
+    for (const check of checks) {
+      const row = document.createElement('div');
+      row.className = 'runway-exceedance-card';
+      const labelElement = document.createElement('span');
+      labelElement.textContent = check.label;
+      const valueElement = document.createElement('strong');
+      valueElement.textContent = check.detail || check.status;
+      row.append(labelElement, valueElement);
+      row.dataset.status = check.status;
+      list.append(row);
+    }
+    content.append(list);
+  }
+  if (selected) {
+    appendChecks(selected.checks);
+  } else {
+    for (const candidate of candidates) {
+      const failed = candidate.checks.filter((entry) => entry.status !== 'green' && entry.status !== 'amber' && !entry.informational);
+      const heading = document.createElement('p');
+      heading.className = 'dispatch-failed-runway';
+      heading.textContent = `RWY ${candidate.runway || '-'}${candidate.intersection ? ` / ${candidate.intersection}` : ''}`;
+      content.append(heading);
+      appendChecks(failed.length ? failed : [{ label: 'Runway selection', status: 'unavailable', detail: 'Required ranking data unavailable' }]);
+    }
+  }
+}
+
+function scheduleAutomaticUpdate() {
+  window.clearTimeout(autoUpdateTimer);
+  autoUpdateTimer = null;
+  if (dispatchLocked) return;
+  if (!getLocations().some((location) => /^[A-Z0-9]{4}$/.test(location.icao.trim()))) return;
+  document.getElementById('dispatch-status').textContent = 'Inputs changed. Updating Dispatch calculations…';
+  autoUpdateTimer = window.setTimeout(() => {
+    autoUpdateTimer = null;
+    update(true);
+  }, 500);
+}
+
+async function fetchDispatchTaf(icao, automatic, forceRefreshIcao, sequence) {
+  let cached = automaticTafCache.get(icao);
+  if (automatic && icao !== forceRefreshIcao && cached && Date.now() - cached.fetchedAt < 60000) return cached.text;
+  try {
+    const response = await fetch(`https://api.met.no/weatherapi/tafmetar/1.0/taf.txt?icao=${encodeURIComponent(icao)}&extended=true`, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    cached = { text: latestTafReport(await response.text(), icao), fetchedAt: Date.now(), sequence };
+    if (!automaticTafCache.has(icao) || automaticTafCache.get(icao).sequence <= sequence) automaticTafCache.set(icao, cached);
+    return cached.text;
+  } catch {
+    const latest = automaticTafCache.get(icao);
+    if (!latest || latest.sequence <= sequence) automaticTafCache.delete(icao);
+    throw new Error('TAF unavailable. Select Manual and enter weather manually.');
+  }
+}
+
+async function update(automatic = false, forceRefreshIcao = '') {
+  if (dispatchLocked) return;
+  window.clearTimeout(autoUpdateTimer);
+  autoUpdateTimer = null;
+  const sequence = ++updateSequence;
+  const forecastDate = new Date();
+  const isC56x = AIRCRAFT_TYPE_BY_REGISTRATION[dispatchRegistration] === 'C56X';
+  let workbook;
+  const status = document.getElementById('dispatch-status');
+  const button = document.getElementById('dispatch-update');
+  clearResults();
+  button.disabled = true;
+  status.textContent = 'Updating Dispatch calculations…';
+  try {
+    if (!isC56x) workbook = createIndependentWorkbook(dispatchWorkbookTemplate, HyperFormula);
+    const result = await updateDispatchCalculations(state, getLocations(), {
+      getRunways(icao, kind) {
+        const rows = getAirportRows(icao);
+        return kind === 'departure' ? rows : [...new Set(rows.map((row) => row.RWY))]
+          .map((runway) => getLandingAirportRecord(icao, runway)).filter(Boolean);
+      },
+      async fetchWeather(icao, previousWeather, location) {
+        let report;
+        try {
+          const cached = automaticMetarCache.get(icao);
+          if (automatic && icao !== forceRefreshIcao && cached && Date.now() - cached.fetchedAt < 60000 && Date.now() - cached.report.observedAt < 60 * 60000) {
+            report = cached.report;
+          } else {
+            report = await fetchMetarForIcao(icao);
+            const latest = automaticMetarCache.get(icao);
+            if (!latest || report.observedAt > latest.report.observedAt ||
+                (report.observedAt === latest.report.observedAt && sequence >= latest.sequence)) {
+              automaticMetarCache.set(icao, { report, fetchedAt: Date.now(), sequence });
+            }
+          }
+        } catch {
+          const cached = automaticMetarCache.get(icao);
+          if (!cached || cached.sequence <= sequence) automaticMetarCache.delete(icao);
+          throw new Error('METAR unavailable. Select Manual and enter weather manually.');
+        }
+        const parsed = MetarWeather.parse(report.text);
+        if (report.ageMinutes >= 60 || parsed.windUnit === 'MPS' || parsed.wind?.directionDegrees > 360) {
+          throw new Error('METAR weather unavailable. Select Manual and enter weather manually.');
+        }
+        if (location.useTaf) {
+          const target = resolveDispatchForecastTime(location.time, forecastDate);
+          if (!target) throw new Error('Enter a valid UTC time for this location.');
+          const tafText = await fetchDispatchTaf(icao, automatic, forceRefreshIcao, sequence);
+          let forecast;
+          try { forecast = parseTafAtTime(tafText, icao, target); } catch (error) {
+            error.weather = { taf: tafText, metar: report.text, observedAt: report.observedAt, forecastTarget: target.toISOString(),
+              ...(Number.isFinite(parsed.values.oat) ? { oat: String(parsed.values.oat) } : {}),
+              ...(Number.isFinite(parsed.values.qnh) ? { qnh: String(parsed.values.qnh) } : {}) };
+            throw error;
+          }
+          if (forecast.winds.some((wind) => wind.variable && wind.gust > 0)) throw new Error('TAF variable wind needs manual weather entry.');
+          if (!Number.isFinite(parsed.values.oat) || !Number.isFinite(parsed.values.qnh) || parsed.values.qnh <= 0) {
+            throw new Error('METAR temperature or QNH unavailable. Enter weather manually.');
+          }
+          const gusts = forecast.winds.filter((wind) => /G\d{2,3}KT/i.test(wind.raw));
+          const wind = gusts.length ? gusts.reduce((highest, current) => current.gust > highest.gust ? current : highest) : forecast.winds[0];
+          return { windDir: String(wind.direction ?? 0), windSpeed: String(wind.gust), windGust: String(wind.gust),
+            oat: String(parsed.values.oat), qnh: String(parsed.values.qnh), metar: report.text, observedAt: report.observedAt,
+            taf: forecast.raw, tafValidUntil: forecast.validUntil, forecastTarget: target.toISOString(), winds: forecast.winds };
+        }
+        const weather = { ...previousWeather,
+          ...Object.fromEntries(Object.entries(parsed.values).map(([key, value]) => [key, String(value)])) };
+        if (Number.isFinite(parsed.wind?.gustKnots)) weather.windSpeed = String(parsed.wind.gustKnots);
+        const fieldsPresent = ['windDir', 'windSpeed', 'oat', 'qnh'].every((key) =>
+          weather[key]?.trim() && Number.isFinite(Number(weather[key])));
+        if (!fieldsPresent || Number(weather.windDir) < 0 || Number(weather.windDir) > 360 ||
+            Number(weather.windSpeed) < 0 || Number(weather.qnh) <= 0) {
+          throw new Error('METAR weather incomplete. Select Manual and enter weather manually.');
+        }
+        return { ...weather, windGust: String(parsed.wind?.gustKnots ?? parsed.wind?.speedKnots ?? weather.windSpeed),
+          metar: report.text, observedAt: report.observedAt };
+      },
+      evaluate(location, runway) {
+        const result = isC56x ? evaluateDispatchC56x(location, runway) : evaluateDispatchWorkbook(workbook, location, runway);
+        if (location.kind === 'departure') {
+          try {
+            const fullRunway = getRunwayRows(location.icao, runway.RWY).find((row) => !row.Intersection);
+            const emergency = isC56x ? dispatchC56xEmergencyReturn(location, fullRunway) : dispatchWorkbookEmergencyReturn(workbook, fullRunway);
+            result.checks.push(emergency);
+          } catch {
+            result.checks.push({ label: 'EM Return', informational: true, status: 'unavailable', detail: 'Not available' });
+          }
+        }
+        return result;
+      },
+    });
+    if (!result) return;
+    result.results.forEach((location, index) => {
+      const card = document.querySelectorAll('.dispatch-card')[index];
+      const metarDisplay = card.querySelector('.metar-display-line');
+      if ((result.locations[index].useMetar || result.locations[index].useTaf) && location.weather) {
+        for (const field of ['windDir', 'windSpeed', 'oat', 'qnh']) {
+          if (location.weather[field] !== undefined) card.querySelector(`[data-field="${field}"]`).value = location.weather[field];
+        }
+        if (location.weather.metar) {
+          const age = (Date.now() - location.weather.observedAt) / 60000;
+          metarDisplay.textContent = location.weather.metar;
+          metarDisplay.dataset.metarObservedAt = String(location.weather.observedAt);
+          metarDisplay.style.color = age >= 60 ? '#f85149' : age >= 35 ? '#d29922' : '#3fb950';
+        }
+        if (location.weather.taf) {
+          card.querySelector('.dispatch-taf-display').textContent = location.weather.taf;
+          card.querySelector('.dispatch-taf-display').style.color = '#3fb950';
+          card.querySelector('.dispatch-taf-source').textContent = `${location.error ? 'Selected time' : 'Forecast for'} ${location.weather.forecastTarget.replace('T', ' ').slice(0, 16)} UTC. TAF wind; temperature and QNH from METAR.`;
+        }
+      } else if ((result.locations[index].useMetar || result.locations[index].useTaf) && location.error?.includes('METAR')) {
+        metarDisplay.textContent = location.error;
+        metarDisplay.style.color = '#f85149';
+        delete metarDisplay.dataset.metarObservedAt;
+      }
+      if (result.locations[index].useTaf && location.error) {
+        const errorDisplay = card.querySelector('.dispatch-taf-error');
+        errorDisplay.textContent = location.error;
+        errorDisplay.hidden = false;
+        if (!location.weather?.taf) {
+          card.querySelector('.dispatch-taf-display').textContent = '-';
+          card.querySelector('.dispatch-taf-display').style.color = '#8b949e';
+        }
+      } else {
+        card.querySelector('.dispatch-taf-error').hidden = true;
+      }
+      const element = document.querySelectorAll('.dispatch-result')[index];
+      element.replaceChildren();
+      element.className = `dispatch-result ${location.entered ? (location.passed ? 'is-passing' : 'is-failing') : ''}`;
+      const cardSummary = document.querySelectorAll('.dispatch-result-summary')[index];
+      cardSummary.classList.toggle('is-passing', location.entered && location.passed);
+      cardSummary.classList.toggle('is-failing', location.entered && !location.passed);
+      cardSummary.querySelector('.dispatch-summary-status').textContent = location.entered
+        ? (location.passed ? '✓ Pass' : '✕ Fail') : 'Not entered';
+      const summary = document.createElement('p');
+      summary.textContent = location.entered ? `${location.passed ? '✓' : '✕'} ${names[index]} ${location.passed ? 'passes' : 'does not pass'}` : `${names[index]}: Not entered`;
+      element.append(summary);
+      if (location.error) element.append(document.createTextNode(location.error));
+      if (location.entered && !location.error) {
+        if (location.weather?.metar) {
+          const details = document.createElement('details');
+          const heading = document.createElement('summary');
+          heading.textContent = 'METAR';
+          const metar = document.createElement('p');
+          metar.textContent = `METAR: ${location.weather.metar}`;
+          details.append(heading, metar);
+          element.append(details);
+        }
+        if (location.weather?.taf) {
+          const forecast = document.createElement('p');
+          forecast.textContent = `TAF for ${location.weather.forecastTarget.replace('T', ' ').slice(0, 16)} UTC: ${location.weather.taf}`;
+          element.append(forecast);
+        }
+        showCase(element, index ? 'Probable wind' : 'Take-off', location.probable, location.probableCandidates);
+        if (index) showCase(element, 'No wind', location.noWind, location.noWindCandidates);
+      }
+    });
+    saveDispatchInputs();
+    status.textContent = result.passed ? 'All required locations pass.'
+      : result.results.slice(0, 3).some((location) => !location.entered)
+        ? 'Enter Departure, Destination and Alternate 1.' : 'One or more required locations did not pass.';
+    document.getElementById('dispatch-verify').disabled = !result.passed;
+    const expiries = result.results.flatMap((item) => [item.weather?.observedAt ? item.weather.observedAt + 60 * 60 * 1000 : null, item.weather?.tafValidUntil]).filter(Number.isFinite);
+    if (expiries.length) {
+      const expiresAt = Math.min(...expiries);
+      metarExpiryTimer = window.setTimeout(() => {
+        if (state.getResult() !== result) return;
+        clearResults();
+        status.textContent = dispatchLocked ? 'A METAR has expired. Unlock Dispatch to update calculations or enter weather manually.'
+          : 'A METAR has expired. Update Dispatch or enter weather manually.';
+      }, Math.max(0, expiresAt - Date.now()));
+    }
+  } catch (error) {
+    if (sequence === updateSequence) {
+      state.invalidate();
+      status.textContent = `Dispatch calculation unavailable: ${error.message}`;
+    }
+  } finally {
+    workbook?.destroy();
+    if (sequence === updateSequence) button.disabled = dispatchLocked;
+  }
+}
+
+function setTransferredAirport(prefix, icao, runway, intersection = '') {
+  Object.assign(AppState.airportSelection[prefix], { icao, runway, intersection });
+  syncAirportControls();
+  persistAirportSelection(prefix);
+  const airport = prefix === 'ldg' ? getLandingAirportRecord(icao, runway) : getSelectedAirportRecord(prefix);
+  updateCustomAirportData(airport, prefix);
+  refreshRunwaySuggestionSelection(prefix);
+}
+
+function applyVerifiedLocation(prefix, location) {
+  setTransferredMetar(prefix, location.weather, location.icao);
+  setTransferredAirport(prefix, location.icao, location.runway, location.intersection);
+  const fields = {
+    'wind-dir': location.weather.windDir, 'wind-spd': location.weather.windSpeed,
+    oat: location.weather.oat, qnh: location.weather.qnh, mass: location.setup.mass,
+    rwcc: location.setup.rwcc, flaps: location.setup.flaps, 'anti-ice': location.setup.antiIce,
+    reversers: location.setup.reversers, deice: location.setup.deice, technique: location.setup.technique,
+  };
+  for (const [field, value] of Object.entries(fields)) {
+    const control = document.getElementById(`${prefix}-${field}`);
+    if (!control || value === undefined || value === '') continue;
+    control.value = value;
+    control.dispatchEvent(new Event(control instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
+    if (location.weather.metar && ['wind-dir', 'wind-spd', 'oat', 'qnh'].includes(field)) {
+      control.style.color = '#fff';
+      control.style.borderColor = '#30363d';
+      control.style.background = '#0d1117';
+    }
+  }
+  persistFormState();
+}
+
+function saveVerifiedLanding() {
+  try {
+    localStorage.setItem(`dispatch_verified_landing_${dispatchRegistration}`, JSON.stringify({
+      locations: verifiedLanding, selection: verifiedLandingSelection,
+    }));
+  } catch (error) {
+    console.warn('Could not retain verified landing locations across reloads:', error);
+  }
+}
+
+function renderVerifiedLanding() {
+  const options = document.getElementById('landing-dispatch-options');
+  options.replaceChildren();
+  verifiedLanding.forEach((location, index) => {
+    if (!location) return;
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'landing-dispatch-location';
+    radio.value = String(index);
+    radio.checked = index === verifiedLandingSelection;
+    radio.addEventListener('change', () => {
+      verifiedLandingSelection = index;
+      saveVerifiedLanding();
+      applyVerifiedLocation('ldg', verifiedLanding[index]);
+    });
+    label.append(radio, ` ${names[index + 1]} (${location.icao})`);
+    options.append(label);
+  });
+  document.getElementById('landing-dispatch-selection').hidden = !verifiedLanding[0];
+}
+
+function setDispatchLocked(locked, persist = true) {
+  dispatchLocked = locked;
+  const button = document.getElementById('dispatch-verify');
+  button.setAttribute('aria-pressed', String(locked));
+  button.disabled = !locked && !state.getResult()?.passed;
+  document.getElementById('dispatch-lock-message').hidden = !locked;
+  document.getElementById('dispatch-location-fields').disabled = locked;
+  document.getElementById('dispatch-preset-controls').disabled = locked;
+  document.getElementById('dispatch-update').disabled = locked;
+  if (persist) {
+    try { localStorage.setItem(`dispatch_locked_v1_${dispatchRegistration}`, String(locked)); }
+    catch (error) {
+      console.warn('Could not retain Dispatch lock across reloads:', error);
+      const status = document.getElementById('dispatch-storage-status');
+      status.textContent = 'Dispatch lock could not be saved on this device.';
+      status.hidden = false;
+    }
+  }
+}
+
+function verifyDispatch() {
+  if (dispatchLocked) {
+    window.clearTimeout(takeoffNavigationTimer);
+    takeoffNavigationTimer = null;
+    setDispatchLocked(false);
+    document.getElementById('dispatch-status').textContent = 'Dispatch inputs unlocked.';
+    if (!state.getResult()) scheduleAutomaticUpdate();
+    return;
+  }
+  const result = state.getResult();
+  if (!result?.passed) return;
+  window.clearTimeout(autoUpdateTimer);
+  autoUpdateTimer = null;
+  const transfers = result.results.map((entry, index) => entry.entered ? {
+    icao: result.locations[index].icao,
+    runway: entry.probable.runway,
+    intersection: entry.probable.intersection || '',
+    weather: { ...entry.weather },
+    setup: { ...result.locations[index].setup },
+  } : null);
+  verifiedLanding = transfers.slice(1);
+  verifiedLandingSelection = 0;
+  saveVerifiedLanding();
+  renderVerifiedLanding();
+  applyVerifiedLocation('to', transfers[0]);
+  applyVerifiedLocation('ldg', verifiedLanding[0]);
+  setDispatchLocked(true, saveDispatchInputs());
+  document.getElementById('dispatch-status').textContent = 'Verified values transferred to Take-off and Landing.';
+  takeoffNavigationTimer = window.setTimeout(() => {
+    takeoffNavigationTimer = null;
+    if (dispatchLocked && document.getElementById('page-dispatch').classList.contains('active')) switchTab('takeoff');
+  }, 1000);
+}
+
+export function initDispatch() {
+  const registration = document.getElementById('global-registration').value;
+  const model = AIRCRAFT_MODELS[AIRCRAFT_TYPE_BY_REGISTRATION[registration]];
+  if (!model) return;
+  dispatchRegistration = registration;
+  const root = document.getElementById('dispatch-locations');
+  const defaults = initialTimes();
+  root.innerHTML = names.map((name, index) => renderCard(name, index, model, defaults[index])).join('');
+  const restored = restoreDispatchInputs(root);
+  document.getElementById('dispatch-results').innerHTML = `<div class="dispatch-summary-row">${names.map((name, index) =>
+    `<button type="button" class="dispatch-result-summary" data-result-index="${index}" aria-expanded="false" aria-controls="dispatch-result-${index}"><span>${name}</span><strong class="dispatch-summary-status">Not calculated</strong></button>`).join('')}</div>${names.map((name, index) =>
+    `<section id="dispatch-result-${index}" class="dispatch-result" aria-live="polite" aria-label="${name} result" hidden>${name}: Not calculated</section>`).join('')}`;
+  document.getElementById('dispatch-results').addEventListener('click', (event) => {
+    const button = event.target.closest('.dispatch-result-summary');
+    if (!button) return;
+    const shouldOpen = button.getAttribute('aria-expanded') !== 'true';
+    document.querySelectorAll('.dispatch-result-summary').forEach((item) => item.setAttribute('aria-expanded', 'false'));
+    document.querySelectorAll('.dispatch-result').forEach((item) => { item.hidden = true; });
+    if (shouldOpen) {
+      button.setAttribute('aria-expanded', 'true');
+      document.getElementById(button.getAttribute('aria-controls')).hidden = false;
+    }
+  });
+  try {
+    const saved = JSON.parse(localStorage.getItem(`dispatch_verified_landing_${registration}`) || 'null');
+    if (Array.isArray(saved?.locations) && saved.locations.length === 3 && saved.locations[0] &&
+        saved.locations.every((location) => !location || (typeof location.icao === 'string' &&
+          typeof location.runway === 'string' && location.weather && location.setup))) {
+      verifiedLanding = saved.locations;
+      verifiedLandingSelection = verifiedLanding[saved.selection] ? saved.selection : 0;
+      renderVerifiedLanding();
+    }
+  } catch (error) {
+    console.warn('Could not restore verified landing locations:', error);
+  }
+  initPresets(root, model);
+  try {
+    if (restored && localStorage.getItem(`dispatch_locked_v1_${registration}`) === 'true') {
+      setDispatchLocked(true, false);
+      document.getElementById('dispatch-status').textContent = 'Verified inputs restored. Unlock and update calculations to see current results.';
+    }
+  } catch (error) { console.warn('Could not restore Dispatch lock:', error); }
+  document.querySelectorAll('.tab-btn').forEach((tab) => tab.addEventListener('click', () => {
+    window.clearTimeout(takeoffNavigationTimer);
+    takeoffNavigationTimer = null;
+  }));
+  root.addEventListener('input', (event) => {
+    if (event.target.dataset.field === 'time') {
+      const card = event.target.closest('.dispatch-card');
+      if (card.dataset.index === '0') {
+        const destination = root.querySelectorAll('.dispatch-card')[1];
+        if (destination.dataset.etaAutomatic !== 'false') {
+          destination.querySelector('[data-field="time"]').value = addDispatchTriptime(card.querySelector('[data-field="time"]').value, destination.dataset.etaTriptime || '01:00');
+        }
+      } else {
+        card.dataset.etaAutomatic = 'false';
+        setManualEtaStyle(event.target, true);
+      }
+      if (card.dataset.index === '0' || card.dataset.index === '1') {
+        const destination = root.querySelectorAll('.dispatch-card')[1];
+        [...root.querySelectorAll('.dispatch-card')].slice(2).forEach((item) => {
+          if (item.dataset.etaAutomatic !== 'false') {
+            item.querySelector('[data-field="time"]').value = addDispatchTriptime(destination.querySelector('[data-field="time"]').value, item.dataset.etaTriptime || '01:00');
+          }
+        });
+      }
+    }
+    if (event.target.dataset.field === 'icao') {
+      event.target.value = event.target.value.toUpperCase();
+      showAirportIcaoSuggestions(event.target.value, event.target.id);
+      const display = event.target.closest('.dispatch-card').querySelector('.metar-display-line');
+      display.textContent = '-';
+      display.style.color = '#8b949e';
+      delete display.dataset.metarObservedAt;
+      event.target.closest('.dispatch-card').querySelector('.dispatch-taf-display').textContent = '-';
+      event.target.closest('.dispatch-card').querySelector('.dispatch-taf-display').style.color = '#8b949e';
+    }
+    clearResults();
+    saveDispatchInputs();
+    scheduleAutomaticUpdate();
+  });
+  root.addEventListener('change', (event) => {
+    if (['useMetar', 'useTaf', 'useManual'].includes(event.target.dataset.field)) {
+      const card = event.target.closest('.dispatch-card');
+      setWeatherMode(card);
+    }
+    clearResults();
+    saveDispatchInputs();
+    scheduleAutomaticUpdate();
+  });
+  root.addEventListener('keydown', (event) => {
+    if (event.target.dataset.field === 'icao') handleAirportIcaoKeydown(event, event.target.id);
+  });
+  root.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-update-metar], [data-update-taf]');
+    if (!button) return;
+    const icao = button.closest('.dispatch-card').querySelector('[data-field="icao"]').value.trim().toUpperCase();
+    update(true, icao);
+  });
+  document.getElementById('dispatch-update').addEventListener('click', () => update());
+  document.getElementById('dispatch-verify').addEventListener('click', verifyDispatch);
+  return () => { if (restored && !dispatchLocked) scheduleAutomaticUpdate(); };
+}
+
+
+const check = (label, ok, detail) => ({ label, status: ok === null ? 'unavailable' : ok ? 'green' : 'red', detail });
+const number = (value) => finiteNumber(value);
+const display = (value) => value === null ? '-' : String(Math.round(value * 10) / 10);
+
+// The supplied workbook is a private instance created for a Dispatch update.
+export function evaluateDispatchWorkbook(workbook, location, airport) {
+  const departure = location.kind === 'departure';
+  const prefix = departure ? 'to' : 'ldg';
+  const config = CELL_MAPPING[departure ? 'takeoff' : 'landing'];
+  const inputs = { ...location.setup, ...location.weather };
+  const runway = airport.RWY;
+  const intersection = airport.Intersection || '';
+  const failed = (message) => ({ runway, intersection, checks: [check('Inputs', false, message)] });
+  const { headwindKnots, crosswindKnots } = getRunwayWindComponents(inputs, getRunwayHeading(airport));
+  if (!Number.isFinite(headwindKnots) || !Number.isFinite(crosswindKnots) ||
+      !inputs.oat?.trim() || !Number.isFinite(Number(inputs.oat)) ||
+      !inputs.qnh?.trim() || !(Number(inputs.qnh) > 0) ||
+      !inputs.mass?.trim() || !(Number(inputs.mass) > 0) || !inputs.rwcc || !inputs.flaps ||
+      (departure && !hasRequiredTakeoffInputs(inputs))) return failed('Required weather or setup is missing.');
+
+  const lookup = {};
+  for (const [field, ref] of Object.entries(AIRPORT_LOOKUP_CELLS_BY_PAGE[prefix])) {
+    lookup[ref] = getAirportLookupCellValue(airport, prefix, field, ref);
+  }
+  const required = departure
+    ? ['RWY Elev [ft] (B6)', 'Slope [%](G6)', 'TORA [m] (C6)', 'TODA [m](D6)', 'ASDA [m](E6)', 'min climb gradient OEI(I6)']
+    : ['RWY Elev [ft] (B6)', 'Slope [%](G6)', 'LDA [m](F6)'];
+  if (required.some((field) => typeof airportCellValue(airport[field]) !== 'number')) return failed('Runway data is incomplete.');
+  const distanceFields = departure ? required.slice(2, 5) : [required[2]];
+  if (distanceFields.some((field) => airportCellValue(airport[field]) <= (departure ? 10 : 0))) return failed('Runway distance is unavailable.');
+
+  const values = { [config.inputs.airportAndRwy]: 'Custom airport', ...lookup };
+  for (const field of ['windDir', 'windSpeed', 'oat', 'qnh', 'mass']) values[config.inputs[field]] = Number(inputs[field]);
+  values[config.inputs.rwcc] = inputs.rwcc;
+  if (departure) {
+    values[config.inputs.flaps] = inputs.flaps;
+    values[config.inputs.antiIce] = inputs.antiIce;
+    if (inputs.technique) values[config.inputs.technique] = inputs.technique;
+  }
+  workbook.setValues(config.sheetName, values);
+  const output = (key) => number(workbook.getValue(config.sheetName, config.outputs[key]));
+  const getTakeoff = (key) => {
+    const ref = config.outputs[key];
+    const column = TAKEOFF_RESULT_COLUMN_BY_FLAPS[inputs.flaps];
+    return column ? number(workbook.getValue(config.sheetName, `${column}${ref.match(/\d+$/)[0]}`)) : null;
+  };
+  const xwLimit = output('xwLimit');
+  const wind = xwLimit === null ? 'unavailable' : Math.max(Number(inputs.windSpeed), Number(inputs.windGust || 0)) > 45
+    ? 'red' : windLimitStatus(headwindKnots, crosswindKnots, xwLimit);
+  const windDetail = `HW ${headwindKnots.toFixed(1)} kt, XW ${crosswindKnots.toFixed(1)} / ${xwLimit ?? '-'} kt`;
+  const checks = [{ label: 'Wind', status: wind === 'normal' ? 'green' : wind,
+    detail: Math.max(Number(inputs.windSpeed), Number(inputs.windGust || 0)) > 45 ? `${windDetail}; wind or gust exceeds 45 kt` : windDetail }];
+  if (departure) {
+    const speeds = ['v1', 'vr', 'v2'].map(getTakeoff);
+    checks.push(check('V1 / VR / V2', speeds.every((value) => value !== null) && speeds[0] <= speeds[1] && speeds[1] <= speeds[2], speeds.map(display).join(' / ')));
+    for (const [field, limit] of [['tor', 'tora'], ['tod', 'toda'], ['asd', 'asda']]) {
+      const distance = getTakeoff(field); const available = output(limit);
+      checks.push(check(`${field.toUpperCase()} / ${limit.toUpperCase()}`, distance === null || available === null ? null : distance <= available, `${display(distance)} / ${display(available)} m`));
+    }
+    if (inputs.rwcc !== '6') {
+      const currentTor = getTakeoff('tor');
+      workbook.setValues(config.sheetName, { [config.inputs.rwcc]: '6' });
+      const dryTor = getTakeoff('tor');
+      workbook.setValues(config.sheetName, { [config.inputs.rwcc]: inputs.rwcc });
+      checks.push(check('RWCC distance', currentTor === null || dryTor === null || dryTor <= 0 ? null : currentTor >= dryTor,
+        `RWCC ${display(currentTor)} / dry ${display(dryTor)} m`));
+    }
+    const climb = getTakeoff('climbGrad'); const requiredClimb = output('req_climb_grad_to');
+    checks.push(check('OEI climb', climb === null || requiredClimb === null ? null : climb >= requiredClimb, `${display(climb)} / ${display(requiredClimb)} %`));
+    return { runway, intersection, headwind: headwindKnots, checks };
+  }
+  const distance = output(inputs.flaps === 'UP' ? 'ldgDistUp' : 'ldgDistDown');
+  const vref = output(inputs.flaps === 'UP' ? 'vrefUp' : 'vrefDown');
+  const lda = output('lda'); const climb = output('missedClimb');
+  checks.push(check('VREF', vref !== null, `${display(vref)} kt`));
+  checks.push(check('Landing distance / LDA', distance === null || lda === null ? null : distance <= lda, `${display(distance)} / ${display(lda)} m`));
+  checks.push(check('Missed approach climb', climb === null ? null : climb >= 2.5, `${display(climb)} %`));
+  if (Number.isFinite(location.maxDesignLandingWeight)) {
+    checks.push(check('Landing mass', Number(inputs.mass) <= location.maxDesignLandingWeight,
+      `${inputs.mass} / ${location.maxDesignLandingWeight} lb`));
+  }
+  return { runway, intersection, headwind: headwindKnots, distance, checks };
+}
+
+export function dispatchWorkbookEmergencyReturn(workbook, airport) {
+  const config = CELL_MAPPING.takeoff;
+  const fields = ['RWY Elev [ft] (B6)', 'Slope [%](G6)', 'RWYHDG [°](H6)'];
+  const refs = fields.map((field) => AIRPORT_LOOKUP_CELLS_BY_PAGE.to[field]);
+  const values = fields.map((field) => airportCellValue(airport?.[field]));
+  const lda = number(airport?.['LDA [m](F6)']);
+  if (!values.every(Number.isFinite) || lda === null) return { label: 'EM Return', informational: true, status: 'unavailable', detail: 'Full runway LDA or data unavailable' };
+  const original = Object.fromEntries(refs.map((ref) => [ref, workbook.getValue(config.sheetName, ref)]));
+  try {
+    workbook.setValues(config.sheetName, Object.fromEntries(refs.map((ref, index) => [ref, values[index]])));
+    const options = [['UP', 'emUpVref', 'emUpDist'], ['DOWN', 'emDownVref', 'emDownDist']].map(([label, speed, distance]) => ({
+      label, speed: number(workbook.getValue(config.sheetName, config.outputs[speed])),
+      distance: number(workbook.getValue(config.sheetName, config.outputs[distance])),
+    }));
+    const fits = options.filter((option) => option.speed !== null && option.distance !== null && option.distance <= lda).length;
+    return { label: 'EM Return', informational: true, status: fits === options.length ? 'green' : 'amber',
+      detail: `${options.map((option) => `${option.label} ${display(option.speed)} kt / ${display(option.distance)} m`).join('; ')} · LDA ${display(lda)} m` };
+  } finally { workbook.setValues(config.sheetName, original); }
+}
+
+
+const c56xCheck = (label, status, detail) => ({ label, status, detail });
+const status = (condition) => condition ? 'green' : 'red';
+
+export function evaluateDispatchC56x(location, airport) {
+  const inputs = { ...location.setup, ...location.weather };
+  const runway = airport.RWY;
+  const intersection = airport.Intersection || '';
+  const fail = (reason) => ({ runway, intersection, checks: [c56xCheck('Inputs', 'unavailable', reason)] });
+  if (!hasRequiredTakeoffInputs(inputs)) return fail('Enter valid weather and setup.');
+  const heading = getRunwayHeading(airport);
+  const elevation = airportCellValue(airport['RWY Elev [ft] (B6)']);
+  const slope = airportCellValue(airport['Slope [%](G6)']);
+  const { headwindKnots, crosswindKnots } = getRunwayWindComponents(inputs, heading);
+  const xwLimit = maxXwindByRCC.find((item) => item.code === inputs.rwcc)?.max_XW;
+  if (![heading, elevation, slope, headwindKnots, crosswindKnots, xwLimit].every(Number.isFinite)) {
+    return fail('Runway or wind data unavailable.');
+  }
+  const wind = Math.max(Number(inputs.windSpeed), Number(inputs.windGust || 0)) > 45
+    ? 'red' : windLimitStatus(headwindKnots, crosswindKnots, xwLimit);
+  const windDetail = `HW ${headwindKnots.toFixed(1)} kt, XW ${crosswindKnots.toFixed(1)} / ${xwLimit} kt`;
+  const checks = [c56xCheck('Wind', wind === 'normal' ? 'green' : wind,
+    Math.max(Number(inputs.windSpeed), Number(inputs.windGust || 0)) > 45 ? `${windDetail}; wind or gust exceeds 45 kt` : windDetail)];
+  if (location.kind === 'departure') {
+    const result = evaluateC56xTakeoffRunwayAvailability(airport, inputs);
+    checks.push(c56xCheck('Take-off performance', status(result.available), result.reasons.join('; ') || 'Within limits'));
+    if (result.available) {
+      const base = {
+        qnhHpa: Number(inputs.qnh), fieldElevationFt: elevation, oatC: Number(inputs.oat), weightLb: Number(inputs.mass),
+        windDirectionDeg: Number(inputs.windDir), windSpeedKnots: Number(inputs.windSpeed), runwayHeadingDeg: heading,
+        runwaySlopePercent: slope, runwayConditionCode: inputs.rwcc, reverserStatus: inputs.reversers,
+        antiIce: inputs.antiIce, flaps: Number(inputs.flaps), deiceFluidApplied: inputs.deice === 'YES',
+      };
+      const field = getC56xTakeoffFieldLengths(base);
+      const pressureAltitudeFt = calculateC56xPressureAltitude(base.qnhHpa, elevation);
+      const speeds = getC56xTakeoffSpeeds({ ...base, pressureAltitudeFt, headwindKnots });
+      const climb = getC56xSecondSegmentClimbGradient({ ...base, pressureAltitudeFt, headwindKnots,
+        turningClimb: getC56xEngineOutClimbPath(airport).turning });
+      checks.push(c56xCheck('V1 / VR / V2', 'green', `${speeds.v1} / ${speeds.vr} / ${speeds.v2} kt`));
+      checks.push(c56xCheck('Take-off distance', 'green', `${(field.selectedDistanceFt * 0.3048).toFixed(0)} m`));
+      checks.push(c56xCheck('OEI climb', 'green', `${climb.toFixed(1)} / ${airportCellValue(airport['min climb gradient OEI(I6)'])} %`));
+    }
+    return { runway, intersection, headwind: headwindKnots, checks };
+  }
+  const lda = airportCellValue(airport['LDA [m](F6)']);
+  if (!Number.isFinite(lda) || lda <= 0) return fail('Landing distance available is missing.');
+  const result = getC56xLandingPerformance({
+    qnhHpa: Number(inputs.qnh), fieldElevationFt: elevation, oatC: Number(inputs.oat),
+    weightLb: Number(inputs.mass), headwindKnots, runwaySlopePercent: slope,
+    runwayConditionCode: inputs.rwcc, antiIce: inputs.antiIce, reverserStatus: inputs.reversers,
+  });
+  const distance = Number.isFinite(result.requiredDistanceFt) ? result.requiredDistanceFt * 0.3048 : null;
+  checks.push(c56xCheck('VREF / VAPP', status(Number.isFinite(result.vref) && Number.isFinite(result.vapp)), `${result.vref ?? '-'} / ${result.vapp ?? '-'} kt`));
+  checks.push(c56xCheck('Landing distance / LDA', distance === null ? 'unavailable' : status(distance <= lda), `${distance === null ? '-' : distance.toFixed(0)} / ${lda} m`));
+  checks.push(c56xCheck('Approach / landing climb', [result.approachClimbGradient, result.landingClimbGradient].every(Number.isFinite)
+    ? status(result.approachClimbGradient >= 2.5 && result.landingClimbGradient >= 3.2) : 'unavailable',
+  `${Number.isFinite(result.approachClimbGradient) ? result.approachClimbGradient.toFixed(1) : '-'} / ${Number.isFinite(result.landingClimbGradient) ? result.landingClimbGradient.toFixed(1) : '-'} %`));
+  const limit = result.maxLandingWeight?.limitingLb;
+  checks.push(c56xCheck('Landing weight', Number.isFinite(limit) ? status(Number(inputs.mass) <= limit && !result.isAboveMaxDesignLandingWeight) : 'unavailable',
+    `${inputs.mass} / ${limit ?? '-'} lb`));
+  return { runway, intersection, headwind: headwindKnots, distance, checks };
+}
+
+export function dispatchC56xEmergencyReturn(location, airport) {
+  const inputs = { ...location.setup, ...location.weather };
+  const elevation = airportCellValue(airport?.['RWY Elev [ft] (B6)']);
+  const slope = airportCellValue(airport?.['Slope [%](G6)']);
+  const lda = airportCellValue(airport?.['LDA [m](F6)']);
+  const { headwindKnots } = getRunwayWindComponents(inputs, getRunwayHeading(airport));
+  if (![elevation, slope, lda, headwindKnots].every(Number.isFinite)) {
+    return { label: 'EM Return', informational: true, status: 'unavailable', detail: 'Full runway LDA or data unavailable' };
+  }
+  const result = getC56xLandingPerformance({
+    qnhHpa: Number(inputs.qnh), fieldElevationFt: elevation, oatC: Number(inputs.oat), weightLb: Number(inputs.mass),
+    headwindKnots, runwaySlopePercent: slope, runwayConditionCode: inputs.rwcc,
+    antiIce: inputs.antiIce, reverserStatus: inputs.reversers,
+  });
+  const distance = Number.isFinite(result.requiredDistanceFt) ? result.requiredDistanceFt * 0.3048 : null;
+  return { label: 'EM Return', informational: true,
+    status: Number.isFinite(result.vref) && distance !== null && distance <= lda ? 'green' : 'amber',
+    detail: `35° ${result.vref ?? '-'} kt / ${distance === null ? '-' : distance.toFixed(0)} m · LDA ${lda} m` };
+}

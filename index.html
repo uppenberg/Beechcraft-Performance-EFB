@@ -651,6 +651,7 @@
 
     <!-- Fliknavigering -->
     <nav id="app-tabs" class="tabs" style="display: flex; gap: 8px; margin-bottom: 16px;">
+        <button id="dispatch-tab-button" class="tab-btn" data-action-click="switchTab:dispatch:$targetEvent" style="flex: 1; padding: 10px; background: #161b22; color: #8b949e; border: 1px solid #30363d; border-radius: 6px; font-weight: 600; cursor: pointer;">Dispatch</button>
         <button class="tab-btn active" data-action-click="switchTab:takeoff:$targetEvent" style="flex: 1; padding: 10px; background: #21262d; color: #fff; border: 1px solid #30363d; border-radius: 6px; font-weight: 600; cursor: pointer;">Take-off</button>
         <button id="landing-tab-button" class="tab-btn" data-action-click="switchTab:landing:$targetEvent" style="flex: 1; padding: 10px; background: #161b22; color: #8b949e; border: 1px solid #30363d; border-radius: 6px; font-weight: 600; cursor: pointer;">Landing</button>
     </nav>
@@ -658,6 +659,46 @@
 
     <p id="initialization-status" role="status">Loading performance data…</p>
     <main hidden>
+        <section id="page-dispatch" class="page" style="display: none;">
+            <div class="dispatch-actions">
+                <div class="dispatch-buttons">
+                    <button type="button" id="dispatch-update">Update Dispatch calculations</button>
+                    <button type="button" id="dispatch-verify" aria-pressed="false" disabled>Dispatch Calculations Verified</button>
+                </div>
+                <p id="dispatch-lock-message" role="status" hidden>Dispatch is verified and locked. Press the verified button again to unlock the inputs.</p>
+                <p id="dispatch-status" role="status" aria-live="polite"></p>
+                <p>Verification will replace the current Take-off and Landing inputs with these dispatch values.</p>
+                <p id="dispatch-storage-status" role="alert" hidden></p>
+            </div>
+            <div id="dispatch-results" class="dispatch-results" aria-label="Dispatch calculation results"></div>
+            <section class="card dispatch-presets" aria-labelledby="dispatch-presets-title">
+                <h3 id="dispatch-presets-title">Saved Dispatch presets</h3>
+                <fieldset id="dispatch-preset-controls" aria-label="Dispatch presets">
+                <div class="dispatch-preset-search">
+                    <label for="dispatch-preset-search">Find a preset</label>
+                    <input id="dispatch-preset-search" type="text" placeholder="Search presets" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="grid" aria-expanded="false" aria-controls="dispatch-preset-search-results">
+                    <div id="dispatch-preset-search-results" class="dispatch-preset-search-results" role="grid" aria-label="Matching presets" hidden></div>
+                </div>
+                <p class="dispatch-preset-hint">Local presets can be edited or deleted. Central presets are read-only.</p>
+                <button type="button" id="dispatch-preset-new">Save current airports as new preset</button>
+                <button type="button" id="dispatch-preset-delete" disabled>Delete selected preset</button>
+                <p id="dispatch-preset-error" role="alert" hidden></p>
+                </fieldset>
+            </section>
+            <fieldset id="dispatch-location-fields" aria-label="Dispatch locations">
+                <div id="dispatch-locations" class="dispatch-locations"></div>
+            </fieldset>
+        </section>
+        <dialog id="dispatch-preset-editor" aria-labelledby="dispatch-preset-editor-title">
+            <form id="dispatch-preset-form">
+                <h3 id="dispatch-preset-editor-title">Dispatch preset</h3>
+                <label>Preset name <input id="dispatch-preset-name" name="name" type="text" required></label>
+                <div id="dispatch-preset-airports"></div>
+                <p id="dispatch-preset-editor-error" role="alert" hidden></p>
+                <button type="submit">Save preset</button>
+                <button type="button" id="dispatch-preset-cancel">Cancel</button>
+            </form>
+        </dialog>
         <!-- TAKEOFF-FLIK -->
         <section id="page-takeoff" class="page active">
 
@@ -720,7 +761,6 @@
                 <!-- Airport & Weather Card -->
                 <div class="card" style="flex: 1; background: #181b22; border: 1px solid #2a2f3d; border-radius: 8px; padding: 12px;">
                     <div class="card-title" style="font-size: 12px; font-weight: 600; color: #8b949e; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">Airport & Weather</div>
-                    
                     <table class="sheet-table" style="width: 100%; border-collapse: collapse;">
                         <!-- Airport selection -->
                         <tr style="border-bottom: 1px solid #21262d;">
@@ -1027,6 +1067,9 @@
                 <!-- Airport & Weather Card (Landing) -->
                 <div class="card" style="flex: 1; background: #181b22; border: 1px solid #2a2f3d; border-radius: 8px; padding: 12px;">
                     <div class="card-title" style="font-size: 12px; font-weight: 600; color: #8b949e; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">Airport & Weather</div>
+                    <fieldset id="landing-dispatch-selection" class="landing-dispatch-selection" hidden>
+                        <div id="landing-dispatch-options"></div>
+                    </fieldset>
                     
                     <table class="sheet-table" style="width: 100%; border-collapse: collapse;">
                         <!-- Airport selection -->

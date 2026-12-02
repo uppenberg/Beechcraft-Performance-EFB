@@ -145,7 +145,7 @@ export function setupEventListeners() {
   const persistFormChange = (event) => {
     const control = event.target;
     if (!(control instanceof HTMLInputElement || control instanceof HTMLSelectElement) ||
-        !control.id || !control.closest('main') || AIRPORT_CONTROL_IDS.has(control.id)) return;
+        !control.id || !control.closest('main') || control.closest('#page-dispatch, #dispatch-preset-editor') || AIRPORT_CONTROL_IDS.has(control.id)) return;
     persistFormState();
   };
   document.addEventListener('input', persistFormChange);
@@ -170,6 +170,7 @@ export function getPersistedFormState() {
 export function persistFormState() {
   const formState = {};
   document.querySelectorAll('main input[id], main select[id]').forEach((control) => {
+    if (control.closest('#page-dispatch, #dispatch-preset-editor')) return;
     if (AIRPORT_CONTROL_IDS.has(control.id)) return;
     formState[control.id] = control instanceof HTMLInputElement && control.type === 'checkbox'
       ? String(control.checked)
@@ -181,6 +182,7 @@ export function persistFormState() {
 export function restorePersistedFormState() {
   const formState = getPersistedFormState();
   document.querySelectorAll('main input[id], main select[id]').forEach((control) => {
+    if (control.closest('#page-dispatch, #dispatch-preset-editor')) return;
     if (AIRPORT_CONTROL_IDS.has(control.id) ||
         !Object.prototype.hasOwnProperty.call(formState, control.id) ||
         typeof formState[control.id] !== 'string') return;
