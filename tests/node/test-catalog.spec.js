@@ -1,3 +1,14 @@
+if (process.env.NODE_TEST_CONTEXT) {
+  const { test } = require('node:test');
+  const assert = require('node:assert/strict');
+  const fs = require('node:fs');
+  const path = require('node:path');
+
+  test('test catalog workbook fixture exists', () => {
+    const catalogPath = path.resolve(__dirname, '../../outputs/testkatalog-20261118/Testkatalog-EFB.xlsx');
+    assert.equal(fs.existsSync(catalogPath), true);
+  });
+} else {
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -43,3 +54,4 @@ test('test catalog adds and retires cases without losing Excel edits', {
   const history = await after.sheet('Utgångna');
   expect(history.value(find(history, 'B'), 'G')).toBe('Mitt förslag');
 });
+}
