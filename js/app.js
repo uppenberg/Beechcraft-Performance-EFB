@@ -175,6 +175,7 @@ document.addEventListener('focus', (event) => {
 }, true);
 
 document.addEventListener('DOMContentLoaded', () => {
+  airports.switchTab('dispatch');
   const initialization = aircraft.init({ onWorkbookReady: setDispatchWorkbookTemplate });
   const resumeDispatch = initDispatch();
   initialization.then(() => {

@@ -24,6 +24,7 @@ for (const [registration, massLb, flaps] of [
     annotation: { type: 'catalog-engine', description: registration },
   }, async ({ page }) => {
     await openApp(page, registration);
+    await page.getByRole('button', { name: 'Take-off', exact: true }).click();
     for (const phase of ['to', 'ldg']) {
       if (phase === 'ldg') await page.locator('#landing-tab-button').click();
       await chooseAirport(page, phase, 'EFHK', '22R');

@@ -7,6 +7,49 @@ const catalog = (input, pass, purpose) => ({ annotation: [
   { type: 'catalog-purpose', description: purpose },
 ] });
 
+test('Clear starts a new Dispatch plan at the current UTC time and retains presets', catalog(
+  'A saved verified landing, local preset and edited Dispatch inputs at 23:30 UTC.',
+  'Clear restores default inputs and current date/time, rolls arrival dates over midnight, removes the verified choice and retains the preset across reload.',
+  'Prevent stale inputs and verified landing choices from carrying into a new plan.'
+), async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T23:30:00Z'));
+  await openApp(page, 'SE-LTL');
+  await page.evaluate(() => {
+    localStorage.setItem('dispatch_verified_landing_SE-LTL', JSON.stringify({
+      locations: [{ icao: 'ESSA', runway: '01L', weather: {}, setup: {} }, null, null], selection: 0,
+    }));
+    localStorage.setItem('dispatch_presets_v1', JSON.stringify([{ name: 'SAVED', departure: 'ESSA' }]));
+  });
+  await page.reload();
+  await expect(page.locator('#landing-dispatch-selection')).toBeAttached();
+  const cards = page.locator('.dispatch-card');
+  await cards.nth(0).locator('[data-field="date"]').fill('2026-11-01');
+  await cards.nth(0).locator('[data-field="time"]').fill('10:15');
+  await cards.nth(0).locator('[data-field="mass"]').fill('10000');
+  await cards.nth(0).locator('[data-field="rwcc"]').selectOption('3');
+  await cards.nth(0).locator('[data-field="useManual"]').check();
+  await cards.nth(0).locator('[data-field="windSpeed"]').fill('15');
+  await cards.nth(0).locator('[data-field="icao"]').fill('ESSA');
+
+  await page.locator('#dispatch-preset-clear').click();
+
+  await expect(cards.nth(0).locator('[data-field="date"]')).toHaveValue('2026-12-02');
+  await expect(cards.nth(0).locator('[data-field="time"]')).toHaveValue('23:30');
+  await expect(cards.nth(1).locator('[data-field="date"]')).toHaveValue('2026-12-03');
+  await expect(cards.nth(1).locator('[data-field="time"]')).toHaveValue('00:30');
+  await expect(cards.nth(0).locator('[data-field="icao"]')).toHaveValue('');
+  await expect(cards.nth(0).locator('[data-field="mass"]')).toHaveValue('12500');
+  await expect(cards.nth(0).locator('[data-field="rwcc"]')).toHaveValue('');
+  await expect(cards.nth(0).locator('[data-field="windSpeed"]')).toHaveValue('');
+  await expect(cards.nth(0).locator('[data-field="useMetar"]')).toBeChecked();
+  await expect(page.locator('#landing-dispatch-selection')).toBeHidden();
+  await expect(page.locator('#dispatch-verify')).toBeDisabled();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('dispatch_presets_v1'))[0].name)).toBe('SAVED');
+  await page.reload();
+  await expect(page.locator('#landing-dispatch-selection')).toBeHidden();
+  await expect(page.locator('.dispatch-card').first().locator('[data-field="icao"]')).toHaveValue('');
+});
+
 test('overnight Dispatch uses one explicit date for forecast and alternate advice', catalog(
   'Fresh Dispatch at 23:00 UTC, departure 23:30 and a TAF changing at midnight.',
   'Arrivals roll to tomorrow; both weather paths use that date and reload retains it.',
@@ -26,7 +69,10 @@ test('overnight Dispatch uses one explicit date for forecast and alternate advic
   await expect(cards.nth(1).locator('[data-field="date"]')).toHaveValue('2026-12-03');
   await expect(cards.nth(1).locator('[data-field="time"]')).toHaveValue('00:30');
   await expect(cards.nth(2).locator('[data-field="time"]')).toHaveValue('01:30');
-  for (const index of [0, 1, 2]) await cards.nth(index).locator('[data-field="icao"]').fill('ESSA');
+  for (const index of [0, 1, 2]) {
+    await cards.nth(index).locator('[data-field="rwcc"]').selectOption('6');
+    await cards.nth(index).locator('[data-field="icao"]').fill('ESSA');
+  }
   await expect(cards.nth(2).locator('.dispatch-taf-source')).toContainText('2026-12-03 01:30 UTC');
   await expect(cards.nth(2).locator('[data-field="windDir"]')).toHaveValue('20');
   await expect(page.locator('.dispatch-alternate-assessment')).toHaveText('Possible alternate');
@@ -43,9 +89,48 @@ test('overnight Dispatch uses one explicit date for forecast and alternate advic
   await expect(cards.nth(1).locator('[data-field="date"]')).toHaveValue('2026-12-04');
 });
 
-test('legacy Dispatch dates require review before weather retrieval', catalog(
-  'Restore date-less inputs across midnight.', 'Suggested dates are visible and calculation waits for confirmation.',
-  'Prevent silent migration of unknown flight dates.'), async ({ page }) => {
+test('Dispatch exposes auto and manual runway controls for each location', catalog(
+  'Enter an airport in the departure, destination and alternate cards.',
+  'Departure offers runway and intersection choices; landing cards offer runway choices and all retain Auto-select.',
+  'Verify Dispatch runway selection controls.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  const cards = page.locator('.dispatch-card');
+  for (const index of [0, 1, 2]) await cards.nth(index).locator('[data-field="icao"]').fill('ESSA');
+  await expect(cards.nth(0).locator('[data-field="runway"] option')).not.toHaveCount(1);
+  await expect(cards.nth(0).locator('[data-field="runway"] option').first()).toHaveText('Auto-select');
+  await expect(cards.nth(0).locator('[data-field="intersection"]')).toBeVisible();
+  await expect(cards.nth(1).locator('[data-field="intersection"]')).toHaveCount(0);
+  await expect(cards.nth(1).locator('[data-field="runway"] option')).not.toHaveCount(1);
+  await expect(cards.nth(1).locator('[data-field="runway"] option').first()).toHaveText('Auto-select');
+  await cards.nth(0).locator('[data-field="runway"]').selectOption({ index: 1 });
+  await expect(cards.nth(0).locator('[data-field="runway"]')).not.toHaveValue('');
+  await expect(cards.nth(0).locator('[data-field="intersection"] option').first()).toHaveText('Full runway');
+});
+
+test('Dispatch defaults takeoff mass and reports missing mass and RCC inputs', catalog(
+  'Start a BE20 Dispatch, clear the default takeoff mass and leave RCC blank, then restore mass.',
+  'Takeoff mass initially defaults to 12500 lb; clearing it identifies the missing mass, then the missing RCC.',
+  'Verify the default and required Dispatch input feedback.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  const card = page.locator('.dispatch-card').first();
+  await expect(card.locator('[data-field="mass"]')).toHaveValue('12500');
+  await expect(card.locator('[data-field="rwcc"]')).toHaveValue('');
+  await card.locator('[data-field="mass"]').fill('');
+  await card.locator('[data-field="icao"]').fill('ESSA');
+  await page.locator('#dispatch-update').click();
+  await expect(card.locator('[data-mass-error]')).toHaveAttribute('aria-label', 'Enter a mass within the aircraft range.');
+  await expect(card.locator('[data-mass-error]')).toBeVisible();
+  await card.locator('[data-field="mass"]').fill('12000');
+  await page.locator('#dispatch-update').click();
+  await expect(card.locator('[data-rcc-error]')).toHaveAttribute('aria-label', 'Enter an RCC runway condition code.');
+  await expect(card.locator('[data-rcc-error]')).toBeVisible();
+});
+
+test('legacy Dispatch dates are restored without a confirmation step', catalog(
+  'Restore date-less inputs across midnight.', 'Suggested dates are visible and Dispatch remains usable without an extra confirmation.',
+  'Keep legacy drafts compatible with the date-aware schedule.'), async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-02T23:00:00Z'));
   await openApp(page, 'SE-LTL');
   await page.evaluate(() => localStorage.setItem('dispatch_inputs_v1_SE-LTL', JSON.stringify([
@@ -59,18 +144,17 @@ test('legacy Dispatch dates require review before weather retrieval', catalog(
   });
   await page.reload();
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Confirm flight dates' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Confirm flight dates' })).toHaveCount(0);
   await expect(page.locator('.dispatch-card').nth(1).locator('[data-field="date"]')).toHaveValue('2026-12-03');
+  await page.locator('.dispatch-card').first().locator('[data-field="rwcc"]').selectOption('6');
   await page.locator('#dispatch-update').click();
   await expect(page.locator('.dispatch-result').first()).toHaveClass(/is-failing/);
-  await expect(page.locator('.dispatch-result').first()).toContainText('Review and confirm the saved flight dates.');
-  expect(weatherRequests).toBe(0);
+  await expect(page.locator('.dispatch-result').first()).not.toContainText('Review and confirm the saved flight dates.');
+  expect(weatherRequests).toBeGreaterThan(0);
   await page.locator('.dispatch-card').nth(1).locator('[data-field="date"]').fill('2026-12-05');
   await page.reload();
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   await expect(page.locator('.dispatch-card').nth(1).locator('[data-field="date"]')).toHaveValue('2026-12-05');
-  await page.getByRole('button', { name: 'Confirm flight dates' }).click();
-  await expect(page.getByRole('button', { name: 'Confirm flight dates' })).toBeHidden();
 });
 
 test('Dispatch presets retain the selected departure date and roll both alternates independently', catalog(

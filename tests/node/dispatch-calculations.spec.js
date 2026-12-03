@@ -64,6 +64,32 @@ test('landing requires both wind cases and leaves original weather unchanged', c
   expect(failed.passed).toBe(false);
 });
 
+test('manual runway selections restrict Dispatch evaluation while auto mode ranks all runways', catalog(
+  'Departure candidates with multiple runway and intersection options, followed by a selected runway/intersection.',
+  'Auto mode evaluates every candidate; a manual selection evaluates only the requested runway/intersection.',
+  'Verify Dispatch runway controls feed the calculation engine.'), async () => {
+  const { calculateDispatchLocation } = await import('../../js/dispatch-core.js');
+  const runways = [
+    { RWY: '01', Intersection: '' },
+    { RWY: '01', Intersection: 'B' },
+    { RWY: '19', Intersection: '' },
+  ];
+  const seen = [];
+  const evaluate = async (_input, runway) => {
+    seen.push(`${runway.RWY}/${runway.Intersection || 'full'}`);
+    return { runway: runway.RWY, intersection: runway.Intersection || '', headwind: runway.RWY === '19' ? 20 : 10,
+      checks: [{ status: 'green' }] };
+  };
+  const location = { kind: 'departure', weather: { windDir: '180', windSpeed: '10' } };
+  const automatic = await calculateDispatchLocation(location, runways, evaluate);
+  expect(automatic.probable.runway).toBe('19');
+  expect(seen).toHaveLength(3);
+  seen.length = 0;
+  const manual = await calculateDispatchLocation({ ...location, runway: '01', intersection: 'B' }, runways, evaluate);
+  expect(manual.probable).toMatchObject({ runway: '01', intersection: 'B' });
+  expect(seen).toEqual(['01/B']);
+});
+
 test('a forecast runway must pass every applicable wind and gust', catalog('Two runways with prevailing and temporary wind including gust.', 'A runway failing any forecast scenario is rejected and the worst landing distance is ranked.', 'Prevent selection of a runway that fails a forecast change.'), async () => {
   const { calculateDispatchLocation } = await import('../../js/dispatch-core.js');
   const location = { kind: 'landing', weather: { windDir: '90', windSpeed: '5', winds: [

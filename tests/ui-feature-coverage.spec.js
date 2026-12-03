@@ -126,6 +126,7 @@ test('offline and update indicators show the right icon, color, and tooltip', as
 
 test('ICAO autocomplete supports keyboard selection and runway intersections update the selected record', async ({ page }) => {
   await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await stubCurrentMetar(page);
   const icao = page.locator('#to-airport-icao');
   await icao.fill('EFH');
@@ -160,6 +161,7 @@ test('ICAO autocomplete supports keyboard selection and runway intersections upd
 
 test('METAR runway suggestion can be applied to takeoff and landing', async ({ page }) => {
   await openApp(page, 'SE-RIJ');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await page.locator('#to-mass').evaluate((input) => {
     input.value = '17500';
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -206,6 +208,7 @@ test('METAR runway suggestion can be applied to takeoff and landing', async ({ p
 
 test('takeoff runway suggestion stays hidden when no runway availability check can pass', async ({ page }) => {
   await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await page.locator('#to-airport-icao').fill('EETN');
   await expect(page.locator('#to-airport-rwy option[value="08"]')).toHaveCount(1);
 
@@ -400,6 +403,7 @@ for (const item of [
 ]) {
   test(`${item.registration}: supported setup and representative inputs persist across reload`, async ({ page }) => {
     await openApp(page, item.registration);
+    await page.getByRole('button', { name: 'Take-off', exact: true }).click();
     const flaps = await page.locator('#to-flaps option').evaluateAll((options) => options.map((option) => option.value));
     expect(flaps).toContain(item.flaps);
     const setSlider = async (id, value) => page.locator(`#${id}`).evaluate((control, next) => {
@@ -434,7 +438,7 @@ for (const item of [
     await waitForAppInitialization(page);
 
     await expect(page.locator('#global-registration')).toHaveValue(item.registration);
-    await expect(page.locator('#page-landing')).toBeVisible();
+    await expect(page.locator('#page-dispatch')).toBeVisible();
     for (const [id, value] of Object.entries({
       'to-mass': item.takeoffMass, 'to-flaps': item.flaps, 'to-anti-ice': 'OFF', 'to-rwcc': '4',
       'to-wind-dir': '35', 'to-wind-spd': '9', 'to-oat': '12', 'to-qnh': '1008',

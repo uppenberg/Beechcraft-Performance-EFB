@@ -31,6 +31,7 @@ test('malformed saved inputs and METAR do not prevent startup or later input', a
   await expect(page.locator('#airport-selection-error')).not.toContainText('Could not initialize');
   await expect(page.locator('#to-airport-icao')).toHaveValue('ESSA');
   await expect(page.locator('#to-airport-rwy')).toHaveValue('01L');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await page.locator('#to-wind-spd').fill('11');
   await expect(page.locator('#to-wind-spd')).toHaveValue('11');
   expect(pageErrors).toEqual([]);
@@ -100,6 +101,7 @@ test('a late METAR response for the previous airport is ignored', async ({ page 
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
 
   let releaseOldResponse;
   let signalOldRequest;
@@ -142,6 +144,7 @@ test('negative wind speeds are rejected on both tabs without changing calculator
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
 
   for (const prefix of ['to', 'ldg']) {
     if (prefix === 'ldg') await page.locator('#landing-tab-button').click();

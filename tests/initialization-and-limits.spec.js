@@ -92,6 +92,7 @@ for (const registration of ['SE-LTL', 'SE-KVL', 'SE-MJU', 'SE-MHU', 'SE-MJV', 'S
 for (const [registration, mass] of [['SE-LTL', '11500'], ['SE-MHU', '15000'], ['SE-RIJ', '17000']]) {
   test(`${registration}: saved inputs restore to the selected engine`, async ({ page }) => {
     await openApp(page, registration);
+    await page.getByRole('button', { name: 'Take-off', exact: true }).click();
     await page.locator('#to-mass').evaluate((element, next) => {
       element.value = next;
       element.dispatchEvent(new Event('input', { bubbles: true }));

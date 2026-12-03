@@ -651,15 +651,15 @@
 
     <!-- Fliknavigering -->
     <nav id="app-tabs" class="tabs" style="display: flex; gap: 8px; margin-bottom: 16px;">
-        <button id="dispatch-tab-button" class="tab-btn" data-action-click="switchTab:dispatch:$targetEvent" style="flex: 1; padding: 10px; background: #161b22; color: #8b949e; border: 1px solid #30363d; border-radius: 6px; font-weight: 600; cursor: pointer;">Dispatch</button>
-        <button class="tab-btn active" data-action-click="switchTab:takeoff:$targetEvent" style="flex: 1; padding: 10px; background: #21262d; color: #fff; border: 1px solid #30363d; border-radius: 6px; font-weight: 600; cursor: pointer;">Take-off</button>
+        <button id="dispatch-tab-button" class="tab-btn active" data-action-click="switchTab:dispatch:$targetEvent" style="flex: 1; padding: 10px; background: #21262d; color: #fff; border: 1px solid #30363d; border-radius: 6px; font-weight: 600; cursor: pointer;">Dispatch</button>
+        <button class="tab-btn" data-action-click="switchTab:takeoff:$targetEvent" style="flex: 1; padding: 10px; background: #161b22; color: #8b949e; border: 1px solid #30363d; border-radius: 6px; font-weight: 600; cursor: pointer;">Take-off</button>
         <button id="landing-tab-button" class="tab-btn" data-action-click="switchTab:landing:$targetEvent" style="flex: 1; padding: 10px; background: #161b22; color: #8b949e; border: 1px solid #30363d; border-radius: 6px; font-weight: 600; cursor: pointer;">Landing</button>
     </nav>
     <p id="airport-selection-error" role="alert" aria-live="assertive" hidden style="margin: 0 0 12px; padding: 8px 10px; color: #ff7b72; background: #3d1414; border: 1px solid #f85149; border-radius: 6px; font-size: 12px;"></p>
 
     <p id="initialization-status" role="status">Loading performance data…</p>
     <main hidden>
-        <section id="page-dispatch" class="page" style="display: none;">
+        <section id="page-dispatch" class="page active">
             <div class="dispatch-actions">
                 <div class="dispatch-buttons">
                     <button type="button" id="dispatch-update">Update Dispatch calculations</button>
@@ -703,7 +703,7 @@
             </form>
         </dialog>
         <!-- TAKEOFF-FLIK -->
-        <section id="page-takeoff" class="page active">
+        <section id="page-takeoff" class="page" style="display: none;">
 
             <!-- Engine Out Procedure -->
             <div id="card-engine-out" style="background: #181b22; border: 1px solid #2a2f3d; border-radius: 8px; padding: 12px; margin-bottom: 12px;">

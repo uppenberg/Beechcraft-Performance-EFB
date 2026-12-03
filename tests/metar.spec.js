@@ -354,6 +354,7 @@ test('stale MET Norway data and an invalid Worker report fall through to Netlify
 
 test('runway suggestions handle variable, calm, pure crosswind and reciprocal runway wind', async ({ page }) => {
   await openApp(page, 'SE-RIJ');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await page.locator('#to-airport-icao').fill('EETN');
   const states = await page.evaluate(() => {
     const suggest = BeechcraftApp.airports.suggestRunwayFromMetar;
@@ -375,6 +376,7 @@ test('runway suggestions handle variable, calm, pure crosswind and reciprocal ru
 
 test('an invalid fetched METAR leaves manually entered weather unchanged', async ({ page }) => {
   await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await page.route('**/api/reports/metar**', (route) => route.fulfill({
     status: 200,
     contentType: 'text/plain',

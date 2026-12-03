@@ -1,4 +1,6 @@
-# Automated test suite
+# Testing and Production Verification
+
+For risk-based reviews of the existing suite and new features, follow the [test review workflow](#workflow). For an all-inclusive review of the production product and its evidence, follow [Full-Suite Review](#full-suite-review).
 
 The app starts through the native ES module entry point `js/app.js`; feature modules import their shared functions and state explicitly. UI actions are declared as `data-action-*` attributes and delegated through an explicit action map. The tests exercise the static app in a local HTTP server with real browser engines. They cover each registration's untouched startup, saved inputs for all three aircraft types, C56X table calculations and limits, BE20/B190 workbook-backed calculations, common takeoff and landing flows, aircraft changes, custom airports, invalid inputs, METAR parsing and MPS field preservation, latest-report selection and source fallback, HyperFormula runway-check restoration, externalized UI actions, and the service-worker download/retry/offline/update lifecycle. PWA tests include failed releases, multiple tabs and attempts to repair an old release with a newer file.
 
@@ -203,3 +205,99 @@ the record in [controls.json](tools/test-catalog/controls.json) in the same chan
 Use a stable ID, a real source path, and input, pass condition and purpose. Those three
 descriptions seed new Excel rows. Make subsequent editorial changes in the workbook.
 Close the workbook in Excel before syncing locally.
+
+## Test Review Standard
+
+Use this checklist when reviewing the test suite or planning or changing tests for a new feature or bug fix. A test review includes improving the tests in scope, unless the user explicitly requests a read-only review. Scale the scope to the risk of the change; each item is a question to consider, not a requirement to test every combination.
+
+For an all-inclusive review of the production product and its evidence—not only its automated test suite—use [Full-Suite Review](#full-suite-review). A scoped feature review does not imply a full-suite review.
+
+### Workflow
+
+1. **Define the scope:** Describe the behavior, affected user flows, and consequences of failure. Read relevant code, existing tests, and requirements or sources before assessing gaps. For a new feature, also identify dependencies and impacts on existing flows.
+2. **Map coverage:** Link relevant scenarios to existing tests in the [traceability matrix](TEST-TRACEABILITY.md) and test catalog as described in [Maintaining the editable test catalog](#maintaining-the-editable-test-catalog). Assess what tests actually assert, not just their names or code coverage. Mark each scenario as covered, partially covered, missing, or requiring a manual check, with rationale and risk.
+3. **Select tests:** Prioritize risks and test behavior at the lowest level that can provide reliable evidence: direct logic and data contracts in Node, integration and user flows in a browser, and a physical device where emulation is insufficient. Reuse or extend existing tests when that provides a clearer signal than duplication.
+4. **Improve and verify:** Review existing tests in scope against the quality principles. Correct tests that do not meet the standard and add meaningful tests for prioritized coverage gaps. Preserve valid coverage and derive expected results from the contract or documented sources. Diagnose failures before changing a test; do not weaken assertions, change reference values, or alter application code merely to make it pass. Run focused tests first, followed by the checks required by the change in this guide. If a test exposes an application defect or the expected behavior cannot be established, leave the failure visible and report the evidence and proposed follow-up. For explicitly read-only reviews, report proposed test improvements without modifying files.
+5. **Document:** Update the test catalog and traceability when test cases or requirement links change, following their existing procedures. Report commands run and results, remaining gaps, and checks that could not be run.
+
+### Full-Suite Review
+
+Use this all-inclusive review after material UI or feature changes, periodically during active development, and before each production release. It covers the whole current product and its verification evidence—not just the automated test suite. Its conclusion is bounded by the evidence; it is not certification or proof that every possible input was tested. Record review date and exact baseline: commit, uncommitted changes, app version, intended release, environment, requirements and controlled references.
+
+1. **Inventory product and suite.** Discover every current screen, mode, setting, workflow, aircraft/configuration, input, output, warning, persistence path, integration, recovery path, offline/update behavior and externally sourced dataset. Discover configured Node/browser projects, test declarations and parameterized cases, skips, fixtures, catalog entries, reports, and relevant manual/device checks. Compare with requirements, user documentation and the previous review/release; identify added, changed, renamed, deprecated and removed features. Account for each product and test inventory item or explicitly report the unreviewed remainder. Test names, catalog counts and code coverage do not establish completeness.
+2. **Establish baseline, requirements and release integrity.** Identify intended aircraft/configuration and supported platforms; resolve or list unknown release inputs. For every performance-critical output and decision, identify the governing requirement and independent AFM/source evidence, revision/page/table, units, tolerances, tested domain and approval status. Review transformations, limits, rounding, configuration selection and failure behavior. Distinguish source verification from app regression baselines. If assuming calculations are unchanged and AFM verification already exists, confirm against the exact release diff and test/reference records; otherwise report that assumption as unverified. Review the build and release path, runtime/development dependencies and lockfile, CI workflows/actions, configuration and environment-specific settings, offline asset/version manifests, artifact contents, and applicable security/privacy controls. Verify that the tested source/build corresponds to the candidate intended for release; record vulnerabilities, unsupported components, unexplained configuration differences and checks not performed.
+3. **Review human factors end to end.** Manually inspect every relevant view and representative pilot workflow from task start through result interpretation and recovery. Assess label/unit/input clarity, workload, ordering/navigation, critical-value visibility, warning hierarchy, color-independent cues, error prevention/recovery, stale or retained values, aircraft changes, reset/clear behavior, supported viewport/orientation, touch/focus, native controls, keyboard overlap, readability and accessibility where applicable. For each concrete finding record view/workflow, observed action/result, plausible confusion or handling risk, recommendation, priority (`high`/`medium`/`low`), evidence/method and disposition. Automate stable observable contracts; use manual judgment where automation cannot establish the outcome. Do not frame recommendations as regulatory deviations without a verified applicable requirement.
+4. **Review and maintain the complete suite and traceability.** For every product inventory item, identify automated test(s), manual/device check, source/data review, or justified no-test disposition. Reassess every traceability row against current requirements and actual test assertions; assign a review date/revision and status such as verified, partial, missing, not applicable (with rationale), or unresolved. Reopen historical entries unless their evidence is checked for this release. Update tests for intentional UI/feature changes only when assertions still verify the intended contract and relevant safety conditions. Add coverage for new/changed features and impacted workflows. Retire a test only if its feature/contract was intentionally removed, its assertion is redundant without losing risk coverage, or it has no valid purpose; first preserve any still-needed boundary, failure, aircraft or regression coverage. Record removal reason and replacement/coverage impact; retain catalog history through synchronization. Never delete, skip or quarantine a failure merely to make the suite green. Inspect flaky/skipped tests, mocks/stubs, fixtures/source versions, isolation, duplicate/unowned checks, CI, reports, catalog and traceability.
+5. **Execute and reconcile evidence.** Run focused changed tests, then all applicable static checks and configured Node/browser projects against the final release candidate. Perform required manual and physical-device checks on actual supported devices; record device, OS, browser and app installation mode. Check offline cold start, update/recovery, integrations and accessibility where emulation is insufficient. Mark every planned check passed, failed, blocked or not run with evidence; missing devices/services are open items, not passes. Sync/check the Excel catalog and update traceability with exact links, scope and gaps. Do not mark untouched historical assessments verified.
+6. **Close with a bounded readiness assessment.** Report exact release identity, inventory dispositions, automated/manual/source evidence, human-factors findings, tests updated/added/retired, failures, open requirements, residual risks and owners/approvals, unverified assumptions, and checks not performed. The review is complete only when every inventory item has a disposition and required checks have evidence or are explicitly outstanding. Production readiness can remain “not established” or “blocked”; documentation completeness is not product approval.
+
+A scoped feature review remains shorter and does not imply this all-inclusive review. Repeat before releases and after material changes to calculations, safety-related UI, supported aircraft/platforms, data sources, dependencies, build/release configuration or offline/update behavior; use risk judgment to schedule other periodic reviews.
+
+#### Full-Suite Review Report Template
+
+Use one row per inventoried product item or required check. Link evidence directly; do not use a single “all tests passed” status to cover untested manual or source-review obligations.
+
+| Product area / requirement | Risk | Verification method and test/check IDs | Evidence / result | Status | Gap, finding or owner |
+| --- | --- | --- | --- | --- | --- |
+| Example: Dispatch ETA persistence | Medium | Browser regression + manual iPad check | Run/report link and observed outcome | Verified / Partial / Missing / N/A / Unresolved | Remaining condition or rationale |
+
+The review summary records: release baseline; inventory and traceability disposition; automated test commands/projects and pass/fail/skip counts; AFM/source approvals; human-factors findings and disposition; build/dependency/security/release-integrity results; manual/physical-device evidence; open issues, accepted residual risks with owner/approval, and final readiness conclusion. “Complete” means every inventory row has evidence or a justified, explicitly unresolved/not-applicable disposition—not that every row passed.
+### Scenario Matrix
+
+For each relevant behavior, consider the following and explain why a category is not applicable when that affects the risk assessment:
+
+| Area | Questions and examples |
+| --- | --- |
+| Main flow | Does the intended use case work with realistic inputs and an observable result? |
+| Boundaries and inputs | What happens at relevant limits, just below/at/above a threshold, and with empty, zero, invalid, or missing values? Consider units, precision, and rounding where they affect decisions. |
+| Failure and recovery | What happens on relevant dependency failures, timeouts, invalid states, or interrupted operations? Can the user recover, and is previously valid data preserved? |
+| State and ordering | Does the system preserve its invariants through repeated actions, reloads, changed ordering, concurrent responses, or partial failures where relevant? Require idempotency only where the contract specifies it. |
+| Integration and environment | Are checks needed for the UI, storage, aircraft changes, offline/update behavior, accessibility, or a physical iPad? Select the affected environments and aircraft types. |
+| Regression and reference | Does the test protect against a concrete failure? Is the expected result derived from an independent requirement or known source, or only from previous app behavior? |
+
+For performance calculations, state the source, version/page, units, and any tolerance when available. An approved regression baseline shows changes in app behavior but is not, by itself, independent AFM verification or operational approval. Do not change reference values solely to make a test pass; follow the source and review procedures in this guide.
+
+### Human Factors Review
+
+As part of a test review, inspect existing views and workflows from the pilot's perspective. Use manual review where clarity, workload, or the risk of user error cannot be meaningfully assessed by an automated test. Add automated checks only where they can reliably verify a specific observable behavior; a manual finding does not automatically require a new test.
+
+Consider:
+
+- Clarity and consistency of labels, units, and input formats.
+- Whether critical inputs, results, limitations, and warnings are easy to find and distinguish from less important information.
+- Whether colors, symbols, and placement help users recognize invalid values, exceeded limits, and uncertain results.
+- Whether form order and navigation support the pilot's workflow.
+- Whether aircraft changes, resets, or saved values could cause confusion or unintended use of stale data.
+- Clarity in the supported device and orientation described in this guide; distinguish emulation from checks performed on a physical device.
+
+For each concrete finding, record the view or workflow, what the pilot sees or does, the potential user risk, a specific recommendation, and a priority of high, medium, or low. State the evidence and review method, such as code inspection, an automated test, emulation, or physical-device use. Report meaningful user risks rather than general design preferences. Recommendations are not established EASA deviations unless verified against an explicitly applicable requirement.
+
+The human factors review itself does not change application code, layout, or calculation logic. Record findings in the review results; create or update issues only when requested as part of the task.
+
+### Production Readiness
+
+Assess production readiness for the exact version under review. This assessment assumes that performance calculations have not changed and that the applicable AFM verification is already included and verified in the performance tests. Confirm that these assumptions hold for the change and identify the relevant test evidence; do not extend the claim beyond the cases and sources actually verified.
+
+- Run the applicable checks described in this guide, including the performance and regression tests, and record their results.
+- Review failures, remaining coverage gaps, and applicable manual or physical-device checks before reporting a readiness conclusion. State any checks not performed and their impact.
+- Do not change application code to make a test pass. Report failures with evidence and a proposed investigation or fix for separate review. Do not change tests or reference values merely to hide a failure.
+- If calculations have changed, AFM evidence is missing or does not cover the affected behavior, or required checks cannot be completed, report that production readiness has not been established under these assumptions.
+
+### Quality Principles
+
+- Test observable contracts: inputs, outputs, state, and visible side effects. Avoid coupling tests to private helpers or internal call sequences that are not part of the contract.
+- Derive expected results from requirements, independent examples, or documented references, rather than reimplementing production logic in assertions.
+- Keep domain logic real. Isolate external boundaries where needed for determinism; also simulate dependency failures where relevant. Document important limitations of stubs and the test environment.
+- Keep tests independent and reset mutable state. Document explicit exceptions for shared infrastructure and ensure they do not make results order-dependent.
+- Give tests descriptive names and a clear arrangement, action, and assertion. Use parameterization for meaningful variations without obscuring which case failed.
+- Use coverage reports to identify questions, not as proof of correctness or as a goal in themselves. Distinguish executed code, verified behavior, and independent source verification.
+
+### Reporting
+
+Summarize:
+
+1. **Scope and assumptions:** reviewed flows, sources, and boundaries.
+2. **Findings and risks:** existing coverage, gaps, and concrete prioritized actions with test or source references.
+3. **Changes and verification:** tests created or changed, checks run and their results, and checks not run or requiring manual execution, with reasons.
+
+If the user explicitly requests code in the response, include runnable test code adapted to the project. Otherwise, changed test files and a brief summary are sufficient.

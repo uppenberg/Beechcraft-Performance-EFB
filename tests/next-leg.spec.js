@@ -12,6 +12,7 @@ for (const [registration, takeoffMass, landingMass, defaultLanding] of [
     const requests = [];
     await stubMetarRequests(context, (icao) => requests.push(icao));
     await openApp(page, registration);
+    await page.getByRole('button', { name: 'Take-off', exact: true }).click();
     await page.locator('#to-airport-icao').fill('ESSA');
     await page.locator('#to-airport-rwy').selectOption('01L');
     await page.locator('#to-mass').fill(takeoffMass);
@@ -97,6 +98,7 @@ test('same-airport leg clears both runways and refreshes both METARs', async ({ 
   const requests = [];
   await stubMetarRequests(context, (icao) => requests.push(icao));
   await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await page.locator('#to-airport-icao').fill('ESSA');
   await page.locator('#to-airport-rwy').selectOption('01L');
   await page.locator('#landing-tab-button').click();

@@ -64,6 +64,11 @@ async function openApp(page, registration = 'SE-LTL') {
 }
 
 async function chooseAirport(page, prefix, icao, runway) {
+  const section = page.locator(prefix === 'to' ? '#page-takeoff' : '#page-landing');
+  if (!(await section.isVisible())) {
+    if (prefix === 'to') await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+    else await page.locator('#landing-tab-button').click();
+  }
   const input = page.locator(`#${prefix}-airport-icao`);
   await input.fill(icao);
   const runwaySelect = page.locator(`#${prefix}-airport-rwy`);
@@ -79,6 +84,11 @@ async function chooseAirport(page, prefix, icao, runway) {
 }
 
 async function fillWeather(page, prefix, { direction = '020', speed = '5', oat = '15', qnh = '1013' } = {}) {
+  const section = page.locator(prefix === 'to' ? '#page-takeoff' : '#page-landing');
+  if (!(await section.isVisible())) {
+    if (prefix === 'to') await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+    else await page.locator('#landing-tab-button').click();
+  }
   await page.locator(`#${prefix}-wind-dir`).fill(direction);
   await page.locator(`#${prefix}-wind-spd`).fill(speed);
   await page.locator(`#${prefix}-oat`).fill(oat);

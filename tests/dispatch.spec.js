@@ -56,7 +56,9 @@ for (const [registration, takeoffMin, takeoffMax, landingMin, landingMax] of [
 
     await page.locator('.dispatch-card').nth(0).locator('[data-field="icao"]').fill('ESSA');
     await page.locator('#dispatch-update').click();
-    await expect(page.locator('.dispatch-result').first()).toContainText('Enter a mass within the aircraft range.');
+    const massError = page.locator('.dispatch-card').first().locator('[data-mass-error]');
+    await expect(massError).toBeVisible();
+    await expect(massError).toHaveAttribute('aria-label', 'Enter a mass within the aircraft range.');
   });
 }
 
@@ -107,6 +109,7 @@ test('flight times default from departure and destination and allow independent 
   await times.nth(1).fill('00:15');
   await expect(times.nth(1)).toHaveCSS('color', 'rgb(210, 153, 34)');
   await expect(times.nth(1)).toHaveCSS('border-top-color', 'rgb(210, 153, 34)');
+  await expect(times.nth(1)).toHaveCSS('background-color', 'rgb(34, 26, 5)');
   await expect(times.nth(2)).toHaveValue('02:45');
   await expect(times.nth(3)).toHaveValue('01:15');
   await times.nth(0).fill('20:00');
@@ -127,6 +130,10 @@ test('flight times default from departure and destination and allow independent 
   await expectTafOnlyAlternates(page);
   await expect(times.nth(1)).toHaveValue('00:15');
   await expect(times.nth(1)).toHaveCSS('color', 'rgb(210, 153, 34)');
+  await expect(times.nth(1)).toHaveCSS('border-top-color', 'rgb(210, 153, 34)');
+  await expect(times.nth(1)).toHaveCSS('background-color', 'rgb(34, 26, 5)');
+  await expect(cards.nth(1).locator('[data-eta-status]')).toBeHidden();
+  await expect(cards.nth(3).locator('[data-eta-status]')).toBeVisible();
   await expect(times.nth(2)).toHaveValue('02:45');
 });
 
@@ -163,6 +170,7 @@ test('TAF uses the location ETA today and displays short validity failures', cat
   await cards.nth(0).locator('[data-field="time"]').fill('04:30');
   const destination = cards.nth(1);
   await destination.locator('[data-field="time"]').fill('08:30');
+  await destination.locator('[data-field="rwcc"]').selectOption('6');
   await destination.locator('[data-field="icao"]').fill('ESPA');
   await expect(destination.locator('[data-field="windDir"]')).toHaveValue('180');
   await destination.locator('[data-field="time"]').fill('10:00');
@@ -172,6 +180,7 @@ test('TAF uses the location ETA today and displays short validity failures', cat
   await expect(destination.locator('[data-field="time"]')).toHaveValue('10:00');
   await expect(destination.locator('[data-field="windDir"]')).toHaveValue('270');
   await destination.locator('[data-field="time"]').fill('16:00');
+  await destination.locator('[data-field="mass"]').fill('11000');
   await expect(destination.locator('.dispatch-taf-error')).toContainText('2026-12-02 16:00 UTC. Valid 2026-12-02 08:00 UTC to 2026-12-02 15:00 UTC');
   await expect(destination.locator('.dispatch-taf-display')).toContainText('AMD ESPA 020800Z');
   await expect(destination.locator('.metar-display-line')).toContainText('ESPA 020820Z');
@@ -191,7 +200,10 @@ test('TAF wind and METAR temperature are used for independent Dispatch forecasts
   await openApp(page, 'SE-LTL');
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   const cards = page.locator('.dispatch-card');
-  for (let index = 0; index < 3; index += 1) await cards.nth(index).locator('[data-field="icao"]').fill('ESSA');
+  for (let index = 0; index < 3; index += 1) {
+    await cards.nth(index).locator('[data-field="rwcc"]').selectOption('6');
+    await cards.nth(index).locator('[data-field="icao"]').fill('ESSA');
+  }
   await page.locator('#dispatch-update').click();
   await expect(page.locator('#dispatch-status')).toHaveText('All required locations pass.');
   await expect(cards.nth(1).locator('.dispatch-taf-display')).toContainText('TEMPO');
@@ -393,6 +405,7 @@ for (const icao of ['ESNU', 'ESPA']) for (const registration of ['SE-LTL', 'SE-M
       const card = cards.nth(index);
       await card.locator('[data-field="icao"]').fill(icao);
       await card.locator('[data-field="mass"]').fill(registration === 'SE-RIJ' ? (index ? '16000' : '17000') : registration === 'SE-MHU' ? '15000' : '12000');
+      await card.locator('[data-field="rwcc"]').selectOption('6');
       await setDispatchWeather(page, card, { windDir: '140', windSpeed: '8', oat: '15', qnh: '1013' });
     }
     await page.locator('#dispatch-update').click();
@@ -438,6 +451,7 @@ test('variable METAR wind uses the same weather as the flight pages', catalog('E
   const cards = page.locator('.dispatch-card');
   for (const [index, icao] of ['ESNU', 'ESPA', 'ESNU'].entries()) {
     if (index < 2) await cards.nth(index).locator('[data-field="useMetar"]').check();
+    await cards.nth(index).locator('[data-field="rwcc"]').selectOption('6');
     await cards.nth(index).locator('[data-field="icao"]').fill(icao);
   }
   await page.locator('#dispatch-update').click();
@@ -473,7 +487,10 @@ test('Dispatch retains the prior value of a weather field omitted by a METAR', c
   await chooseAirport(page, 'to', 'ESNU', '14');
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   const cards = page.locator('.dispatch-card');
-  for (let index = 0; index < 3; index += 1) await cards.nth(index).locator('[data-field="icao"]').fill('ESNU');
+  for (let index = 0; index < 3; index += 1) {
+    await cards.nth(index).locator('[data-field="rwcc"]').selectOption('6');
+    await cards.nth(index).locator('[data-field="icao"]').fill('ESNU');
+  }
   await page.locator('#dispatch-update').click();
   await expect(cards.nth(0).locator('[data-field="oat"]')).toHaveValue('1');
   partial = true;
@@ -493,6 +510,7 @@ test('Dispatch calculates manual weather independently and invalidates on edits'
   const cards = page.locator('.dispatch-card');
   for (let index = 0; index < 3; index += 1) {
     const card = cards.nth(index);
+    await card.locator('[data-field="rwcc"]').selectOption('6');
     await card.locator('[data-field="icao"]').fill('ESSA');
     await setDispatchWeather(page, card, { windDir: '020', windSpeed: '8', oat: '15', qnh: '1013' });
   }
@@ -531,6 +549,7 @@ test('Dispatch automatically calculates entered airports and recalculates edits 
   await openApp(page, 'SE-LTL');
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   const cards = page.locator('.dispatch-card');
+  for (let index = 0; index < 3; index += 1) await cards.nth(index).locator('[data-field="rwcc"]').selectOption('6');
   await cards.nth(0).locator('[data-field="icao"]').fill('ESSA');
   await expect(page.locator('.dispatch-result').nth(0)).toContainText('Departure passes', { timeout: 30000 });
   await expect(cards.nth(0).locator('.metar-display-line')).toContainText('ESSA');
@@ -579,6 +598,7 @@ test('a failed METAR refresh stays unavailable on automatic recalculation', cata
   });
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   const card = page.locator('.dispatch-card').first();
+  await card.locator('[data-field="rwcc"]').selectOption('6');
   await card.locator('[data-field="icao"]').fill('ESSA');
   await expect(page.locator('.dispatch-result').first()).toContainText('Departure passes');
   unavailable = true;
@@ -675,6 +695,7 @@ test('verification locks Dispatch and opens Take-off after one second', catalog(
   const cards = page.locator('.dispatch-card');
   for (let index = 0; index < 3; index += 1) {
     const card = cards.nth(index);
+    await card.locator('[data-field="rwcc"]').selectOption('6');
     await card.locator('[data-field="icao"]').fill('ESSA');
     await setDispatchWeather(page, card, { windDir: '020', windSpeed: '8', oat: '15', qnh: '1013' });
   }
@@ -727,6 +748,7 @@ test('expired weather leaves verified Dispatch unlockable', catalog('Three verif
   const cards = page.locator('.dispatch-card');
   for (let index = 0; index < 3; index += 1) {
     if (index < 2) await cards.nth(index).locator('[data-field="useMetar"]').check();
+    await cards.nth(index).locator('[data-field="rwcc"]').selectOption('6');
     await cards.nth(index).locator('[data-field="icao"]').fill('ESSA');
   }
   await page.locator('#dispatch-update').click();
@@ -745,6 +767,7 @@ test('expired weather leaves verified Dispatch unlockable', catalog('Three verif
 
 test('a pending flight-page METAR cannot overwrite a verified transfer', catalog('An in-flight airport METAR request is delayed while manual Dispatch calculations are verified.', 'The late response does not replace the transferred weather or METAR display.', 'Protect verified transfers from older asynchronous weather responses.'), async ({ page }) => {
   await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   let release;
   let started;
   const pending = new Promise((resolve) => { release = resolve; });
@@ -768,6 +791,7 @@ test('a pending flight-page METAR cannot overwrite a verified transfer', catalog
   const cards = page.locator('.dispatch-card');
   for (let index = 0; index < 3; index += 1) {
     const card = cards.nth(index);
+    await card.locator('[data-field="rwcc"]').selectOption('6');
     await card.locator('[data-field="icao"]').fill('ESSA');
     await setDispatchWeather(page, card, { windDir: '020', windSpeed: '8', oat: '15', qnh: '1013' });
   }
@@ -804,6 +828,7 @@ test('update fetches METAR for each entered location and leaves live weather alo
   const cards = page.locator('.dispatch-card');
   for (let index = 0; index < 3; index += 1) {
     if (index < 2) await cards.nth(index).locator('[data-field="useMetar"]').check();
+    await cards.nth(index).locator('[data-field="rwcc"]').selectOption('6');
     await cards.nth(index).locator('[data-field="icao"]').fill('ESSA');
   }
   const weatherBefore = await page.locator('#to-oat').inputValue();
@@ -817,6 +842,7 @@ test('update fetches METAR for each entered location and leaves live weather alo
 });
 
 test('presets save before calculation, edit independently and load with reset', catalog('Three valid airport codes and edited saved preset.', 'Saving and editing are independent; confirmed loading restores defaults.', 'Verify preset editing and loading.'), async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T12:20:00Z'));
   await openApp(page, 'SE-LTL');
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   const cards = page.locator('.dispatch-card');
@@ -844,7 +870,7 @@ test('presets save before calculation, edit independently and load with reset', 
   await expect(cards.nth(2).locator('[data-field="time"]')).toHaveValue('16:40');
   await expect(cards.nth(1).locator('[data-field="useTaf"]')).toBeChecked();
   await expect(cards.nth(1).locator('[data-field="oat"]')).toHaveValue('');
-  await expect(cards.nth(1).locator('[data-field="mass"]')).toHaveValue('12500');
+  await expect(cards.nth(1).locator('[data-field="mass"]')).toHaveValue('11210');
   await expect(cards.nth(3).locator('[data-field="icao"]')).toHaveValue('');
   await expect(page.locator('.dispatch-result').nth(1)).toHaveText('Destination: Not calculated');
   page.once('dialog', (dialog) => dialog.accept());
@@ -984,7 +1010,11 @@ test('failed METAR retrieval requests manual weather', catalog('Three locations 
   await context.route('**/api/reports/metar**', (route) => route.abort());
   await openApp(page, 'SE-LTL');
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
-  for (let index = 0; index < 3; index += 1) await page.locator('.dispatch-card').nth(index).locator('[data-field="icao"]').fill('ESSA');
+  for (let index = 0; index < 3; index += 1) {
+    const card = page.locator('.dispatch-card').nth(index);
+    await card.locator('[data-field="rwcc"]').selectOption('6');
+    await card.locator('[data-field="icao"]').fill('ESSA');
+  }
   await page.locator('#dispatch-update').click();
   await expect(page.locator('.dispatch-result').first()).toContainText('enter weather manually');
   await expect(page.locator('.dispatch-result').first()).toHaveClass(/is-failing/);
@@ -1011,6 +1041,7 @@ test('Dispatch ICAO autocomplete selects custom airport data without changing fl
   await expect(page.getByRole('combobox', { name: 'Find a preset' })).toHaveValue('CUSTOM');
   for (let index = 0; index < 3; index += 1) {
     const card = page.locator('.dispatch-card').nth(index);
+    await card.locator('[data-field="rwcc"]').selectOption('6');
     await setDispatchWeather(page, card, { windDir: '020', windSpeed: '8', oat: '15', qnh: '1013' });
   }
   await page.locator('#dispatch-update').click();
@@ -1036,6 +1067,7 @@ test('a high METAR gust fails probable wind while the zero-wind case remains sep
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   for (let index = 0; index < 3; index += 1) {
     if (index < 2) await page.locator('.dispatch-card').nth(index).locator('[data-field="useMetar"]').check();
+    await page.locator('.dispatch-card').nth(index).locator('[data-field="rwcc"]').selectOption('6');
     await page.locator('.dispatch-card').nth(index).locator('[data-field="icao"]').fill('ESSA');
   }
   await page.locator('#dispatch-update').click();
@@ -1067,6 +1099,7 @@ for (const [gust, exceedsLimit] of [[45, false], [46, true]]) {
     await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
     for (let index = 0; index < 3; index += 1) {
       if (index < 2) await page.locator('.dispatch-card').nth(index).locator('[data-field="useMetar"]').check();
+      await page.locator('.dispatch-card').nth(index).locator('[data-field="rwcc"]').selectOption('6');
       await page.locator('.dispatch-card').nth(index).locator('[data-field="icao"]').fill('ESSA');
     }
     await page.locator('#dispatch-update').click();
@@ -1096,6 +1129,7 @@ test('a METAR gust below 45 kt is used for Dispatch crosswind', catalog('A singl
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   const destination = page.locator('.dispatch-card').nth(1);
   await destination.locator('[data-field="useMetar"]').check();
+  await destination.locator('[data-field="rwcc"]').selectOption('6');
   await destination.locator('[data-field="icao"]').fill('ZZZZ');
   await page.locator('#dispatch-update').click();
   await expect(destination.locator('[data-field="windSpeed"]')).toHaveValue('30');
@@ -1111,6 +1145,7 @@ for (const registration of ['SE-MHU', 'SE-RIJ']) {
     const cards = page.locator('.dispatch-card');
     for (let index = 0; index < 3; index += 1) {
       const card = cards.nth(index);
+      await card.locator('[data-field="rwcc"]').selectOption('6');
       await card.locator('[data-field="icao"]').fill('ESSA');
       await card.locator('[data-field="mass"]').fill(registration === 'SE-RIJ' ? (index ? '16000' : '17000') : '15000');
       await setDispatchWeather(page, card, { windDir: '020', windSpeed: '8', oat: '10', qnh: '1013' });
@@ -1136,6 +1171,7 @@ for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
     const mass = registration === 'SE-RIJ' ? '16000' : registration === 'SE-MHU' ? '15000' : '12000';
     for (let index = 0; index < 3; index += 1) {
       const card = cards.nth(index);
+      await card.locator('[data-field="rwcc"]').selectOption('6');
       await card.locator('[data-field="icao"]').fill('ESSA');
       await card.locator('[data-field="mass"]').fill(registration === 'SE-RIJ' && index === 0 ? '17000' : mass);
       await setDispatchWeather(page, card, { windDir: '020', windSpeed: '8', oat: '10', qnh: '1013' });
