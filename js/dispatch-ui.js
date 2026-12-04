@@ -19,6 +19,7 @@ let verifiedLandingSelection = 0;
 let dispatchRegistration = '';
 let dispatchWorkbookTemplate;
 let dispatchLocked = false;
+let clearDispatchPlanAction = null;
 let takeoffNavigationTimer = null;
 const names = ['Departure', 'Destination', 'Alternate 1', 'Alternate 2'];
 const presetFields = ['departure', 'destination', 'alternate1', 'alternate2'];
@@ -645,6 +646,7 @@ function initPresets(root, model) {
     console.warn('Could not load central Dispatch presets:', failure);
     centralError = 'Central Dispatch presets could not be loaded. Local presets remain available.';
   }).finally(() => { centralLoaded = true; render(); });
+  return clearPreset;
 }
 
 function assessDispatchAlternate(raw, arrivalTime) {
@@ -1122,6 +1124,12 @@ function verifyDispatch() {
   }, 1000);
 }
 
+export function startNextLegInDispatch() {
+  switchTab('dispatch');
+  if (dispatchLocked) verifyDispatch();
+  clearDispatchPlanAction?.();
+}
+
 export function initDispatch() {
   const registration = document.getElementById('global-registration').value;
   const model = AIRCRAFT_MODELS[AIRCRAFT_TYPE_BY_REGISTRATION[registration]];
@@ -1160,7 +1168,7 @@ export function initDispatch() {
   } catch (error) {
     console.warn('Could not restore verified landing locations:', error);
   }
-  initPresets(root, model);
+  clearDispatchPlanAction = initPresets(root, model);
   try {
     if (restored && localStorage.getItem(`dispatch_locked_v1_${registration}`) === 'true') {
       setDispatchLocked(true, false);
