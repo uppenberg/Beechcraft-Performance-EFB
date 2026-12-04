@@ -690,6 +690,9 @@ for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
 }
 
 test('verification locks Dispatch and opens Take-off after one second', catalog('Three passing manual-weather Dispatch locations.', 'Verification transfers immediately, locks Dispatch across reloads, and opens Take-off after one second; unlocking or navigating cancels a pending switch.', 'Verify the Dispatch lock and delayed navigation.'), async ({ page }) => {
+  const clockStart = Date.now() + 60_000;
+  await page.clock.install({ time: new Date(clockStart) });
+  await page.clock.pauseAt(new Date(clockStart));
   await openApp(page, 'SE-LTL');
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   const cards = page.locator('.dispatch-card');
@@ -702,8 +705,6 @@ test('verification locks Dispatch and opens Take-off after one second', catalog(
   await page.locator('#dispatch-update').click();
   const verify = page.locator('#dispatch-verify');
   await expect(verify).toBeEnabled();
-  await page.clock.install();
-  await page.clock.pauseAt(new Date());
   await verify.click();
   await expect(verify).toHaveAttribute('aria-pressed', 'true');
   await expect(verify).toHaveCSS('background-color', 'rgb(35, 134, 54)');
@@ -743,7 +744,10 @@ test('verification locks Dispatch and opens Take-off after one second', catalog(
 test('expired weather leaves verified Dispatch unlockable', catalog('Three verified locations using a valid METAR that later expires.', 'The lock remains visible and the verified button can still unlock Dispatch.', 'Keep the verification lock recoverable after weather expiry.'), async ({ page, context }) => {
   await stubMetarRequests(context);
   await openApp(page, 'SE-LTL');
-  await page.clock.install();
+  // Pin the browser clock slightly ahead of the live METAR timestamp. The test
+  // can then advance deterministically beyond weather expiry without trying to
+  // pause at a host time that may already be behind the page clock.
+  await page.clock.install({ time: new Date(Date.now() + 60_000) });
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   const cards = page.locator('.dispatch-card');
   for (let index = 0; index < 3; index += 1) {
@@ -754,7 +758,6 @@ test('expired weather leaves verified Dispatch unlockable', catalog('Three verif
   await page.locator('#dispatch-update').click();
   const verify = page.locator('#dispatch-verify');
   await expect(verify).toBeEnabled();
-  await page.clock.pauseAt(new Date());
   await verify.click();
   await page.clock.fastForward(61 * 60 * 1000);
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
@@ -870,7 +873,7 @@ test('presets save before calculation, edit independently and load with reset', 
   await expect(cards.nth(2).locator('[data-field="time"]')).toHaveValue('16:40');
   await expect(cards.nth(1).locator('[data-field="useTaf"]')).toBeChecked();
   await expect(cards.nth(1).locator('[data-field="oat"]')).toHaveValue('');
-  await expect(cards.nth(1).locator('[data-field="mass"]')).toHaveValue('11210');
+  await expect(cards.nth(1).locator('[data-field="mass"]')).toHaveValue('11410');
   await expect(cards.nth(3).locator('[data-field="icao"]')).toHaveValue('');
   await expect(page.locator('.dispatch-result').nth(1)).toHaveText('Destination: Not calculated');
   page.once('dialog', (dialog) => dialog.accept());

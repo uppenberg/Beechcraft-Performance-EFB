@@ -140,9 +140,9 @@ function syncRunwayControls(card) {
 function syncLandingMasses(root) {
   const aircraftType = AIRCRAFT_TYPE_BY_REGISTRATION[dispatchRegistration];
   const fuelBurn = {
-    BE20: { fixed: 90, perHour: 600 },
-    B190: { fixed: 110, perHour: 800 },
-    C56X: { fixed: 100, perHour: 1200 },
+    BE20: { fixed: 90, perHour: 500 },
+    B190: { fixed: 110, perHour: 700 },
+    C56X: { fixed: 100, perHour: 1150 },
   }[aircraftType];
   const cards = [...root.querySelectorAll('.dispatch-card')];
   const departureMass = Number(cards[0]?.querySelector('[data-field="mass"]').value);

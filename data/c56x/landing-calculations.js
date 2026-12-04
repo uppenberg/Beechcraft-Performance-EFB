@@ -125,9 +125,10 @@ function getC56xFigure443MaxLandingWeight({
         return null;
     }
     const windKnots = Math.min(headwindKnots, 30);
+    const chartAltitudeFt = Math.max(pressureAltitudeFt, figure.altitudeTables[0].altitudeFt);
     const weight = interpolateC56xTakeoffAxis(
         figure.altitudeTables,
-        pressureAltitudeFt,
+        chartAltitudeFt,
         (table) => table.altitudeFt,
         (altitudeTable) => interpolateC56xTemperatureAxis(
             altitudeTable.rows,
@@ -155,9 +156,13 @@ function getC56xFigure443MaxLandingWeight({
 }
 
 function getC56xFigure442MaxLandingWeight({ pressureAltitudeFt, oatC }) {
+    const chartAltitudeFt = Math.max(
+        pressureAltitudeFt,
+        c56xFigure442LandingWeight.altitudeTables[0].altitudeFt
+    );
     const weight = interpolateC56xTakeoffAxis(
         c56xFigure442LandingWeight.altitudeTables,
-        pressureAltitudeFt,
+        chartAltitudeFt,
         (table) => table.altitudeFt,
         (altitudeTable) => interpolateC56xTemperatureAxis(
             altitudeTable.rows,

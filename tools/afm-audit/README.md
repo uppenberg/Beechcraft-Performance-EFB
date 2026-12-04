@@ -1,5 +1,7 @@
 # AFM-auditverktyg för takeoff-tabeller
 
+For a complete, multi-agent source-verification workflow, assignment boundaries, evidence template, and closure criteria, see [AGENT-PROTOCOL.md](./AGENT-PROTOCOL.md). This protocol supplements the extraction-tool instructions below; OCR remains a navigation aid, not verification.
+
 Det här paketet är generaliserat för takeoff-filerna i [data/c56x/](/home/uppenberg1/Github/Beechcraft-Performance-EFB/data/c56x).
 Det stöder samma radformat som `temp/tailwind/zero/headwind/vr/v2`-tabellerna använder.
 
@@ -105,11 +107,27 @@ Du kan också köra [sort-rows.js](/home/uppenberg1/Github/Beechcraft-Performanc
 
 ## Runway-gradient-tabeller (takeoff-gradient-*.js)
 
-`read_gradient_tables.py` läser de rastrerade gradient-sidorna (Figures 4-74, 4-124, 4-142, 4-174, 4-192, 4-224, 4-242, 4-274)
+`read_gradient_tables.py` läser de rastrerade gradient-sidorna (Figures 4-74, 4-92, 4-124, 4-142, 4-174, 4-192, 4-224, 4-242, 4-274)
 och jämför varje cell med koden. Sidbilderna extraheras ur AFM-PDF:en (inbäddad bild per sida, ca 310 dpi, vit text på svart)
 till `out/grad/<nyckel>.png` (nycklar: se `TABLES` i skriptet). Siffrorna segmenteras som sammanhängande komponenter och
 klassas med närmaste granne mot kolumn 0 (fältlängderna, som är kända). Kod-tabellerna dumpas av `dump-gradient-tables.js`.
 Avvikelser skrivs med y-position så att raden kan beskäras och granskas visuellt. V1-justeringsraden läses inte, kontrollera den manuellt.
+
+Source mapping (PDF page index is 1-based): 4-42=p.46 (`f7off`), 4-74=p.80 (`f7on`), 4-92=p.100 (`f7wetrevoff`), 4-124=p.134 (`f7wetrev_on`), 4-142=p.154 (`f15off`), 4-174=p.188 (`f15on`), 4-192=p.208 (`f15wetoff`), 4-224=p.242 (`f15weton`), 4-242=p.262 (`f15wetrevoff`), 4-274=p.296 (`f15wetrevon`). Dry Flaps 7 / Anti-Ice OFF table (`takeoffFieldLengthGradient_Dry_Flaps7`) is now cellwise verified: 414 positions, including 344 numeric corrections, 24 AFM blanks, 46 base-length labels, and 8 V1-footer values, all matching printed p.4-42 / PDF p.46. Evidence ledger/crops are in ignored `.tmp/afm-review/gradient-dry-f7off-page46-ledger.json` and corresponding rendered images.
+
+AFM printed page 4-42 (Figure 4-14 dry Flaps 7 / anti-ice OFF runway-gradient correction) and page 4-74 (Figure 4-15 dry Flaps 7 / anti-ice ON) provide configuration-specific correction tables. The AFM procedure and worked example demonstrate the workflow: first obtain the level-runway takeoff distance and V1 from the corresponding performance figure, then apply the matching configuration's runway-gradient adjustment. Page 4-74's example maps a 1,600-ft zero-gradient distance to 1,750 ft at +2% uphill, with V1 adjusted by +2 kt. This is evidence for the method, not a substitute for checking every value in each correction table against its own source page. Never transfer correction values between anti-ice/configuration variants.
+
+### User-supplied Flaps 7 / anti-ice OFF extracts (2026-12-04)
+
+Three local extracts were supplied outside the repository. Their visible headers identify FAA-approved Model 560XL, 56XFM-13, U.S. Configuration AA:
+
+| Extract | AFM figure and printed pages | Runtime relevance |
+| --- | --- | --- |
+| `sec_seg_TKOF_climb_grad_f7_antiice_off.pdf` | Figure 4-36*, sheets 1–8, printed pp. 4-446–4-453 | Second-segment climb gradient, anti-ice OFF; separate from runway-length corrections. Runtime climb data is bounded at 6,000 ft. |
+| `tkof_dry_flaps7_antiice_off.pdf` | Figure 4-14, sheets 1–14, printed pp. 4-44–4-57 | Dry takeoff field length, Flaps 7, anti-ice OFF. The chart explicitly states runway gradient = zero. |
+| `tkof_w_rev_flaps7_antiice_off.pdf` | Figure 4-16, sheets 1–14, printed pp. 4-94–4-107 | Wet takeoff field length with reversers, Flaps 7, anti-ice OFF. The chart explicitly states runway gradient = zero. |
+
+The Figure 4-14 and 4-16 extracts can verify their zero-gradient distance tables, but they are **not** evidence for the separate runtime dry-Flaps-7 anti-ice-OFF runway-gradient correction table. Do not infer the missing correction values from these zero-gradient distance charts. Preserve the source extracts read-only; they are outside the repository, so the repository's `referencefiles/Citation 560 Excel.pdf` remains the durable source reference.
 
 ## Shaded-celler (`_shaded`)
 

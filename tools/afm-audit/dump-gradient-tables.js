@@ -5,6 +5,7 @@ const ctx = {}; vm.createContext(ctx);
 const src = ['takeoff-gradient-dry.js', 'takeoff-gradient-wet.js'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 vm.runInContext(src + `
 this.out = {
+  f7off: takeoffFieldLengthGradient_Dry_Flaps7,
   f7on: takeoffFieldLengthGradient_Dry_Flaps7_AntiIceOn,
   f15off: takeoffFieldLengthGradient_Dry_Flaps15_AntiIceOff,
   f15on: takeoffFieldLengthGradient_Dry_Flaps15_AntiIceOn,

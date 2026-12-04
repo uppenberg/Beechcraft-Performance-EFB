@@ -1,4 +1,4 @@
-"""Read the runway-gradient correction tables (AFM Figures 4-74 ... 4-274) from the raster pages and diff them
+"""Read the runway-gradient correction tables from raster pages and diff them
 against the data in data/c56x/takeoff-gradient-{dry,wet}.js.
 
 Digits are segmented as connected components, clustered into 10 classes and each cluster is labelled by majority
@@ -14,8 +14,25 @@ from sklearn.cluster import KMeans
 HERE = os.path.dirname(os.path.abspath(__file__))
 GRAD = os.path.join(HERE, 'out', 'grad')
 
+# key -> (const name in the data files). PDF page numbers are 1-based.
+# Every loaded runway-gradient configuration now has a directly identified AFM
+# source. F7 OFF was located at printed p.4-42 and cellwise visually verified.
+SOURCE_PAGES = {
+    'f7off': (46, '4-42'),
+    'f7on': (80, '4-74'),
+    'f7wetrevoff': (100, '4-92'),
+    'f7wetrev_on': (134, '4-124'),
+    'f15off': (154, '4-142'),
+    'f15on': (188, '4-174'),
+    'f15wetoff': (208, '4-192'),
+    'f15weton': (242, '4-224'),
+    'f15wetrevoff': (262, '4-242'),
+    'f15wetrevon': (296, '4-274'),
+}
+
 # key -> (const name in the data files)
 TABLES = {
+    'f7off': 'takeoffFieldLengthGradient_Dry_Flaps7',
     'f7on': 'takeoffFieldLengthGradient_Dry_Flaps7_AntiIceOn',
     'f15off': 'takeoffFieldLengthGradient_Dry_Flaps15_AntiIceOff',
     'f15on': 'takeoffFieldLengthGradient_Dry_Flaps15_AntiIceOn',
@@ -26,6 +43,8 @@ TABLES = {
     'f7wetrev_on': 'takeoffGradientAdjustment_reversers_wet_Flaps7_AntiIceOn.data',
     'f7wetrevoff': 'takeoffGradientAdjustment_wet_reversers_Flaps7_AntiIceOff.data',
 }
+if set(SOURCE_PAGES) != set(TABLES):
+    raise RuntimeError('Every raster table key must have an explicit AFM source-page mapping.')
 UP = ['2.0%', '1.5%', '1.0%', '0.5%']
 
 
