@@ -99,7 +99,7 @@ export async function updateDispatchCalculations(state, locations, services) {
     try {
       if (!/^[A-Z0-9]{4}$/.test(location.icao)) throw new Error('Enter a valid ICAO.');
       if (location.invalidMass) throw new Error('Enter a mass within the aircraft range.');
-      if (location.invalidRcc) throw new Error('Enter an RCC runway condition code.');
+      if (location.invalidRcc) throw new Error('Select an RCC runway condition code.');
       if (location.scheduleError) throw new Error(location.scheduleError);
       const runways = services.getRunways(location.icao, location.kind);
       if (!runways.length) throw new Error('Airport or runway data unavailable.');

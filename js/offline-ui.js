@@ -1,7 +1,7 @@
 import { persistAirportSelection, showAirportSelectionError, updateRunwaySuggestion } from './airport-ui.js';
 import { AppState } from './app-state.js';
 import { clearAirportMetar } from './results-ui.js';
-import { CUSTOM_AIRPORT_ENABLED_KEY, isCustomAirportEnabled, loadAirportDatabase, loadCustomAirports, populateAirportSelects, restoreSavedMetar, saveCustomAirports } from './workbook-data.js';
+import { CUSTOM_AIRPORT_ENABLED_KEY, isCustomAirportEnabled, loadAirportDatabase, loadAirportDatabaseRows, loadCustomAirports, populateAirportSelects, restoreSavedMetar, saveCustomAirports } from './workbook-data.js';
 
 
 // Custom airports, settings, and service worker controls
@@ -56,13 +56,15 @@ export function isLocalDevelopmentHost(location = window.location) {
 
 export function updateCustomAirportIndicator() {
   const enabled = isCustomAirportEnabled();
+  const customIcaos = new Set(loadCustomAirports().map((airport) => airport.ICAO));
   ['to', 'ldg'].forEach((prefix) => {
     const input = document.getElementById(`${prefix}-airport-icao`);
     if (!input) return;
-    input.classList.toggle('custom-airport-active', enabled);
-    input.title = enabled ? 'Custom airport data is in use (not airports.json)' : '';
+    const usesCustomAirport = enabled && customIcaos.has(input.value.trim().toUpperCase());
+    input.classList.toggle('custom-airport-active', usesCustomAirport);
+    input.title = usesCustomAirport ? 'Runway data comes from your saved custom airport.' : '';
     const badge = input.parentElement.querySelector('.custom-airport-badge');
-    if (badge) badge.hidden = !enabled;
+    if (badge) badge.hidden = !usesCustomAirport;
   });
 }
 
@@ -163,6 +165,8 @@ export function setupCustomAirportUi() {
     try {
       await applyAirportSource();
     } catch (error) {
+      localStorage.setItem(CUSTOM_AIRPORT_ENABLED_KEY, 'false');
+      syncEditButton();
       console.error('Could not switch airport source:', error);
       showAirportSelectionError(`Could not switch airport source: ${error.message}`);
     }
@@ -196,6 +200,17 @@ export function setupCustomAirportUi() {
     }
     if (!/^[A-Z0-9]{4}$/.test(row.ICAO)) {
       showError('ICAO must be 4 letters or digits.');
+      return;
+    }
+    let databaseAirports;
+    try {
+      databaseAirports = await loadAirportDatabaseRows();
+    } catch (error) {
+      showError(`Could not check ICAO against the airport database: ${error.message}`);
+      return;
+    }
+    if (databaseAirports.some((airport) => airport.ICAO === row.ICAO)) {
+      showError(`${row.ICAO} already exists in the airport database. Choose a different ICAO for a custom airport.`);
       return;
     }
     row['Engine out climb path'] = document.getElementById('ca-turning').checked ? 'Turning' : 'Straight';

@@ -100,6 +100,7 @@ export async function loadC56xPerformanceData() {
 
 export const CUSTOM_AIRPORT_ENABLED_KEY = 'custom_airport_enabled';
 export const CUSTOM_AIRPORTS_KEY = 'custom_airports';
+let airportDatabasePromise = null;
 
 export function isCustomAirportEnabled() {
   return localStorage.getItem(CUSTOM_AIRPORT_ENABLED_KEY) === 'true';
@@ -120,24 +121,44 @@ export function saveCustomAirports(rows) {
   localStorage.setItem(CUSTOM_AIRPORTS_KEY, JSON.stringify(rows));
 }
 
+export async function loadAirportDatabaseRows() {
+  if (airportDatabasePromise) return airportDatabasePromise;
+  airportDatabasePromise = (async () => {
+    const response = await fetch(getDataFilePath('airports.json'));
+    if (!response.ok) {
+      throw new Error(`Could not load airport database (${response.status} ${response.statusText}).`);
+    }
+
+    const airportData = await response.json();
+    if (!airportData || !Array.isArray(airportData.Sheet1) || airportData.Sheet1.length === 0 ||
+        airportData.Sheet1.some((airport) =>
+          !airport || typeof airport.ICAO !== 'string' || !/^[A-Z0-9]{4}$/.test(airport.ICAO) ||
+          typeof airport.RWY !== 'string' || airport.RWY.trim() === ''
+        )) {
+      throw new Error('Airport database has an invalid format.');
+    }
+
+    return airportData.Sheet1;
+  })().catch((error) => {
+    airportDatabasePromise = null;
+    throw error;
+  });
+  return airportDatabasePromise;
+}
+
 export async function loadAirportDatabase() {
-  if (isCustomAirportEnabled()) return loadCustomAirports();
+  const databaseAirports = await loadAirportDatabaseRows();
+  if (!isCustomAirportEnabled()) return databaseAirports;
 
-  const response = await fetch(getDataFilePath('airports.json'));
-  if (!response.ok) {
-    throw new Error(`Could not load airport database (${response.status} ${response.statusText}).`);
+  const customAirports = loadCustomAirports();
+  const databaseIcaos = new Set(databaseAirports.map((airport) => airport.ICAO));
+  const conflictingIcaos = [...new Set(customAirports
+    .map((airport) => airport.ICAO)
+    .filter((icao) => databaseIcaos.has(icao)))];
+  if (conflictingIcaos.length) {
+    throw new Error(`Custom airport ICAO already exists in the airport database: ${conflictingIcaos.join(', ')}.`);
   }
-
-  const airportData = await response.json();
-  if (!airportData || !Array.isArray(airportData.Sheet1) || airportData.Sheet1.length === 0 ||
-      airportData.Sheet1.some((airport) =>
-        !airport || typeof airport.ICAO !== 'string' || !/^[A-Z0-9]{4}$/.test(airport.ICAO) ||
-        typeof airport.RWY !== 'string' || airport.RWY.trim() === ''
-      )) {
-    throw new Error('Airport database has an invalid format.');
-  }
-
-  return airportData.Sheet1;
+  return [...databaseAirports, ...customAirports];
 }
 
 // 3. Dummy för eventlyssnare så den inte kraschar

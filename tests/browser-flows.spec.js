@@ -1,9 +1,10 @@
 const { test, expect } = require('./support/coverage-test');
 test.use({ serviceWorkers: 'block' });
-const dispatchCatalog = (input, pass, purpose) => ({ annotation: [
+const dispatchCatalog = (input, pass, purpose, id) => ({ annotation: [
   { type: 'catalog-input', description: input },
   { type: 'catalog-pass', description: pass },
   { type: 'catalog-purpose', description: purpose },
+  ...(id ? [{ type: 'catalog-id', description: id }] : []),
 ] });
 const regressionBaseline = require('./references/app-update-regression.json');
 const startupSyncChanges = require('./references/startup-sync-changes.json');
@@ -122,30 +123,35 @@ test('independent workbook calculations leave the live workbook unchanged', disp
   expect(result.after).toBe(result.before);
 });
 
-test('Dispatch workbook evaluator uses explicit inputs and matches a live takeoff distance', dispatchCatalog('Matching BE20 runway, weather and take-off setup.', 'The Dispatch evaluator matches the live TOR without changing mass.', 'Verify isolated workbook calculation parity.'), async ({ page }) => {
+test('Dispatch displays takeoff runway-distance checks from entered inputs', dispatchCatalog('BE20 Dispatch departure at ESSA with manual runway, weather and take-off setup.', 'The expanded departure result shows takeoff distance checks and does not change Take-off inputs.', 'Verify the pilot-visible Dispatch runway assessment.', 'T-F05B75F4'), async ({ page }) => {
   await openApp(page, 'SE-LTL');
   await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await chooseAirport(page, 'to', 'ESSA', '01L');
   await fillWeather(page, 'to', { direction: '020', speed: '8', oat: '15', qnh: '1013' });
-  const result = await page.evaluate(async () => {
-    const { createIndependentWorkbook } = await import('/js/dispatch-ui.js');
-    const { evaluateDispatchWorkbook } = await import('/js/dispatch-ui.js');
-    const read = (field) => document.getElementById(`to-${field}`).value;
-    const source = BeechcraftApp.state.AppState.hfInstance;
-    const workbook = createIndependentWorkbook(source, HyperFormula);
-    const location = {
-      kind: 'departure',
-      weather: { windDir: read('wind-dir'), windSpeed: read('wind-spd'), oat: read('oat'), qnh: read('qnh') },
-      setup: { mass: read('mass'), flaps: read('flaps'), antiIce: read('anti-ice'), rwcc: read('rwcc') },
-    };
-    try {
-      const evaluated = evaluateDispatchWorkbook(workbook, location, BeechcraftApp.airports.getSelectedAirportRecord('to'));
-      return { evaluated, liveTor: BeechcraftApp.workbookEngine.getTakeoffOutput('tor', false), liveMass: read('mass') };
-    } finally { workbook.destroy(); }
-  });
-  expect(Number(result.evaluated.checks.find((entry) => entry.label === 'TOR / TORA').detail.split(' / ')[0]))
-    .toBeCloseTo(result.liveTor, 1);
-  expect(result.liveMass).toBe('12500');
+  const liveTor = await readFiniteOutput(page, 'check-tor-val');
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  const departure = page.locator('.dispatch-card').nth(0);
+  await departure.locator('[data-field="icao"]').fill('ESSA');
+  await departure.locator('[data-field="rwcc"]').selectOption('6');
+  await departure.locator('[data-field="mass"]').fill('12500');
+  await departure.locator('[data-field="useManual"]').check();
+  for (const [field, value] of Object.entries({ windDir: '020', windSpeed: '8', oat: '15', qnh: '1013' })) {
+    await departure.locator(`[data-field="${field}"]`).fill(value);
+  }
+  await page.locator('#dispatch-update').click();
+  const summary = page.locator('.dispatch-result-summary').first();
+  await expect(summary).toContainText('Pass');
+  await summary.click();
+  const result = page.locator('.dispatch-result').first();
+  const takeoffDistance = result.locator('.runway-exceedance-card').filter({ hasText: 'Takeoff distance' });
+  await expect(takeoffDistance).toHaveCount(1);
+  await expect(takeoffDistance).toHaveAttribute('data-status', 'green');
+  await expect(takeoffDistance.locator('strong')).toContainText('TOR');
+  await expect(takeoffDistance.locator('strong')).toContainText('TOD');
+  await expect(takeoffDistance.locator('strong')).toContainText('ASD');
+  const dispatchTor = Number((await takeoffDistance.locator('strong').textContent()).match(/TOR ([\d,]+)/)[1].replaceAll(',', ''));
+  expect(dispatchTor).toBeCloseTo(liveTor, 0);
+  await expect(page.locator('#to-airport-icao')).toHaveValue('ESSA');
 });
 
 test('C56X runway evaluation accepts separate inputs without changing the live page', dispatchCatalog('C56X runway and explicit valid and invalid input snapshots.', 'The valid snapshot agrees with the live check and the invalid one fails without page changes.', 'Verify explicit C56X runway inputs.'), async ({ page }) => {

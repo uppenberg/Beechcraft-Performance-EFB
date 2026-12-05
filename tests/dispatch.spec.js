@@ -7,7 +7,7 @@ const catalog = (input, pass, purpose) => ({ annotation: [
   { type: 'catalog-purpose', description: purpose },
 ] });
 async function loadPreset(page, name) {
-  await page.getByRole('combobox', { name: 'Find a preset' }).fill(name);
+  await page.getByRole('combobox', { name: 'Search presets' }).fill(name);
   await page.getByRole('option', { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} · (CENTRAL|LOCAL)$`) }).click();
 }
 
@@ -267,7 +267,7 @@ test('preset search finds central and local names and loads the selection', cata
   ])));
   await page.reload();
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
-  const search = page.getByRole('combobox', { name: 'Find a preset' });
+  const search = page.getByRole('combobox', { name: 'Search presets' });
   await search.fill('13');
   await expect(page.getByRole('option', { name: 'JON11/13 · CENTRAL' })).toBeVisible();
   await expect(page.getByRole('option', { name: 'LOCAL13 · LOCAL' })).toBeVisible();
@@ -298,7 +298,7 @@ test('a local preset can be edited through search without loading it', catalog('
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   const cards = page.locator('.dispatch-card');
   for (let index = 0; index < 3; index += 1) await cards.nth(index).locator('[data-field="icao"]').fill('ESSA');
-  const search = page.getByRole('combobox', { name: 'Find a preset' });
+  const search = page.getByRole('combobox', { name: 'Search presets' });
   await search.fill('local');
   await page.getByRole('button', { name: 'Edit LOCAL' }).click();
   const editor = page.locator('#dispatch-preset-editor');
@@ -316,7 +316,7 @@ test('local presets allow trip time or ETA independently for each arrival', cata
   const cards = page.locator('.dispatch-card');
   for (let index = 0; index < 4; index += 1) await cards.nth(index).locator('[data-field="icao"]').fill('ESSA');
   await cards.nth(0).locator('[data-field="time"]').fill('09:00');
-  await page.getByRole('button', { name: 'Save current airports as new preset' }).click();
+  await page.getByRole('button', { name: 'Save Preset' }).click();
   const editor = page.locator('#dispatch-preset-editor');
   await editor.getByLabel('Preset name').fill('trip');
   await editor.getByRole('group', { name: 'Destination time' }).getByLabel('Trip time', { exact: true }).check();
@@ -329,7 +329,7 @@ test('local presets allow trip time or ETA independently for each arrival', cata
   expect(saved).toMatchObject({ destinationTriptime: '00:35', alternate1Triptime: '00:25', etaDestination: '', etaAlternate1: '', etaAlternate2: '11:15' });
   await page.reload();
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
-  await page.getByRole('combobox', { name: 'Find a preset' }).fill('TRIP');
+  await page.getByRole('combobox', { name: 'Search presets' }).fill('TRIP');
   await page.getByRole('button', { name: 'Edit TRIP' }).click();
   await expect(editor.getByRole('group', { name: 'Destination time' }).getByLabel('Trip time', { exact: true })).toBeChecked();
   await expect(editor.getByLabel('Destination trip time')).toHaveValue('00:35');
@@ -340,7 +340,7 @@ test('local presets allow trip time or ETA independently for each arrival', cata
   for (const [index, time] of ['09:00', '09:35', '10:00', '11:15'].entries()) await expect(times.nth(index)).toHaveValue(time);
   await times.nth(0).fill('10:00');
   for (const [index, time] of ['10:00', '10:35', '11:00', '12:15'].entries()) await expect(times.nth(index)).toHaveValue(time);
-  await page.getByRole('combobox', { name: 'Find a preset' }).fill('TRIP');
+  await page.getByRole('combobox', { name: 'Search presets' }).fill('TRIP');
   await page.getByRole('button', { name: 'Edit TRIP' }).click();
   await editor.getByRole('group', { name: 'Destination time' }).getByLabel('ETA', { exact: true }).check();
   await editor.getByLabel('Destination ETA').fill('11:10');
@@ -578,6 +578,36 @@ test('Dispatch automatically calculates entered airports and recalculates edits 
   await expect(page.locator('.dispatch-result').nth(1)).toContainText('Destination passes');
   await expect(page.locator('#to-airport-icao')).toHaveValue('');
   await expect(page.locator('#ldg-airport-icao')).toHaveValue('');
+});
+
+test('Dispatch shows missing inputs without opening an incomplete result', catalog(
+  'Enter ESSA as the departure, clear its default mass and select RCC 6.',
+  'The departure summary identifies the missing mass, the result shows a Missing input card, and clicking the summary does not expand it.',
+  'Make incomplete performance results visibly unavailable and prevent users from opening them as calculated assessments.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  const departure = page.locator('.dispatch-card').first();
+  await departure.locator('[data-field="icao"]').fill('ESSA');
+  await departure.locator('[data-field="rwcc"]').selectOption('6');
+  await departure.locator('[data-field="mass"]').fill('');
+
+  await page.locator('#dispatch-update').click();
+
+  const summary = page.locator('.dispatch-result-summary').first();
+  const result = page.locator('.dispatch-result').first();
+  const missingInput = result.locator('.dispatch-kpi-missing');
+  await expect(summary).toHaveAttribute('data-missing-input', '');
+  await expect(summary).toContainText('mass');
+  await expect(summary).not.toContainText('Missing —');
+  await expect(missingInput).toContainText('Missing input');
+  await expect(missingInput).toContainText('mass');
+  await expect(missingInput).toHaveAttribute('data-status', 'unavailable');
+  await expect(result).toBeHidden();
+
+  await summary.click();
+
+  await expect(summary).toHaveAttribute('aria-expanded', 'false');
+  await expect(result).toBeHidden();
 });
 
 test('a failed METAR refresh stays unavailable on automatic recalculation', catalog('A valid METAR is followed by a failed refresh and a setup edit.', 'Dispatch shows the manual-weather prompt and does not reuse the previous cached report.', 'Prevent a failed refresh being masked by automatic calculations.'), async ({ page }) => {
@@ -850,13 +880,13 @@ test('presets save before calculation, edit independently and load with reset', 
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   const cards = page.locator('.dispatch-card');
   for (let index = 0; index < 3; index += 1) await cards.nth(index).locator('[data-field="icao"]').fill('ESSA');
-  await page.getByRole('button', { name: 'Save current airports as new preset' }).click();
+  await page.getByRole('button', { name: 'Save Preset' }).click();
   const editor = page.locator('#dispatch-preset-editor');
   await editor.getByLabel('Preset name').fill('home');
   await editor.getByRole('button', { name: 'Save preset' }).click();
-  await expect(page.getByRole('combobox', { name: 'Find a preset' })).toHaveValue('HOME');
+  await expect(page.getByRole('combobox', { name: 'Search presets' })).toHaveValue('HOME');
   const originalDestinationTime = await cards.nth(1).locator('[data-field="time"]').inputValue();
-  await page.getByRole('combobox', { name: 'Find a preset' }).fill('HOME');
+  await page.getByRole('combobox', { name: 'Search presets' }).fill('HOME');
   await page.getByRole('button', { name: 'Edit HOME' }).click();
   await editor.getByLabel('Destination ICAO').fill('ESGG');
   await editor.getByLabel('Destination ETA').fill('14:20');
@@ -877,8 +907,8 @@ test('presets save before calculation, edit independently and load with reset', 
   await expect(cards.nth(3).locator('[data-field="icao"]')).toHaveValue('');
   await expect(page.locator('.dispatch-result').nth(1)).toHaveText('Destination: Not calculated');
   page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: 'Delete selected preset' }).click();
-  await page.getByRole('combobox', { name: 'Find a preset' }).fill('HOME');
+  await page.getByRole('button', { name: 'Delete Preset' }).click();
+  await page.getByRole('combobox', { name: 'Search presets' }).fill('HOME');
   await expect(page.getByRole('option', { name: 'HOME · LOCAL' })).toHaveCount(0);
 });
 
@@ -894,7 +924,7 @@ test('preset storage failure keeps the editor contents', catalog('Valid preset w
       return setItem.call(this, key, value);
     };
   });
-  await page.getByRole('button', { name: 'Save current airports as new preset' }).click();
+  await page.getByRole('button', { name: 'Save Preset' }).click();
   const editor = page.locator('#dispatch-preset-editor');
   await editor.getByLabel('Preset name').fill('test');
   await editor.getByRole('group', { name: 'Destination time' }).getByLabel('Trip time', { exact: true }).check();
@@ -911,7 +941,7 @@ test('presets persist on reload and load over restored inputs without confirmati
   await openApp(page, 'SE-LTL');
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   for (let index = 0; index < 3; index += 1) await page.locator('.dispatch-card').nth(index).locator('[data-field="icao"]').fill('ESSA');
-  await page.getByRole('button', { name: 'Save current airports as new preset' }).click();
+  await page.getByRole('button', { name: 'Save Preset' }).click();
   await page.locator('#dispatch-preset-editor').getByLabel('Preset name').fill('flight');
   await page.locator('#dispatch-preset-editor').getByRole('button', { name: 'Save preset' }).click();
   await page.reload();
@@ -1038,10 +1068,10 @@ test('Dispatch ICAO autocomplete selects custom airport data without changing fl
   await expect(first.locator('[data-field="icao"]')).toHaveValue('ZZZZ');
   await expect(page.locator('#to-airport-icao')).toHaveValue('');
   for (let index = 1; index < 3; index += 1) await page.locator('.dispatch-card').nth(index).locator('[data-field="icao"]').fill('ZZZZ');
-  await page.getByRole('button', { name: 'Save current airports as new preset' }).click();
+  await page.getByRole('button', { name: 'Save Preset' }).click();
   await page.locator('#dispatch-preset-editor').getByLabel('Preset name').fill('custom');
   await page.locator('#dispatch-preset-editor').getByRole('button', { name: 'Save preset' }).click();
-  await expect(page.getByRole('combobox', { name: 'Find a preset' })).toHaveValue('CUSTOM');
+  await expect(page.getByRole('combobox', { name: 'Search presets' })).toHaveValue('CUSTOM');
   for (let index = 0; index < 3; index += 1) {
     const card = page.locator('.dispatch-card').nth(index);
     await card.locator('[data-field="rwcc"]').selectOption('6');
@@ -1137,7 +1167,7 @@ test('a METAR gust below 45 kt is used for Dispatch crosswind', catalog('A singl
   await page.locator('#dispatch-update').click();
   await expect(destination.locator('[data-field="windSpeed"]')).toHaveValue('30');
   await page.locator('.dispatch-result-summary').nth(1).click();
-  await expect(page.locator('.dispatch-result').nth(1)).toContainText('XW 30.0');
+  await expect(page.locator('.dispatch-result').nth(1)).toContainText('XW 30');
   await expect(page.locator('#ldg-wind-spd')).toHaveValue('');
 });
 

@@ -124,7 +124,7 @@ test('Dispatch defaults takeoff mass and reports missing mass and RCC inputs', c
   await expect(card.locator('[data-mass-error]')).toBeVisible();
   await card.locator('[data-field="mass"]').fill('12000');
   await page.locator('#dispatch-update').click();
-  await expect(card.locator('[data-rcc-error]')).toHaveAttribute('aria-label', 'Enter an RCC runway condition code.');
+  await expect(card.locator('[data-rcc-error]')).toHaveAttribute('aria-label', 'Select an RCC runway condition code.');
   await expect(card.locator('[data-rcc-error]')).toBeVisible();
 });
 
@@ -169,7 +169,7 @@ test('Dispatch presets retain the selected departure date and roll both alternat
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   const cards = page.locator('.dispatch-card');
   await cards.nth(0).locator('[data-field="date"]').fill('2026-12-31');
-  await page.getByRole('combobox', { name: 'Find a preset' }).fill('NIGHT');
+  await page.getByRole('combobox', { name: 'Search presets' }).fill('NIGHT');
   await page.getByRole('option', { name: /NIGHT/ }).click();
   await expect(cards.nth(0).locator('[data-field="date"]')).toHaveValue('2026-12-31');
   for (const index of [1, 2, 3]) await expect(cards.nth(index).locator('[data-field="date"]')).toHaveValue('2027-01-01');

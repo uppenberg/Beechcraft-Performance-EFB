@@ -2,13 +2,21 @@
 const { openApp, stubMetarRequests, waitForAppInitialization } = require('./support/app-helpers');
 
 test.use({ serviceWorkers: 'block' });
+const catalog = (input, pass, purpose) => ({ annotation: [
+  { type: 'catalog-input', description: input },
+  { type: 'catalog-pass', description: pass },
+  { type: 'catalog-purpose', description: purpose },
+] });
 
 for (const [registration, takeoffMass, landingMass] of [
   ['SE-LTL', '11800', '11100'],
   ['SE-MHU', '15800', '15000'],
   ['SE-RIJ', '19000', '17800'],
 ]) {
-  test(`start next leg clears Dispatch without changing flight pages for ${registration}`, async ({ page, context }) => {
+  test(`start next leg clears Dispatch without changing flight pages for ${registration}`, catalog(
+    `${registration}: Take-off ESSA 01L, mass ${takeoffMass}, RWCC 5; Landing ESNU 14, mass ${landingMass}, RWCC 4. Cancel once, then confirm next leg and reload.`,
+    'Cancel preserves current data. Confirm clears Dispatch and unlocks it while preserving Take-off/Landing airports, runways, masses and RWCC values across reload.',
+    'Verify next-leg reset is isolated to Dispatch and safely preserves the active flight-page data.'), async ({ page, context }) => {
     const requests = [];
     await stubMetarRequests(context, (icao) => requests.push(icao));
     await openApp(page, registration);
@@ -57,7 +65,10 @@ for (const [registration, takeoffMass, landingMass] of [
   });
 }
 
-test('confirmation remains available when flight details are incomplete', async ({ page }) => {
+test('confirmation remains available when flight details are incomplete', catalog(
+  'Open the next-leg confirmation from Landing while Take-off and Landing details are incomplete.',
+  'No validation error blocks the confirmation action; the confirm button remains enabled.',
+  'Verify the next-leg reset can recover from incomplete flight details.'), async ({ page }) => {
   await openApp(page, 'SE-LTL');
   await page.locator('#landing-tab-button').click();
   await page.locator('#start-next-leg').click();
@@ -65,7 +76,10 @@ test('confirmation remains available when flight details are incomplete', async 
   await expect(page.locator('#next-leg-confirm')).toBeEnabled();
 });
 
-test('starting next leg leaves same-airport runway selections unchanged', async ({ page, context }) => {
+test('starting next leg leaves same-airport runway selections unchanged', catalog(
+  'Take-off and Landing both use ESSA, with selected runways 01L and 19R.',
+  'After confirming next leg, Take-off remains on 01L and Landing remains on 19R.',
+  'Verify next-leg reset does not replace distinct runway selections when both legs use the same airport.'), async ({ page, context }) => {
   const requests = [];
   await stubMetarRequests(context, (icao) => requests.push(icao));
   await openApp(page, 'SE-LTL');

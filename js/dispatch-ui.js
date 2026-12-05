@@ -6,7 +6,7 @@ import { finiteNumber, windLimitStatus } from './performance-limits.js';
 import { MetarWeather } from './metar-weather.js';
 import { fetchMetarForIcao, setTransferredMetar } from './results-ui.js';
 import { parseCellRef } from './workbook-adapter.js';
-import { persistFormState } from './workbook-data.js';
+import { isCustomAirportEnabled, loadCustomAirports, persistFormState } from './workbook-data.js';
 
 const state = createDispatchCalculationState();
 let metarExpiryTimer = null;
@@ -77,7 +77,7 @@ function renderCard(name, index, model, time, date) {
     : c56x ? '<option value="35">35°</option>' : '<option value="DOWN">DOWN</option><option value="UP">UP</option>';
   return `<article class="card dispatch-card" data-index="${index}">
     <h3>${name}${index === 3 ? ' (optional)' : ''}</h3>
-    <label>ICAO <span class="icao-autocomplete"><input id="dispatch-${index}-icao" data-field="icao" type="text" maxlength="4" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dispatch-${index}-suggestions"><span id="dispatch-${index}-suggestions" class="icao-suggestions" role="listbox" hidden></span></span></label>
+    <label>ICAO <span class="icao-autocomplete"><input id="dispatch-${index}-icao" data-field="icao" type="text" maxlength="4" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dispatch-${index}-suggestions"><span id="dispatch-${index}-suggestions" class="icao-suggestions" role="listbox" hidden></span></span><small data-airport-source class="dispatch-airport-source" hidden>Custom airport</small></label>
     <label>Runway <select data-field="runway"><option value="">Auto-select</option></select></label>
     ${departure ? '<label data-intersection-control>Intersection <select data-field="intersection"><option value="">Full runway</option></select></label>' : ''}
     <small data-runway-selection-status role="status" aria-live="polite"></small>
@@ -118,6 +118,11 @@ function renderCard(name, index, model, time, date) {
 
 function syncRunwayControls(card) {
   const icao = card.querySelector('[data-field="icao"]').value.trim().toUpperCase();
+  const customSource = card.querySelector('[data-airport-source]');
+  if (customSource) {
+    customSource.hidden = !isCustomAirportEnabled() ||
+      !loadCustomAirports().some((airport) => airport.ICAO === icao);
+  }
   const runwaySelect = card.querySelector('[data-field="runway"]');
   const intersectionSelect = card.querySelector('[data-field="intersection"]');
   const selectedRunway = card.dataset.pendingRunway ?? runwaySelect.value;
@@ -367,6 +372,7 @@ function clearResults() {
     item.textContent = `${names[index]}: Not calculated`;
     item.className = 'dispatch-result';
     const summary = document.querySelectorAll('.dispatch-result-summary')[index];
+    summary.removeAttribute('data-missing-input');
     summary.classList.remove('is-passing', 'is-failing');
     summary.querySelector('.dispatch-summary-status').textContent = 'Not calculated';
   });
@@ -734,15 +740,35 @@ function showCase(container, label, selected, candidates = [], winds = []) {
   function appendChecks(checks) {
     const list = document.createElement('div');
     list.className = 'dispatch-kpi-grid';
-    for (const check of checks) {
+    let displayChecks = [...checks];
+    const takeoffDistanceLabels = new Set(['TOR / TORA', 'TOD / TODA', 'ASD / ASDA']);
+    const takeoffDistanceChecks = checks.filter((check) => takeoffDistanceLabels.has(check.label));
+    if (takeoffDistanceChecks.length === takeoffDistanceLabels.size) {
+      const firstDistanceIndex = checks.findIndex((check) => takeoffDistanceLabels.has(check.label));
+      const insertionIndex = checks.slice(0, firstDistanceIndex).filter((check) => !takeoffDistanceLabels.has(check.label)).length;
+      const distanceStatus = takeoffDistanceChecks.some((check) => check.status === 'red') ? 'red'
+        : takeoffDistanceChecks.some((check) => check.status === 'unavailable') ? 'unavailable' : 'green';
+      const distanceDetail = takeoffDistanceChecks
+        .map((check) => `${check.label.slice(0, 3)} ${check.detail.replace(/ m$/, '')}`).join(' · ');
+      displayChecks = checks.filter((check) => !takeoffDistanceLabels.has(check.label));
+      displayChecks.splice(insertionIndex, 0, { label: 'Takeoff distance', status: distanceStatus, detail: distanceDetail });
+    }
+    for (const check of displayChecks) {
       const row = document.createElement('div');
       row.className = 'runway-exceedance-card';
+      if (check.label === 'EM Return') row.classList.add('dispatch-em-return-card');
       const labelElement = document.createElement('span');
       labelElement.textContent = check.label;
       const valueElement = document.createElement('strong');
-      valueElement.textContent = check.detail || check.status;
+      valueElement.textContent = check.detail || (check.status === 'unavailable' ? 'Missing' : check.status === 'red' ? 'Fail' : check.status);
       row.append(labelElement, valueElement);
       row.dataset.status = check.status;
+      if (check.status === 'unavailable') {
+        valueElement.classList.add('dispatch-kpi-missing');
+        valueElement.textContent = `${check.detail || 'required input unavailable'}`;
+      } else if (check.status === 'red' && !check.detail) {
+        valueElement.textContent = 'Fail — exceeds limit';
+      }
       list.append(row);
     }
     content.append(list);
@@ -944,14 +970,31 @@ async function update(automatic = false, forceRefreshIcao = '') {
       element.replaceChildren();
       element.className = `dispatch-result ${location.entered ? (location.passed ? 'is-passing' : 'is-failing') : ''}`;
       const cardSummary = document.querySelectorAll('.dispatch-result-summary')[index];
+      cardSummary.toggleAttribute('data-missing-input', Boolean(location.error));
+      cardSummary.setAttribute('aria-expanded', 'false');
+      document.getElementById(cardSummary.getAttribute('aria-controls')).hidden = true;
       cardSummary.classList.toggle('is-passing', location.entered && location.passed);
       cardSummary.classList.toggle('is-failing', location.entered && !location.passed);
       cardSummary.querySelector('.dispatch-summary-status').textContent = location.entered
         ? (location.passed ? '✓ Pass' : '✕ Fail') : 'Not entered';
+      if (location.error) cardSummary.querySelector('.dispatch-summary-status').textContent = location.error;
       const summary = document.createElement('p');
       summary.textContent = location.entered ? `${location.passed ? '✓' : '✕'} ${names[index]} ${location.passed ? 'passes' : 'does not pass'}` : `${names[index]}: Not entered`;
       element.append(summary);
-      if (location.error && !massError && !rccError) element.append(document.createTextNode(location.error));
+      if (location.error) {
+        const missingGrid = document.createElement('div');
+        missingGrid.className = 'dispatch-kpi-grid';
+        const missingCard = document.createElement('div');
+        missingCard.className = 'runway-exceedance-card dispatch-kpi-missing';
+        missingCard.dataset.status = 'unavailable';
+        const missingLabel = document.createElement('span');
+        missingLabel.textContent = 'Missing input';
+        const missingReason = document.createElement('strong');
+        missingReason.textContent = location.error;
+        missingCard.append(missingLabel, missingReason);
+        missingGrid.append(missingCard);
+        element.append(missingGrid);
+      }
       if (location.entered && !location.error) {
         const source = result.locations[index].useTaf ? 'TAF' : result.locations[index].useMetar ? 'METAR' : 'Manual';
         const weatherDetails = document.createElement('p');
@@ -1147,7 +1190,7 @@ export function initDispatch() {
     `<section id="dispatch-result-${index}" class="dispatch-result" aria-live="polite" aria-label="${name} result" hidden>${name}: Not calculated</section>`).join('')}`;
   document.getElementById('dispatch-results').addEventListener('click', (event) => {
     const button = event.target.closest('.dispatch-result-summary');
-    if (!button) return;
+    if (!button || button.hasAttribute('data-missing-input')) return;
     const shouldOpen = button.getAttribute('aria-expanded') !== 'true';
     document.querySelectorAll('.dispatch-result-summary').forEach((item) => item.setAttribute('aria-expanded', 'false'));
     document.querySelectorAll('.dispatch-result').forEach((item) => { item.hidden = true; });
@@ -1256,7 +1299,7 @@ export function initDispatch() {
 
 const check = (label, ok, detail) => ({ label, status: ok === null ? 'unavailable' : ok ? 'green' : 'red', detail });
 const number = (value) => finiteNumber(value);
-const display = (value) => value === null ? '-' : String(Math.round(value * 10) / 10);
+const display = (value, decimals = 0) => value === null ? '-' : String(Math.round(value * (10 ** decimals)) / (10 ** decimals));
 
 // The supplied workbook is a private instance created for a Dispatch update.
 export function evaluateDispatchWorkbook(workbook, location, airport) {
@@ -1266,13 +1309,18 @@ export function evaluateDispatchWorkbook(workbook, location, airport) {
   const inputs = { ...location.setup, ...location.weather };
   const runway = airport.RWY;
   const intersection = airport.Intersection || '';
-  const failed = (message) => ({ runway, intersection, checks: [check('Inputs', false, message)] });
+  const missing = (message) => ({ runway, intersection, checks: [check('Inputs', null, message)] });
+  const missingInputs = [];
+  if (!inputs.rwcc) missingInputs.push('Select RCC');
+  if (!inputs.flaps) missingInputs.push('Select flaps');
+  if (!inputs.mass?.trim() || !(Number(inputs.mass) > 0)) missingInputs.push('Enter a valid mass');
+  for (const [field, label] of [['oat', 'OAT'], ['qnh', 'QNH'], ['windDir', 'wind direction'], ['windSpeed', 'wind speed']]) {
+    if (!inputs[field]?.trim() || !Number.isFinite(Number(inputs[field]))) missingInputs.push(`Enter ${label}`);
+  }
+  if (departure && !hasRequiredTakeoffInputs(inputs)) missingInputs.push('Complete required take-off setup');
+  if (missingInputs.length) return missing([...new Set(missingInputs)].join('; '));
   const { headwindKnots, crosswindKnots } = getRunwayWindComponents(inputs, getRunwayHeading(airport));
-  if (!Number.isFinite(headwindKnots) || !Number.isFinite(crosswindKnots) ||
-      !inputs.oat?.trim() || !Number.isFinite(Number(inputs.oat)) ||
-      !inputs.qnh?.trim() || !(Number(inputs.qnh) > 0) ||
-      !inputs.mass?.trim() || !(Number(inputs.mass) > 0) || !inputs.rwcc || !inputs.flaps ||
-      (departure && !hasRequiredTakeoffInputs(inputs))) return failed('Required weather or setup is missing.');
+  if (!Number.isFinite(headwindKnots) || !Number.isFinite(crosswindKnots)) return missing('Wind or runway heading unavailable');
 
   const lookup = {};
   for (const [field, ref] of Object.entries(AIRPORT_LOOKUP_CELLS_BY_PAGE[prefix])) {
@@ -1281,9 +1329,9 @@ export function evaluateDispatchWorkbook(workbook, location, airport) {
   const required = departure
     ? ['RWY Elev [ft] (B6)', 'Slope [%](G6)', 'TORA [m] (C6)', 'TODA [m](D6)', 'ASDA [m](E6)', 'min climb gradient OEI(I6)']
     : ['RWY Elev [ft] (B6)', 'Slope [%](G6)', 'LDA [m](F6)'];
-  if (required.some((field) => typeof airportCellValue(airport[field]) !== 'number')) return failed('Runway data is incomplete.');
+  if (required.some((field) => typeof airportCellValue(airport[field]) !== 'number')) return missing('Runway data incomplete');
   const distanceFields = departure ? required.slice(2, 5) : [required[2]];
-  if (distanceFields.some((field) => airportCellValue(airport[field]) <= (departure ? 10 : 0))) return failed('Runway distance is unavailable.');
+  if (distanceFields.some((field) => airportCellValue(airport[field]) <= (departure ? 10 : 0))) return missing('Runway distance unavailable');
 
   const values = { [config.inputs.airportAndRwy]: 'Custom airport', ...lookup };
   for (const field of ['windDir', 'windSpeed', 'oat', 'qnh', 'mass']) values[config.inputs[field]] = Number(inputs[field]);
@@ -1303,7 +1351,7 @@ export function evaluateDispatchWorkbook(workbook, location, airport) {
   const xwLimit = output('xwLimit');
   const wind = xwLimit === null ? 'unavailable' : Math.max(Number(inputs.windSpeed), Number(inputs.windGust || 0)) > 45
     ? 'red' : windLimitStatus(headwindKnots, crosswindKnots, xwLimit);
-  const windDetail = `HW ${headwindKnots.toFixed(1)} kt, XW ${crosswindKnots.toFixed(1)} / ${xwLimit ?? '-'} kt`;
+  const windDetail = `HW ${Math.round(headwindKnots)} kt, XW ${Math.round(crosswindKnots)} / ${xwLimit ?? '-'} kt`;
   const checks = [{ label: 'Wind', status: wind === 'normal' ? 'green' : wind,
     detail: Math.max(Number(inputs.windSpeed), Number(inputs.windGust || 0)) > 45 ? `${windDetail}; wind or gust exceeds 45 kt` : windDetail }];
   if (departure) {
@@ -1322,7 +1370,7 @@ export function evaluateDispatchWorkbook(workbook, location, airport) {
         `RWCC ${display(currentTor)} / dry ${display(dryTor)} m`));
     }
     const climb = getTakeoff('climbGrad'); const requiredClimb = output('req_climb_grad_to');
-    checks.push(check('OEI climb', climb === null || requiredClimb === null ? null : climb >= requiredClimb, `${display(climb)} / ${display(requiredClimb)} %`));
+    checks.push(check('OEI climb', climb === null || requiredClimb === null ? null : climb >= requiredClimb, `${display(climb, 1)} / ${display(requiredClimb, 1)} %`));
     return { runway, intersection, headwind: headwindKnots, checks };
   }
   const distance = output(inputs.flaps === 'UP' ? 'ldgDistUp' : 'ldgDistDown');
@@ -1330,7 +1378,7 @@ export function evaluateDispatchWorkbook(workbook, location, airport) {
   const lda = output('lda'); const climb = output('missedClimb');
   checks.push(check('VREF', vref !== null, `${display(vref)} kt`));
   checks.push(check('Landing distance / LDA', distance === null || lda === null ? null : distance <= lda, `${display(distance)} / ${display(lda)} m`));
-  checks.push(check('Missed approach climb', climb === null ? null : climb >= 2.5, `${display(climb)} %`));
+  checks.push(check('Missed approach climb', climb === null ? null : climb >= 2.5, `${display(climb, 1)} %`));
   if (Number.isFinite(location.maxDesignLandingWeight)) {
     checks.push(check('Landing mass', Number(inputs.mass) <= location.maxDesignLandingWeight,
       `${inputs.mass} / ${location.maxDesignLandingWeight} lb`));
@@ -1367,18 +1415,25 @@ export function evaluateDispatchC56x(location, airport) {
   const runway = airport.RWY;
   const intersection = airport.Intersection || '';
   const fail = (reason) => ({ runway, intersection, checks: [c56xCheck('Inputs', 'unavailable', reason)] });
-  if (!hasRequiredTakeoffInputs(inputs)) return fail('Enter valid weather and setup.');
+  const missingInputs = [];
+  if (!inputs.rwcc) missingInputs.push('Select RCC');
+  if (!inputs.mass?.trim() || !(Number(inputs.mass) > 0)) missingInputs.push('Enter a valid mass');
+  for (const [field, label] of [['oat', 'OAT'], ['qnh', 'QNH'], ['windDir', 'wind direction'], ['windSpeed', 'wind speed']]) {
+    if (!inputs[field]?.trim() || !Number.isFinite(Number(inputs[field]))) missingInputs.push(`Enter ${label}`);
+  }
+  if (location.kind === 'departure' && !hasRequiredTakeoffInputs(inputs)) missingInputs.push('Complete required take-off setup');
+  if (missingInputs.length) return fail([...new Set(missingInputs)].join('; '));
   const heading = getRunwayHeading(airport);
   const elevation = airportCellValue(airport['RWY Elev [ft] (B6)']);
   const slope = airportCellValue(airport['Slope [%](G6)']);
   const { headwindKnots, crosswindKnots } = getRunwayWindComponents(inputs, heading);
   const xwLimit = maxXwindByRCC.find((item) => item.code === inputs.rwcc)?.max_XW;
   if (![heading, elevation, slope, headwindKnots, crosswindKnots, xwLimit].every(Number.isFinite)) {
-    return fail('Runway or wind data unavailable.');
+    return fail('Runway data, RCC limit, or wind unavailable');
   }
   const wind = Math.max(Number(inputs.windSpeed), Number(inputs.windGust || 0)) > 45
     ? 'red' : windLimitStatus(headwindKnots, crosswindKnots, xwLimit);
-  const windDetail = `HW ${headwindKnots.toFixed(1)} kt, XW ${crosswindKnots.toFixed(1)} / ${xwLimit} kt`;
+  const windDetail = `HW ${Math.round(headwindKnots)} kt, XW ${Math.round(crosswindKnots)} / ${xwLimit} kt`;
   const checks = [c56xCheck('Wind', wind === 'normal' ? 'green' : wind,
     Math.max(Number(inputs.windSpeed), Number(inputs.windGust || 0)) > 45 ? `${windDetail}; wind or gust exceeds 45 kt` : windDetail)];
   if (location.kind === 'departure') {
@@ -1411,7 +1466,7 @@ export function evaluateDispatchC56x(location, airport) {
   });
   const distance = Number.isFinite(result.requiredDistanceFt) ? result.requiredDistanceFt * 0.3048 : null;
   checks.push(c56xCheck('VREF / VAPP', status(Number.isFinite(result.vref) && Number.isFinite(result.vapp)), `${result.vref ?? '-'} / ${result.vapp ?? '-'} kt`));
-  checks.push(c56xCheck('Landing distance / LDA', distance === null ? 'unavailable' : status(distance <= lda), `${distance === null ? '-' : distance.toFixed(0)} / ${lda} m`));
+  checks.push(c56xCheck('Landing distance / LDA', distance === null ? 'unavailable' : status(distance <= lda), `${distance === null ? '-' : distance.toFixed(0)} / ${Math.round(lda)} m`));
   checks.push(c56xCheck('Approach / landing climb', [result.approachClimbGradient, result.landingClimbGradient].every(Number.isFinite)
     ? status(result.approachClimbGradient >= 2.5 && result.landingClimbGradient >= 3.2) : 'unavailable',
   `${Number.isFinite(result.approachClimbGradient) ? result.approachClimbGradient.toFixed(1) : '-'} / ${Number.isFinite(result.landingClimbGradient) ? result.landingClimbGradient.toFixed(1) : '-'} %`));
@@ -1438,5 +1493,5 @@ export function dispatchC56xEmergencyReturn(location, airport) {
   const distance = Number.isFinite(result.requiredDistanceFt) ? result.requiredDistanceFt * 0.3048 : null;
   return { label: 'EM Return', informational: true,
     status: Number.isFinite(result.vref) && distance !== null && distance <= lda ? 'green' : 'amber',
-    detail: `35° ${result.vref ?? '-'} kt / ${distance === null ? '-' : distance.toFixed(0)} m · LDA ${lda} m` };
+    detail: `35° ${result.vref ?? '-'} kt / ${distance === null ? '-' : distance.toFixed(0)} m · LDA ${Math.round(lda)} m` };
 }
