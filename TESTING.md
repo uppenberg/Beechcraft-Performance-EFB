@@ -107,7 +107,7 @@ This matrix is functional regression coverage, not an exhaustive Cartesian produ
 
 ## AFM comparison report
 
-`tests/afm-landing.spec.js` adds 12 exact Figure 4-44 table points from the supplied `LD f35_zero.pdf`, across PDF pages 1, 2, 7 and 14. Altitudes are 0, 3000 and 6000 ft, weights are within 13000-18700 lb, and the samples include tailwind, zero wind and headwind. Distances, VREF and VAPP are transcribed from the PDF in `tests/references/c56x-afm-figure-4-44.json`, with source SHA-256, conditions and page references. They are explicitly **pending user review**; passing tests do not approve the transcription. Expected values must not be regenerated from the app to make a failure pass.
+`tests/afm-landing.spec.js` adds 12 exact Figure 4-44 table points from the supplied `LD f35_zero.pdf`, across PDF pages 1, 2, 7 and 14. Altitudes are 0, 3000 and 6000 ft, weights are within 13000-18700 lb, and the samples include tailwind, zero wind and headwind. Distances, VREF and VAPP are transcribed from the PDF in `tests/references/c56x-afm-figure-4-44.json`, with source SHA-256, conditions and page references. The user confirms the complete C56X runtime dataset is source-verified in the repository AFM review report; the developer is responsible for keeping the source current and applicable. Expected values must not be regenerated from the app to make a failure pass.
 
 The 12 calculations share one page load. Two additional scenarios enter values through the landing form, read back its fields, observe the actual arguments passed to the unmodified calculation and compare the displayed distance and speeds. A synthetic custom runway is created through the app for each altitude, with QNH 1013.25 hPa so the pressure altitude is exactly on the table node. No between-node interpolation is required for these Figure 4-44 distance/speed comparisons. Other results calculated by the app, such as maximum landing mass or climb limits, are outside this PDF comparison.
 
@@ -132,9 +132,55 @@ The comparison allows floating-point differences below 0.0000005 in each output'
 
 `tests/references/app-update-regression.json` is the approved comparison baseline for app version 0.544. The user approved it on 2026-11-09 to compare future app updates. It stores fixed inputs, visible outputs for BE20, B190 and C56X, and direct C56X algorithm outputs.
 
+### Externally verified Excel workbooks
+
+The BE20 and B190 performance workbooks are designated by the user as externally
+verified. The application developer is responsible for maintaining the workbook files
+in the repository against the current externally verified source. Treat each distinct workbook/configuration as an approved source oracle for
+testing app results; the two B190 registrations use the same workbook. Regression tests
+must continue to exercise the app's final calculated outputs against fixed expected
+values, including safety-relevant landing-distance/factor paths. This designation does
+not itself verify the app's workbook import/conversion code, prove every app result, or
+constitute operational approval. Preserve the fixed regression cases and investigate
+any changed result rather than regenerating expectations to make a test pass.
+
 Every `npm test` run compares the current app with this baseline and the separately documented, intentional startup synchronization changes in `tests/references/startup-sync-changes.json`. The original approved baseline is preserved. A different output fails the regression test and appears in the HTML, JSON and JUnit reports. The baseline records observed app behavior; approval here means approval for regression comparison only. It is not independent AFM verification or operational approval.
 
-No source-file hash requirement remains. Regression tests compare app outputs with the approved baseline. For a separate data check, the C56X landing tests exercise 80 cells against the existing manually verified Figure 4-44 record in `tools/afm-audit/review/landing-distance-level-0ft-20000.verified.json`; this is not independent verification of every chart or calculation.
+### C56X AFM source verification
+
+The C56X runtime performance dataset is **fully source-verified** within its declared
+runtime scope. The repository's [C56X AFM verification report](reports/AFM-C56X-VERIFICATION-2026-12-03.md)
+records visual reconciliation of every in-scope runtime AFM table and numeric
+source-backed value against the supplied FAA-approved Model 560XL Section IV, 56XFM-13,
+U.S. Configuration AA copy. This includes the take-off/climb tables, Figures 4-42 through
+4-50 and all ten runway-gradient configurations, through the ranges stated in that report.
+Source-backed corrections were applied and calculation regression tests are present. The
+report is the authoritative scope/count/correction record; this summary does not extend
+its scope.
+
+The application developer is responsible for keeping the C56X AFM source/data current
+and applicable for the intended aircraft configuration, including revision, serial-number
+effectivity and temporary changes. For this project's full-suite decision, inability of
+the reviewer to independently establish those details is not by itself a verification
+gap or merge blocker; record this developer responsibility and report any known source
+currency/applicability conflict. The source-to-runtime verification establishes
+correspondence to the supplied PDF copy. Some detailed cell ledgers and rendered crops
+are in ignored local `.tmp/afm-review/` and are not preserved in Git; the committed report
+documents their summarized reconciliation. Non-runtime audit artifacts are explicitly
+excluded from runtime coverage. The report also identifies Figures 4-44/45/46 as having a
+complete visual second read; other tables were divided across reviewers rather than
+independently reread cell by cell.
+
+The 12-point [Figure 4-44 regression fixture](tests/references/c56x-afm-figure-4-44.json)
+is a selected calculation fixture and carries its own pending-user-review metadata. That
+metadata is not evidence that the full runtime Figure 4-44 dataset remains unverified;
+the dataset-level visual reconciliation is documented in the AFM report. Keep fixture
+approval/provenance distinct from the separate dataset audit disposition.
+
+The [C56X landing data test](tests/afm-landing.spec.js) exercises 80 cells against the
+manually verified Figure 4-44 record in
+`tools/afm-audit/review/landing-distance-level-0ft-20000.verified.json`. This is a
+focused regression check, not a substitute for the broader source reconciliation above.
 
 When changing the app or performance data, run the tests against that version and generate a fresh candidate:
 
@@ -225,7 +271,7 @@ For an all-inclusive review of the production product and its evidence—not onl
 Use this all-inclusive review after material UI or feature changes, periodically during active development, and before merging a production-ready change into CI/CD. It covers the whole current product and its verification evidence—not just the automated test suite. Its conclusion is bounded by the evidence; it is not certification or proof that every possible input was tested. Review the latest commit on the checked-out branch and report a direct **Ready for production merge to CI/CD: Yes/No** verdict, branch, commit hash, app version, uncommitted changes, environment, requirements and controlled references. A named post-merge release candidate or deployed artifact is not a prerequisite for this pre-merge decision; the CI/CD pipeline owns building and verifying that artifact. Do not claim that local review proves a later artifact is identical.
 
 1. **Inventory product and suite.** Discover every current screen, mode, setting, workflow, aircraft/configuration, input, output, warning, persistence path, integration, recovery path, offline/update behavior and externally sourced dataset. Discover configured Node/browser projects, test declarations and parameterized cases, skips, fixtures, catalog entries, reports, and relevant manual/device checks. Compare with requirements, user documentation and the previous review/release; identify added, changed, renamed, deprecated and removed features. Account for each product and test inventory item or explicitly report the unreviewed remainder. Test names, catalog counts and code coverage do not establish completeness.
-2. **Establish baseline, requirements and release integrity.** Record intended aircraft/configuration and supported platforms. The baseline is the checked-out branch HEAD, not a named release or post-merge artifact; identify missing aircraft-applicability inputs. For every performance-critical output and decision, identify the governing requirement and independent AFM/source evidence, revision/page/table, units, tolerances, tested domain and approval status. A workbook explicitly designated by the user as externally verified may be treated as the independent source; still test app **final calculated outputs** for each distinct workbook/configuration against fixed reviewed regression values, including landing-distance/factor (LDF) paths and other safety-relevant outputs. A source-file hash or unchanged workbook bytes do not establish that imported formulas or app results remain correct. For C56X, test calculations at all runtime-loaded AFM table nodes and representative/intermediate points; separately identify which table cells have been independently compared with the applicable AFM and which are only calculation regressions or OCR candidates. Review transformations, limits, rounding, configuration selection and failure behavior. Review runtime/development dependencies and lockfile, CI workflows/actions, configuration, offline asset/version manifests, and applicable security/privacy controls at the source-commit level. Review how CI/CD builds and verifies the post-merge artifact, but do not require or compare a named artifact for this pre-merge verdict. Verify tests ran against branch HEAD; record vulnerabilities, unsupported components, unexplained configuration differences and checks not performed. Artifact contents are assessed by CI/CD after merge.
+2. **Establish baseline, requirements and release integrity.** Record intended aircraft/configuration and supported platforms. The baseline is the checked-out branch HEAD, not a named release or post-merge artifact. The application developer is responsible for maintaining the externally verified BE20/B190 workbooks and applicable C56X AFM source/data; inability of the reviewer to independently establish AFM revision currency or serial-number effectivity is not by itself a merge blocker. Record any known source conflict or stale data as a finding. For every performance-critical output and decision, identify the governing requirement and independent AFM/source evidence, revision/page/table, units, tolerances, tested domain and approval status. A workbook explicitly designated by the user as externally verified may be treated as the independent source; still test app **final calculated outputs** for each distinct workbook/configuration against fixed reviewed regression values, including landing-distance/factor (LDF) paths and other safety-relevant outputs. A source-file hash or unchanged workbook bytes do not establish that imported formulas or app results remain correct. For C56X, use the scope and source reconciliation in the [AFM verification report](reports/AFM-C56X-VERIFICATION-2026-12-03.md) and identify any table/value outside its declared runtime scope. Test changed calculations at relevant table nodes and representative/intermediate points. Review transformations, limits, rounding, configuration selection and failure behavior. Review runtime/development dependencies and lockfile, CI workflows/actions, configuration, offline asset/version manifests, and applicable security/privacy controls at the source-commit level. Review how CI/CD builds and verifies the post-merge artifact, but do not require or compare a named artifact for this pre-merge verdict. Verify tests ran against branch HEAD; record vulnerabilities, unsupported components, unexplained configuration differences and checks not performed. Artifact contents are assessed by CI/CD after merge.
 3. **Review human factors end to end.** Manually inspect every relevant view and representative pilot workflow from task start through result interpretation and recovery. Assess label/unit/input clarity, workload, ordering/navigation, critical-value visibility, warning hierarchy, color-independent cues, error prevention/recovery, stale or retained values, aircraft changes, reset/clear behavior, supported viewport/orientation, touch/focus, native controls, keyboard overlap, readability and accessibility where applicable. Include a virtual iPad/tablet viewport and touch/browser-emulation review where the product supports it; a completed virtual review satisfies this review's UI-environment check, so a physical-device run is not a blocker solely because it is unavailable. State what the emulation covers and any material limitation. List the **top five UI risks**, ranked by plausible user impact and likelihood; for each give the view/workflow, risk, evidence/method, priority (`high`/`medium`/`low`), mitigation and status. If fewer than five credible risks remain, list fewer and say so; do not invent findings to fill the list. Clearly distinguish directly observed defects from unverified risks. Do not frame recommendations as regulatory deviations without a verified applicable requirement.
 4. **Review and maintain the complete suite and traceability.** For every product inventory item, identify automated test(s), manual/device check, source/data review, or justified no-test disposition. Reassess every traceability row against current requirements and actual test assertions; assign a review date/revision and status such as verified, partial, missing, not applicable (with rationale), or unresolved. Reopen historical entries unless their evidence is checked for this release. Update tests for intentional UI/feature changes only when assertions still verify the intended contract and relevant safety conditions. Add coverage for new/changed features and impacted workflows. Retire a test only if its feature/contract was intentionally removed, its assertion is redundant without losing risk coverage, or it has no valid purpose; first preserve any still-needed boundary, failure, aircraft or regression coverage. Record removal reason and replacement/coverage impact; retain catalog history through synchronization. Never delete, skip or quarantine a failure merely to make the suite green. Inspect flaky/skipped tests, mocks/stubs, fixtures/source versions, isolation, duplicate/unowned checks, CI, reports, catalog and traceability.
 5. **Execute and reconcile evidence.** Run focused changed tests, then all applicable static checks and the configured Node/browser projects used by CI against the reviewed branch head. The default verdict is about that source commit; do not require a separately named post-merge release artifact, which CI/CD builds and verifies. Run the virtual iPad/tablet project when configured and record its browser, viewport, touch settings and pass/fail/skip counts. A physical-device check is useful follow-up but is not a pre-merge blocker when virtual UI review is complete. Check offline cold start, update/recovery, integrations and accessibility with the available evidence; explicitly report limits that emulation cannot establish. Mark every planned check passed, failed, blocked or not run with evidence. Sync/check the Excel catalog and update traceability with exact links, scope and gaps. Do not mark untouched historical assessments verified.
@@ -272,7 +318,7 @@ For each relevant behavior, consider the following and explain why a category is
 | Integration and environment | Are checks needed for the UI, storage, aircraft changes, offline/update behavior, accessibility, or a physical iPad? Select the affected environments and aircraft types. |
 | Regression and reference | Does the test protect against a concrete failure? Is the expected result derived from an independent requirement or known source, or only from previous app behavior? |
 
-For performance calculations, state the source, version/page, units, and any tolerance when available. A reviewed output baseline detects changes in app behavior; it is not itself independent AFM verification or operational approval. For user-designated externally verified workbooks, use their fixed final-result expectations as the source oracle and cover each distinct workbook/configuration, especially landing-distance/factor outputs. For C56X, complete-dataset node/interpolation regression protects calculation behavior but does not prove that every stored AFM cell was transcribed correctly. Do not change reference values solely to make a test pass; follow the source and review procedures in this guide.
+For performance calculations, state the source, version/page, units, and any tolerance when available. A reviewed output baseline detects changes in app behavior; it is not itself independent AFM verification or operational approval. For user-designated externally verified workbooks, use their fixed final-result expectations as the source oracle and cover each distinct workbook/configuration, especially landing-distance/factor outputs. For C56X, the source-to-copy visual reconciliation and its exact scope are documented in the [AFM verification report](reports/AFM-C56X-VERIFICATION-2026-12-03.md); node/interpolation tests protect calculation behavior but are not themselves transcription evidence. Do not change reference values solely to make a test pass; follow the source and review procedures in this guide.
 
 ### Human Factors Review
 
@@ -318,3 +364,40 @@ Summarize:
 3. **Changes and verification:** tests created or changed, checks run and their results, and checks not run or requiring manual execution, with reasons.
 
 If the user explicitly requests code in the response, include runnable test code adapted to the project. Otherwise, changed test files and a brief summary are sufficient.
+
+### Accepted issues/ risks
+
+The following can be disregarded when making a go/no go decision regarding merge into main:
+
+- The technical row-by-row review in the [traceability matrix](../TEST-TRACEABILITY.md)
+  is complete. The user confirms that the requirements in the uploaded source are approved;
+  six clarification or verification entries remain open; Q-04 and Q-06 are closed. No
+  separate requirements-owner approval is pending.
+- A fresh UI inspection showed unresolved error/FAIL presentation with no usable runway
+  data and unnamed weather controls in the accessibility tree. Findings that are not
+  already tracked are drafted below, not filed.
+- Any issue with label: wontfix or priority:low
+
+Rätta och verifiera resultat när indata saknas
+- Åtgärda det observerade Landing-beteendet. Visa neutralt “ej beräknat/indata saknas” för alla beroende värden och checklistor tills
+  obligatoriska indata är giltiga. Visa aldrig `#ERROR!`, stale/default-liknande värden
+  eller ett missvisande FAIL/PASS i detta tillstånd.
+- Kontrollera tomt, delvis ifyllt, ogiltigt och giltigt scenario samt återhämtning efter
+  ändring/rensning av indata för alla tre motorer och Take-off/Landing.
+- **Klart när:** riktade regressioner bevisar neutralt tillstånd före beräkning, korrekt
+  beräkning efter giltig indata och korrekt uppdatering efter ändring/rensning; inga råa
+  beräkningsfel visas i gränssnittet.
+
+Dependency-uppdatering — klar med avgränsat WebKit-undantag
+
+- Båda audit-kommandona är rena. Efter uppdateringen passerade lint, JSDoc/TypeScript,
+  katalogsynkronisering, 52 Node-tester och 171 Chromium-tester. WebKit behöver köras om
+  innan hela browsermatrisen kan sägas vara verifierad på den nya dependency-upplösningen.
+
+P1 – Gör weather-kontrollerna tillgängliga
+
+- Koppla synliga etiketter och enheter programmatiskt till Wind Direction, Wind Speed,
+  OAT och QNH i Take-off och Landing.
+- **Klart när:** automatiserade tester hittar varje kontroll via sitt tillgängliga namn
+  och enhet, samt manuell tangentbords-/fokusgranskning bekräftar begriplig ordning och
+  återkoppling.

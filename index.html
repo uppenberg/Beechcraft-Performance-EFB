@@ -422,8 +422,8 @@
                         <dd>Displays the most recently fetched METAR. Colour coding:
                             <ul>
                                 <li><span style="color:#3fb950">Green</span> — less than 35 minutes old</li>
-                                <li><span style="color:#d29922">Amber</span> — 35–60 minutes old (use with caution)</li>
-                                <li><span style="color:#f85149">Red</span> — unavailable or older than 60 minutes</li>
+                                <li><span style="color:#d29922">Amber</span> — 35 minutes up to (but not including) 60 minutes old (use with caution)</li>
+                                <li><span style="color:#f85149">Red</span> — unavailable or 60 minutes old and beyond</li>
                             </ul>
                             When a valid METAR with wind in kt loads, Wind Direction, Wind Spd, OAT and QNH are filled automatically. If wind is reported in m/s, the weather fields are left unchanged; enter wind manually in kt. Press <strong>Update</strong> to manually re-fetch.
                         </dd>
@@ -515,7 +515,7 @@
                     <p>Calculates required landing distances under EASA CAT rules.</p>
 
                     <h4>Airport &amp; Weather Card</h4>
-                    <p>Identical fields to the Take-off tab, but for the destination airport and arrival conditions. The landing airport, runway and weather are stored independently from the take-off values. The airport search can use database airports and, when enabled, saved custom airports. METAR auto-fetch or pressing <strong>Update</strong> overwrites manually entered weather fields; re-enter any manual corrections afterwards.</p>
+                    <p>Identical fields to the Take-off tab, but for the destination airport and arrival conditions. The landing airport, runway and weather are stored independently from the take-off values. The airport search can use database airports and, when enabled, saved custom airports. A METAR with wind in kt fills supported weather fields and replaces earlier manual values; for wind reported in m/s the weather fields are left unchanged, so enter wind manually in kt. Re-enter manual corrections after a successful kt METAR import.</p>
                     <p>After a METAR is fetched, the runway suggestion may show runways ordered by headwind component. Select <strong>Use RWY</strong> to load a suggested runway, then verify it against the actual wind and operational conditions. It is a wind-based aid, not a substitute for runway selection by the pilot.</p>
 
                     <h4>Setup &amp; Mass Card</h4>
@@ -572,12 +572,12 @@
                     <h3>METAR &amp; Weather Input</h3>
                     <p>On the Take-off and Landing tabs, METARs are fetched automatically when a new airport is selected and on demand via <strong>Update</strong>. Dispatch also supports TAF forecasts for scheduled arrivals and alternates; see <a href="#help-dispatch">Dispatch</a>. A custom runway entry does not guarantee that weather services provide a report for its ICAO.</p>
                     <div class="help-note help-note--warn">
-                        <strong>&#9888;&#65039; Manual override:</strong> Manually edited weather fields (Wind Direction, Wind Spd, OAT, QNH) will be overwritten by the next METAR fetch. Re-enter them afterwards if needed.
+                        <strong>&#9888;&#65039; Manual override:</strong> A METAR with wind in kt overwrites supported weather fields, including prior manual entries. A report in m/s leaves all weather fields unchanged; enter its wind manually in kt. Check the displayed units and values before relying on them.
                     </div>
                     <ul>
                         <li><strong>Gusts:</strong> Only mean wind speed is extracted. Enter the gust speed manually for a conservative crosswind check.</li>
                         <li><strong>VRB winds:</strong> Treated as 0° direction — assess crosswind manually.</li>
-                        <li><strong>Age limit:</strong> METARs older than 60 minutes are rejected. For actual operations always verify with the latest ATIS/D-ATIS.</li>
+                        <li><strong>Age limit:</strong> METARs older than 60 minutes are rejected. At exactly 60 minutes a report may still populate the fields, but is shown red. For actual operations always verify with the latest ATIS/D-ATIS.</li>
                     </ul>
                     <div class="help-note help-note--warn">
                         <strong>&#9888;&#65039; METAR not working?</strong> Check that the iPad has an internet connection, and that <strong>date and time are correct</strong> (Settings &#x2192; General &#x2192; Date &amp; Time &#x2192; Set Automatically). The METAR age is calculated from the device clock, so a wrong date or time makes a fresh METAR look old and it is rejected.
@@ -603,7 +603,7 @@
                     <h3>Saved Data</h3>
                     <p>The app stores your inputs on this device so they are there when you reopen it:</p>
                     <ul>
-                        <li><strong>Airport &amp; Weather</strong> and <strong>Setup &amp; Mass</strong> cards on <em>both</em> the Take-off and Landing tabs: airport, runway, intersection, wind, OAT, QNH, mass, flaps, anti-ice, RWCC, reversers and deice are saved separately for take-off and landing and per aircraft type. A new METAR fetch overwrites manually entered wind, OAT and QNH.</li>
+                        <li><strong>Airport &amp; Weather</strong> and <strong>Setup &amp; Mass</strong> cards on <em>both</em> the Take-off and Landing tabs: airport, runway, intersection, wind, OAT, QNH, mass, flaps, anti-ice, RWCC, reversers and deice are saved separately for take-off and landing and per aircraft type. A METAR with wind in kt overwrites supported manually entered weather fields; an MPS report leaves them unchanged and requires manual wind entry in kt.</li>
                         <li>Dispatch inputs and verification/lock state are saved locally for the selected aircraft. Local Dispatch presets are stored on this device; central presets are shared and read-only.</li>
                         <li>The last METAR for each airport is kept, and its age is recalculated on restore (so it turns amber/red as time passes).</li>
                         <li>Selected registration, active tab, and custom airports.</li>
@@ -668,7 +668,7 @@
                         <dd>The minimum OEI climb gradient is empty for this runway. Verify the required gradient manually from the applicable SID or obstacle clearance procedure.</dd>
 
                         <dt>Aircraft type change warning</dt>
-                        <dd>You are switching between BE20 and B190. Confirm only if intentional. The entire workbook is replaced and all previously calculated values change.</dd>
+                        <dd>You are switching between BE20, B190 and C56X. Confirm only if intentional. Aircraft-specific performance data, configuration limits and calculated values change with the selected type; verify the registration and recheck the setup before continuing.</dd>
 
                         <dt>App shows old data after an update</dt>
                         <dd>Settings &#x2192; APP UPDATE &#x2192; Install app update. On iOS, allow the app to reload automatically after updating.</dd>
