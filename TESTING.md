@@ -371,7 +371,7 @@ The following can be disregarded when making a go/no go decision regarding merge
 
 - The technical row-by-row review in the [traceability matrix](../TEST-TRACEABILITY.md)
   is complete. The user confirms that the requirements in the uploaded source are approved;
-  six clarification or verification entries remain open; Q-04 and Q-06 are closed. No
+  four clarification or verification entries remain open; Q-03, Q-04, Q-06 and Q-07 are closed. No
   separate requirements-owner approval is pending.
 - A fresh UI inspection showed unresolved error/FAIL presentation with no usable runway
   data and unnamed weather controls in the accessibility tree. Findings that are not
@@ -388,11 +388,12 @@ Rätta och verifiera resultat när indata saknas
   beräkning efter giltig indata och korrekt uppdatering efter ändring/rensning; inga råa
   beräkningsfel visas i gränssnittet.
 
-Dependency-uppdatering — klar med avgränsat WebKit-undantag
+Dependency-uppdatering — verifierad
 
-- Båda audit-kommandona är rena. Efter uppdateringen passerade lint, JSDoc/TypeScript,
-  katalogsynkronisering, 52 Node-tester och 171 Chromium-tester. WebKit behöver köras om
-  innan hela browsermatrisen kan sägas vara verifierad på den nya dependency-upplösningen.
+- `npm audit` och `npm audit --omit=dev` gav noll fynd. På branch `dispatch_feature`, HEAD
+  `e78a4c4`, passerade katalogsynkronisering, lint, JSDoc/TypeScript, 52 Node-tester,
+  171 Chromium-tester och 165 iPad-mini/WebKit-tester; 9 Chromium-specifika PWA-fall
+  hoppades avsiktligt över i WebKit. Se [full-suite review](reports/FULL-SUITE-REVIEW-2026-12-06.md).
 
 P1 – Gör weather-kontrollerna tillgängliga
 

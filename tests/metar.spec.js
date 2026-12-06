@@ -196,6 +196,7 @@ test('shared METAR parser normalizes wind once and keeps MPS out of calculator v
 });
 
 test('METAR validation rejects station mismatch, stale observations and invalid timestamps', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
   await openApp(page, 'SE-LTL');
   const result = await page.evaluate(() => {
     const validate = BeechcraftApp.results.validateMetar;
@@ -214,14 +215,16 @@ test('METAR validation rejects station mismatch, stale observations and invalid 
     };
     return {
       fresh: validate(age(10), 'ESSA').text,
+      atLimit: validate(age(60), 'ESSA').text,
       mismatch: capture(() => validate(age(10).replace('ESSA', 'EFHK'), 'ESSA')),
-      stale: capture(() => validate(age(70), 'ESSA')),
+      justOverLimit: capture(() => validate(age(61), 'ESSA')),
       invalidTime: capture(() => validate('METAR ESSA 012460Z 02008KT 15/10 Q1013', 'ESSA')),
     };
   });
   expect(result.fresh).toContain('02008KT');
+  expect(result.atLimit).toContain('02008KT');
   expect(result.mismatch).toContain('does not match ESSA');
-  expect(result.stale).toContain('too old');
+  expect(result.justOverLimit).toContain('too old');
   expect(result.invalidTime).toContain('invalid observation time');
 });
 

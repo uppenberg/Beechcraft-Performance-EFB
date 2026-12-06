@@ -1,16 +1,12 @@
 # Testspårbarhetsmatris
 
-**Aktuell evidens 2026-12-06:** Baslinjen för den dokumenterade full-suite-körningen är
-branch `dispatch_feature`, commit `95c085021cdf8ed019d4fd31a68475f7bf229054`, appversion
-0.94. Vid den körningen passerade katalogkontroll, lint, JSDoc-baserad TypeScript-kontroll,
-52 Node-tester och 171 Chromium-tester passerade efter dependency-uppdateringen; statiska
-kontroller och katalogsynkronisering passerade också. Separat, tidigare WebKit-körning:
-165 passerade, 9 avsiktliga Chromium-specifika PWA-fall hoppades över. Dessa resultat är
-körbevis för deklarerade tester, inte automatisk kravverifiering. Samtliga matrisrader har
-nu granskats tekniskt mot angivna scenarier, testkopplingar och täckningsnoteringar.
-Användaren bekräftar att kraven i det uppladdade underlaget är godkända; matrisen visar
-spårbarhet och testtäckning, inte ett separat releasebeslut. Se [full-suite review
-2026-12-05](reports/2026-12-05-full-suite-test-execution.md) för evidens och avgränsningar.
+**Aktuell evidens 2026-12-06:** Full-suite-baslinjen är branch `dispatch_feature`, commit
+`e78a4c42e00e9ba287ab75a17c52861e5f70f1d0`, appversion 0.94. Katalog, lint, TypeScript,
+52 Node-tester, 171 Chromium-tester, 165 iPad-mini/WebKit-tester och airport-kontroll
+passerade. WebKit hoppade avsiktligt över 9 Chromium-specifika PWA-fall. Båda npm audit-
+kommandona rapporterade noll sårbarheter. Dessa resultat är körbevis för deklarerade
+tester, inte automatisk kravverifiering. Se [full-suite review 2026-12-06](reports/FULL-SUITE-REVIEW-2026-12-06.md)
+för kommandon, miljö, inventory disposition, kvarstående blockerare och gränser.
 
 **Källansvar:** BE20/B190-arbetsböckerna är externt verifierade enligt användarens
 instruktion. Utvecklaren ansvarar för att hålla dem och C56X AFM-källan/datan uppdaterade
@@ -19,11 +15,15 @@ kopian inom verifieringsrapportens deklarerade omfång. Att en full-suite-gransk
 själv kan styrka AFM-kopians aktualitet eller serienummerstillämplighet är inte i sig en
 blockerare; kända källkonflikter ska rapporteras.
 
-**Uppdatering 2026-12-06:** C56X-raderna C56-07/08 och frågan Q-04 har förtydligats mot
+**Uppdatering 2026-12-06:** C56X-raderna C56-07/08 och frågorna Q-03/Q-04/Q-07 har förtydligats mot
 [AFM-verifieringsrapporten](reports/AFM-C56X-VERIFICATION-2026-12-03.md). Aktuell npm
-audit-evidens och åtgärdsstatus för beroendekontrollen finns i QA-06 nedan. Efter
-uppdateringen passerade `npm test` katalogkontroll, lint, JSDoc/TypeScript-kontroll, 52
-Node-tester och 171 Chromium-tester. WebKit har inte körts om efter dependency-ändringen.
+audit-evidens och åtgärdsstatus för beroendekontrollen finns i QA-06 nedan. Q-03 stängdes
+när landningsvisualiseringens avsedda beteende fastställdes: den visar markören för vald
+flapsinställning; UP/DOWN-jämförelsen hör till nödreturkortet. Guiden och UIREQ-05 följer
+nu detta. Q-07 stängdes
+när användarguiden uppdaterades så att MPS-bevarande överensstämmer med implementation och
+befintliga testassertioner. Q-08 kvarstår olöst: offline repair kontrollerar inte att
+hämtade bytes tillhör den aktiva releaseversionen.
 
 **Tillägg 2026-12-06:** `CALC-09` är korrigerad: tidigare [Full-Suite Review](reports/FULL-SUITE-REVIEW-2026-12-03.md)
 dokumenterar användarens instruktion att BE20/B190-arbetsböckerna är externt
@@ -47,7 +47,7 @@ Historisk bakgrund: den ursprungliga matrisen skapades 2026-11-13 mot commit `70
 
 Matrisen kopplar appens beteenden och användarguide till risker, verifierbara scenarier och befintliga tester. Den omfattar BE20, B190 och C56X, båda flygfaserna, data, väder, lokal lagring, offline/uppdatering och testinfrastruktur. Den ändrar inte appen eller testkörningen. Inga tester har körts för att skapa dokumentet. Täckning nedan betyder att testkod finns, inte att senaste körningen passerade.
 
-Matrisen innehåller **95 kärnkrav-/scenariorader** samt tillägg för Dispatch, regression och testinfrastruktur, **70 katalogiserade testdeklarationer** med koppling i båda riktningarna och **6 öppna preciseringar/verifieringspunkter**. Q-04 och Q-06 är stängda i denna uppdatering. Dessa frågor innebär inte att det uppladdade kravunderlaget väntar på godkännande. Parametrisering gör att antalet körda testfall är större än antalet deklarationer.
+Matrisen innehåller **95 kärnkrav-/scenariorader** samt tillägg för Dispatch, regression och testinfrastruktur, **70 katalogiserade testdeklarationer** med koppling i båda riktningarna och **2 öppna preciseringar/verifieringspunkter**. Q-01, Q-03, Q-04, Q-05, Q-06 och Q-07 är stängda. Dessa frågor innebär inte att det uppladdade kravunderlaget väntar på godkännande. Parametrisering gör att antalet körda testfall är större än antalet deklarationer.
 
 ## Läsanvisning
 
@@ -63,223 +63,788 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 
 ## Källregister
 
-| Källa | Innehåll och avgränsning |
-| --- | --- |
-| [User Guide](index.html#help-overview) | Inbyggd guide: `help-reg`, `help-settings`, `help-runway`, `help-saved`, `help-install`, `help-rwcc`, `help-eop`, samt Take-off, Landing, METAR och Common Pitfalls. Versionsbunden till arbetskopian. |
-| [App och flygplansdefinitioner](js/app-state.js) | Registreringar, typ, cellmappning, flapval och massintervall; [start och flygplansbyte](js/aircraft-ui.js). |
-| [Input](js/performance-inputs.js), [gränser](js/performance-limits.js), [resultat](js/results-ui.js) | Råa indata, full precision i beslut, kort, METAR-validering och diagram. |
-| [Workbook-data](js/workbook-data.js), [adapter](js/workbook-adapter.js), [motorintegration](js/workbook-engine.js) | XLSX/HyperFormula, formelkonvertering, återställning och motorutdata. |
-| [C56X UI](js/c56x-ui.js), [takeoff](data/c56x/calculations.js), [landing](data/c56x/landing-calculations.js), [core](data/c56x/core.js) | Beräkningar, interpolation, korrigeringar, checklistor och maxmassökning. |
-| [Flygplatser](js/airport-ui.js), [databas](data/airports.json), [granskningsverktyg](tools/review-airports-json.js) | Val och intersections, tillgänglighet, OEI, formatkontroll. Ingen extern generated-JSON används som källa här. |
-| [METAR-parser](js/metar-weather.js) | Enheter, medelvind, temperatur och tryck. |
-| [Offline/UI](js/offline-ui.js), [service worker](sw.js), [release-check](js/release-check.js), [version](version.js) | Offlineberedskap, versionscache, installation och uppdatering. |
-| [Testbeskrivning](TESTING.md), [browserkonfiguration](playwright.config.js), [Node-konfiguration](playwright.node.config.js), [CI](.github/workflows/tests.yml) | Körmiljö, rapporter, täckning och begränsningar. |
-| [AFM: 12 punkter](tests/references/c56x-afm-figure-4-44.json) | 56XFM-13, Configuration AA, Figure 4-44, sidor 4-494/495/500/507. Avläst PDF finns inte i repot. Status `TRANSCRIBED_FROM_SUPPLIED_PDF_PENDING_USER_REVIEW`. Exakt jämförelse av distans/VREF/VAPP vid tabellpunkter. |
-| [Manuellt verifierad tabell](tools/afm-audit/review/landing-distance-level-0ft-20000.verified.json) | Märkt `MANUALLY_VERIFIED`: 0 ft, 20 000 lb, plan bana. Testet använder 16 temperaturer × 5 vindar = 80 distansvärden. Metadata `verifiedCellCount: 96` är inte antalet distansassertioner; omfattningen behöver dokumenteras. |
-| [Appbaslinje](tests/references/app-update-regression.json) | Godkänd regressionsbaslinje observerad i appversion 0.544. Filen säger uttryckligen att den inte är oberoende AFM-verifierad. |
+**[User Guide](index.html#help-overview)**
+- **Innehåll och avgränsning:** Inbyggd guide: `help-reg`, `help-settings`, `help-runway`, `help-saved`, `help-install`, `help-rwcc`, `help-eop`, samt Take-off, Landing, METAR och Common Pitfalls. Versionsbunden till arbetskopian.
+
+**[App och flygplansdefinitioner](js/app-state.js)**
+- **Innehåll och avgränsning:** Registreringar, typ, cellmappning, flapval och massintervall; [start och flygplansbyte](js/aircraft-ui.js).
+
+**[Input](js/performance-inputs.js), [gränser](js/performance-limits.js), [resultat](js/results-ui.js)**
+- **Innehåll och avgränsning:** Råa indata, full precision i beslut, kort, METAR-validering och diagram.
+
+**[Workbook-data](js/workbook-data.js), [adapter](js/workbook-adapter.js), [motorintegration](js/workbook-engine.js)**
+- **Innehåll och avgränsning:** XLSX/HyperFormula, formelkonvertering, återställning och motorutdata.
+
+**[C56X UI](js/c56x-ui.js), [takeoff](data/c56x/calculations.js), [landing](data/c56x/landing-calculations.js), [core](data/c56x/core.js)**
+- **Innehåll och avgränsning:** Beräkningar, interpolation, korrigeringar, checklistor och maxmassökning.
+
+**[Flygplatser](js/airport-ui.js), [databas](data/airports.json), [granskningsverktyg](tools/review-airports-json.js)**
+- **Innehåll och avgränsning:** Val och intersections, tillgänglighet, OEI, formatkontroll. Ingen extern generated-JSON används som källa här.
+
+**[METAR-parser](js/metar-weather.js)**
+- **Innehåll och avgränsning:** Enheter, medelvind, temperatur och tryck.
+
+**[Offline/UI](js/offline-ui.js), [service worker](sw.js), [release-check](js/release-check.js), [version](version.js)**
+- **Innehåll och avgränsning:** Offlineberedskap, versionscache, installation och uppdatering.
+
+**[Testbeskrivning](TESTING.md), [browserkonfiguration](playwright.config.js), [Node-konfiguration](playwright.node.config.js), [CI](.github/workflows/tests.yml)**
+- **Innehåll och avgränsning:** Körmiljö, rapporter, täckning och begränsningar.
+
+**[AFM: 12 punkter](tests/references/c56x-afm-figure-4-44.json)**
+- **Innehåll och avgränsning:** 56XFM-13, Configuration AA, Figure 4-44, sidor 4-494/495/500/507. Avläst PDF finns inte i repot. Status `VERIFIED`. Exakt jämförelse av distans/VREF/VAPP vid tabellpunkter.
+
+**[Manuellt verifierad tabell](tools/afm-audit/review/landing-distance-level-0ft-20000.verified.json)**
+- **Innehåll och avgränsning:** Märkt `MANUALLY_VERIFIED`: 0 ft, 20 000 lb, plan bana. Testet använder 16 temperaturer × 5 vindar = 80 distansvärden. Metadata `verifiedCellCount: 96` är inte antalet distansassertioner; omfattningen behöver dokumenteras.
+
+**[Appbaslinje](tests/references/app-update-regression.json)**
+- **Innehåll och avgränsning:** Godkänd regressionsbaslinje observerad i appversion 0.544. Filen säger uttryckligen att den inte är oberoende AFM-verifierad.
+
 
 ## 1. Start, flygplansval och indata
 
-| ID / Prio | Krav, källa och risk | Scenario och förväntat utfall | Testkoppling / täckning | Föreslagen nivå |
-| --- | --- | --- | --- | --- |
-| INIT-01 / P0 | G Overview; K `aircraft-ui.init`: inga användbara resultat före synkronisering. | Fördröj workbook-laddning. Resultaten döljs tills synliga fält och motor hör ihop. | INIT-01; B | I |
-| INIT-02 / P0 | G Registration; K AIRCRAFT_MODELS: rätt data per registrering. | Starta SE-LTL, SE-KVL, SE-MJU, SE-MHU, SE-MJV, SE-RIJ utan egna ändringar; header, typ, motor och indata överensstämmer. | INIT-03; B för start, inte oberoende verifiering av varje workbook | I |
-| INIT-03 / P0 | G Registration; K handleRegistrationChange: typbyte ska bekräftas. | BE20→B190→C56X: Cancel behåller föregående val; bekräftelse laddar vald typ. Utöka med omvända byten och upprepade klick. | FLOW-07; D: full bytesmatris saknas | E |
-| INIT-04 / P1 | K registreringsfel; H 4d37d37. | Okänd registrering ger begripligt återställbart fel utan motorbyte; övergående tomt val återställer sparad stödd registrering. | UI-07, REG-03; B | I |
-| INIT-05 / P0 | G Saved Data; K initializeWorkbookInputs/restorePersistedFormState. | Sparade väder-/setupvärden återställs till vald motor för en registrering per typ. Utöka med återgång mellan typer och BE20-registreringar. | INIT-04, UI-09, FLOW-06; D | I/E |
-| INIT-06 / P1 | K loadData; G Pitfalls. | Korrupt workbook ger initieringsfel; ersätt med giltig fil och ladda om: beräkning fungerar igen. | STRESS-03; B | E |
-| INIT-07 / P0 | G mass/flaps; K app-state/aircraft-ui. | Kontrollera exakta min/max/steg och flapval per typ och fas; inga gamla val från annan typ. BE20 TO 9 200–12 500, LDG 9 000–12 500; B190 10 000–16 600; C56X TO 13 500–20 000, LDG 13 000–20 000 lb. | UI-09, INIT-03, FLOW-03; D: riktade ändpunktsassertioner behövs | U/I |
-| INIT-08 / P0 | K readPerformanceInputs/handleManualWeatherInput; risk tomt blir noll. | Tom sträng, blanksteg, 0, negativ vind och ogiltig text skiljs åt; ogiltig vind ändrar inte motorns tidigare indata. Testa båda faser och alla typer. | LIMIT-01, STRESS-05, FLOW-09 samt [direkta indatatester](tests/node/performance-inputs.spec.js); D: urvalet omfattar inte samtliga fält och flygplanstyper | U/I |
-| INIT-09 / P1 | K händelsehantering; F återhämtning. | Snabba flikbyten/extremvärden lämnar appen responsiv utan oinsamlade fel. Följ med giltigt värde och verifiera nytt resultat. | STRESS-02, FLOW-09; B för befintligt urval | E |
+**INIT-01 / P0**
+- **Krav, källa och risk:** G Overview; K `aircraft-ui.init`: inga användbara resultat före synkronisering.
+- **Scenario och förväntat utfall:** Fördröj workbook-laddning. Resultaten döljs tills synliga fält och motor hör ihop.
+- **Testkoppling / täckning:** INIT-01; B
+- **Föreslagen nivå:** I
+
+**INIT-02 / P0**
+- **Krav, källa och risk:** G Registration; K AIRCRAFT_MODELS: rätt data per registrering.
+- **Scenario och förväntat utfall:** Starta SE-LTL, SE-KVL, SE-MJU, SE-MHU, SE-MJV, SE-RIJ utan egna ändringar; header, typ, motor och indata överensstämmer.
+- **Testkoppling / täckning:** INIT-03; B för start, inte oberoende verifiering av varje workbook
+- **Föreslagen nivå:** I
+
+**INIT-03 / P0**
+- **Krav, källa och risk:** G Registration; K handleRegistrationChange: typbyte ska bekräftas.
+- **Scenario och förväntat utfall:** BE20→B190→C56X: Cancel behåller föregående val; bekräftelse laddar vald typ. Utöka med omvända byten och upprepade klick.
+- **Testkoppling / täckning:** FLOW-07; D: full bytesmatris saknas
+- **Föreslagen nivå:** E
+
+**INIT-04 / P1**
+- **Krav, källa och risk:** K registreringsfel; H 4d37d37.
+- **Scenario och förväntat utfall:** Okänd registrering ger begripligt återställbart fel utan motorbyte; övergående tomt val återställer sparad stödd registrering.
+- **Testkoppling / täckning:** UI-07, REG-03; B
+- **Föreslagen nivå:** I
+
+**INIT-05 / P0**
+- **Krav, källa och risk:** G Saved Data; K initializeWorkbookInputs/restorePersistedFormState.
+- **Scenario och förväntat utfall:** Sparade väder-/setupvärden återställs till vald motor för en registrering per typ. Utöka med återgång mellan typer och BE20-registreringar.
+- **Testkoppling / täckning:** INIT-04, UI-09, FLOW-06; D
+- **Föreslagen nivå:** I/E
+
+**INIT-06 / P1**
+- **Krav, källa och risk:** K loadData; G Pitfalls.
+- **Scenario och förväntat utfall:** Korrupt workbook ger initieringsfel; ersätt med giltig fil och ladda om: beräkning fungerar igen.
+- **Testkoppling / täckning:** STRESS-03; B
+- **Föreslagen nivå:** E
+
+**INIT-07 / P0**
+- **Krav, källa och risk:** G mass/flaps; K app-state/aircraft-ui.
+- **Scenario och förväntat utfall:** Kontrollera exakta min/max/steg och flapval per typ och fas; inga gamla val från annan typ. BE20 TO 9 200–12 500, LDG 9 000–12 500; B190 10 000–16 600; C56X TO 13 500–20 000, LDG 13 000–20 000 lb.
+- **Testkoppling / täckning:** UI-09, INIT-03, FLOW-03; D: riktade ändpunktsassertioner behövs
+- **Föreslagen nivå:** U/I
+
+**INIT-08 / P0**
+- **Krav, källa och risk:** K readPerformanceInputs/handleManualWeatherInput; risk tomt blir noll.
+- **Scenario och förväntat utfall:** Tom sträng, blanksteg, 0, negativ vind och ogiltig text skiljs åt; ogiltig vind ändrar inte motorns tidigare indata. Testa båda faser och alla typer.
+- **Testkoppling / täckning:** LIMIT-01, STRESS-05, FLOW-09 samt [direkta indatatester](tests/node/performance-inputs.spec.js); D: urvalet omfattar inte samtliga fält och flygplanstyper
+- **Föreslagen nivå:** U/I
+
+**INIT-09 / P1**
+- **Krav, källa och risk:** K händelsehantering; F återhämtning.
+- **Scenario och förväntat utfall:** Snabba flikbyten/extremvärden lämnar appen responsiv utan oinsamlade fel. Följ med giltigt värde och verifiera nytt resultat.
+- **Testkoppling / täckning:** STRESS-02, FLOW-09; B för befintligt urval
+- **Föreslagen nivå:** E
+
 
 ## 2. Beräkningar, enheter och gränsbeslut
 
-| ID / Prio | Krav, källa och risk | Scenario och förväntat utfall | Testkoppling / täckning | Föreslagen nivå |
-| --- | --- | --- | --- | --- |
-| CALC-01 / P0 | K finiteNumber: felvärden får inte bli giltiga distanser. | null, undefined, tomt, blanksteg, workbook-fel, NaN, Infinity, objekt, array och boolesk ger null; giltiga numeriska strängar accepteras. | LIMIT-01; B | U |
-| CALC-02 / P0 | G distanskort; K exceedsDistanceLimit. | 99,99 / 100 / 100,01 mot 100: inom / inom / överskridet. Saknad distans eller gräns ger okänt, aldrig grönt godkännande. | LIMIT-02/03, CAL-07, UI-06; B | U + I |
-| CALC-03 / P0 | K results-ui/c56x-ui: beslut före avrundning. | Distans strax över gränsen trots lika avrundade siffror ger rött. Kontrollera även visningens avrundningsregel per motortyp. | INIT-05/07; B | I |
-| CALC-04 / P0 | K vindkort; G WIND. | XW vid gräns är tillåten, över gräns röd; TW 9,99/10/10,01 ger amber/amber/röd; XW-överskridande har företräde. Nollvind ska inte bli tailwind. | LIMIT-04, INIT-06, UI-06; B | U + I |
-| CALC-05 / P0 | G väder/enheter; K core och workbook-adapter. | Oberoende räkneexempel för QNH→tryckhöjd, grader→vindkomponenter, ft→m, Q/A-tryck. Nollhöjd/standardtryck, 0/360°, ±90°, med-/motvind och enhetsgränser. | MET-03, AFM-02, CAL-04/06 samt [vindkomponentexempel](tests/node/performance-inputs.spec.js); D: ingen samlad oberoende enhetsverifiering | U/I |
-| CALC-06 / P0 | K workbook formelkonvertering. | Stödda formler bevarar beräkning; ej stödda formler använder avsett cachat värde. Lägg till nästlade INDEX, citat, tom cache och felreferens. | UI-01; D: begränsade syntaktiska exempel | U + I |
-| CALC-07 / P0 | G BE20/B190; K workbooks. | Massökning och tailwind ger väntad distansriktning; befintligt urval varierar flap, anti-ice och RWCC 1–6 på båda faser. | FLOW-04; B för samband/finita resultat, inte AFM-facit | I |
-| CALC-08 / P0 | G B190 technique; K handle/setup technique. | Samma startvillkor med Static respektive Rolling ger respektive godkända referensvärden för TOR/TOD/ASD; kontroll påverkar endast B190. | UI-09 återställning; D: explicit prestandafacit för tekniker saknas | U/I |
-| CALC-09 / P0 | F: source oracle för beräkningsresultat. | BE20/B190-arbetsböckerna är externt verifierade per användarens instruktion. Utvecklaren ansvarar för att hålla arbetsböckerna uppdaterade. | [Motorregression](tests/engine-regression.spec.js) täcker slutresultat för alla fyra unika arbetsböcker, inklusive landningsdistanser; B för dessa konfigurationer. Inte en uttömmande inmatningskombinationstäckning. | I + regressionsreferens |
-| CALC-10 / P1 | H appuppdateringar; K sparad baslinje. | Samma kända indata ska reproducera godkända apputdata; avvikelse granskas före ny baslinje. | CAL-02, FLOW-03; B, endast regressionsbevis | I |
-| CALC-11 / P0 | G/kod: okända beräkningar. | Ogiltig setup, vind, QNH och värden utanför datadomän ger null/definierat fel och tydligt otillgängligt UI, utan gamla gröna kort. | CAL-08, FLOW-09; D: UI-kedja för varje fel och typ saknas | U + I |
-| CALC-12 / P0 | G EASA Class A checklist; K checkContaminationLogic/takeoffLimitsOk. | Isolera varje checklistvillkor: distans, V1, kontamination och OEI. Okänt eller underkänt villkor får inte bli pass; gränslikhet enligt respektive regel. | FLOW-03/05, UI-06; D: separat sanningstabell saknas | U/I |
+**CALC-01 / P0**
+- **Krav, källa och risk:** K finiteNumber: felvärden får inte bli giltiga distanser.
+- **Scenario och förväntat utfall:** null, undefined, tomt, blanksteg, workbook-fel, NaN, Infinity, objekt, array och boolesk ger null; giltiga numeriska strängar accepteras.
+- **Testkoppling / täckning:** LIMIT-01; B
+- **Föreslagen nivå:** U
+
+**CALC-02 / P0**
+- **Krav, källa och risk:** G distanskort; K exceedsDistanceLimit.
+- **Scenario och förväntat utfall:** 99,99 / 100 / 100,01 mot 100: inom / inom / överskridet. Saknad distans eller gräns ger okänt, aldrig grönt godkännande.
+- **Testkoppling / täckning:** LIMIT-02/03, CAL-07, UI-06; B
+- **Föreslagen nivå:** U + I
+
+**CALC-03 / P0**
+- **Krav, källa och risk:** K results-ui/c56x-ui: beslut före avrundning.
+- **Scenario och förväntat utfall:** Distans strax över gränsen trots lika avrundade siffror ger rött. Kontrollera även visningens avrundningsregel per motortyp.
+- **Testkoppling / täckning:** INIT-05/07; B
+- **Föreslagen nivå:** I
+
+**CALC-04 / P0**
+- **Krav, källa och risk:** K vindkort; G WIND.
+- **Scenario och förväntat utfall:** XW vid gräns är tillåten, över gräns röd; TW 9,99/10/10,01 ger amber/amber/röd; XW-överskridande har företräde. Nollvind ska inte bli tailwind.
+- **Testkoppling / täckning:** LIMIT-04, INIT-06, UI-06; B
+- **Föreslagen nivå:** U + I
+
+**CALC-05 / P0**
+- **Krav, källa och risk:** G väder/enheter; K core och workbook-adapter.
+- **Scenario och förväntat utfall:** Oberoende räkneexempel för QNH→tryckhöjd, grader→vindkomponenter, ft→m, Q/A-tryck. Nollhöjd/standardtryck, 0/360°, ±90°, med-/motvind och enhetsgränser.
+- **Testkoppling / täckning:** MET-03, AFM-02, CAL-04/06 samt [vindkomponentexempel](tests/node/performance-inputs.spec.js); D: ingen samlad oberoende enhetsverifiering
+- **Föreslagen nivå:** U/I
+
+**CALC-06 / P0**
+- **Krav, källa och risk:** K workbook formelkonvertering.
+- **Scenario och förväntat utfall:** Stödda formler bevarar beräkning; ej stödda formler använder avsett cachat värde. Lägg till nästlade INDEX, citat, tom cache och felreferens.
+- **Testkoppling / täckning:** UI-01; D: begränsade syntaktiska exempel
+- **Föreslagen nivå:** U + I
+
+**CALC-07 / P0**
+- **Krav, källa och risk:** G BE20/B190; K workbooks.
+- **Scenario och förväntat utfall:** Massökning och tailwind ger väntad distansriktning; befintligt urval varierar flap, anti-ice och RWCC 1–6 på båda faser.
+- **Testkoppling / täckning:** FLOW-04; B för samband/finita resultat, inte AFM-facit
+- **Föreslagen nivå:** I
+
+**CALC-08 / P0**
+- **Krav, källa och risk:** G B190 technique; K handle/setup technique.
+- **Scenario och förväntat utfall:** Samma startvillkor med Static respektive Rolling ger respektive godkända referensvärden för TOR/TOD/ASD; kontroll påverkar endast B190.
+- **Testkoppling / täckning:** UI-09 återställning; D: explicit prestandafacit för tekniker saknas
+- **Föreslagen nivå:** U/I
+
+**CALC-09 / P0**
+- **Krav, källa och risk:** F: source oracle för beräkningsresultat.
+- **Scenario och förväntat utfall:** BE20/B190-arbetsböckerna är externt verifierade per användarens instruktion. Utvecklaren ansvarar för att hålla arbetsböckerna uppdaterade.
+- **Testkoppling / täckning:** [Motorregression](tests/engine-regression.spec.js) täcker slutresultat för alla fyra unika arbetsböcker, inklusive landningsdistanser; B för dessa konfigurationer. Inte en uttömmande inmatningskombinationstäckning.
+- **Föreslagen nivå:** I + regressionsreferens
+
+**CALC-10 / P1**
+- **Krav, källa och risk:** H appuppdateringar; K sparad baslinje.
+- **Scenario och förväntat utfall:** Samma kända indata ska reproducera godkända apputdata; avvikelse granskas före ny baslinje.
+- **Testkoppling / täckning:** CAL-02, FLOW-03; B, endast regressionsbevis
+- **Föreslagen nivå:** I
+
+**CALC-11 / P0**
+- **Krav, källa och risk:** G/kod: okända beräkningar.
+- **Scenario och förväntat utfall:** Ogiltig setup, vind, QNH och värden utanför datadomän ger null/definierat fel och tydligt otillgängligt UI, utan gamla gröna kort.
+- **Testkoppling / täckning:** CAL-08, FLOW-09; D: UI-kedja för varje fel och typ saknas
+- **Föreslagen nivå:** U + I
+
+**CALC-12 / P0**
+- **Krav, källa och risk:** G EASA Class A checklist; K checkContaminationLogic/takeoffLimitsOk.
+- **Scenario och förväntat utfall:** Isolera varje checklistvillkor: distans, V1, kontamination och OEI. Okänt eller underkänt villkor får inte bli pass; gränslikhet enligt respektive regel.
+- **Testkoppling / täckning:** FLOW-03/05, UI-06; D: separat sanningstabell saknas
+- **Föreslagen nivå:** U/I
+
 
 ## 3. C56X prestanda och maxmassa
 
-| ID / Prio | Krav, källa och risk | Scenario och förväntat utfall | Testkoppling / täckning | Föreslagen nivå |
-| --- | --- | --- | --- | --- |
-| C56-01 / P0 | G takeoff; K getC56xTakeoffFieldLengths. | Flaps 7/15, anti-ice ON/OFF, RWCC 1–6, massa, vind, slope och fluid. Positiva distanser samt exakt faktorprodukt; befintligt rutnät omfattar 1 296 kombinationer. | CAL-03/04; B för faktorsamband, inte oberoende tabellvalidering | U/I |
-| C56-02 / P0 | G deice: faktor 1,15. | Samma indata med fluid NO/YES ger kvot 1,15; utöka med UI-värde, båda flaplägena och alla RWCC. Type I ska representeras av NO enligt guiden. | CAL-03/04, UI-09; D: separat UI-resultatassertion saknas | U/I |
-| C56-03 / P0 | G takeoff reversers: ingen distanskredit. | AVAILABLE/INOP ska ge samma redovisade takeoff-distance med övriga villkor lika. Kontrollera separat påverkan på eventuell wet-mass-check. | —; N: CAL-03 varierar inte takeoff reversers | U/I |
-| C56-04 / P0 | G V1; K getC56xV1GradientAdjustment/getC56xTakeoffSpeeds. | Exakt slope-steg, strax under/över steg, downhill SHADED och domängränser; jämför V1/VR/V2 med oberoende referens. | CAL-02 samt [riktade V1-tester](tests/calculations.spec.js) för slope-steg, SHADED och V1-begränsning till VR; D: oberoende V1/VR/V2-facit saknas | U/I |
-| C56-05 / P0 | G climb; K getC56xSecondSegmentClimbGradient. | Straight/Turning/saknat climb path. Vid 19 323 lb och strax över verifieras vikt ×1,035 respektive minus 1,2 procentenheter; Straight oförändrat, saknat märks antaget. | UI-06 testar pathklassning, inte korrigeringsvärden; D | U + I |
-| C56-06 / P0 | K getC56xWetRunwayMassLimit/checklist. | RWCC 6 respektive 1–5, tillgängliga/saknade distanser, massa vid/över gräns och beräkningsfel; pass/fail/unknown åtskilda. | —; N | U/I |
-| C56-07 / P0 | G Landing Required distance; AFM Figure 4-44. | 12 exakta tabellpunkter: distans ft, VREF och VAPP exakt lika referens; två punkter även från synliga UI-indata till UI-resultat. | AFM-01/02; Figure 4-44 runtime-datasetet är källverifierat i [AFM-rapporten](reports/AFM-C56X-VERIFICATION-2026-12-03.md). Fixturemetadata anger denna källverifiering; AFM-revision/serienummerstillämplighet för en viss maskin ligger utanför verifieringen. | I/E + referensgranskning |
-| C56-08 / P0 | Manuellt verifierad Figure 4-44-tabell. | Samtliga 80 lagrade distansvärden vid 0 ft/20 000 lb/plan bana ska matcha exakt. Det bevisar inte tillåten landningsmassa. | CAL-01; B för denna deltabell. Hela runtime Figure 4-44-datasetet är källverifierat enligt AFM-rapporten. | U/I |
-| C56-09 / P0 | G landing; K getC56xLandingPerformance. | RWCC × reversers × anti-ice × massa × vind × downhill: 864 kombinationer med finita farter och distance × factor = required distance. | CAL-05/06; B för interna samband | U/I |
-| C56-10 / P0 | G reversers landing. | INOP ger högre faktor i verifierat fall; utöka med oberoende faktortabell för varje RWCC och båda lägena. | CAL-06; D: en faktorjämförelse bevisar inte hela tabellen | U |
-| C56-11 / P0 | G Figure 4-45/46 och interpolation. | Plan, uphill, −1/−2 %, mellanpunkter i slope, höjd, massa, temperatur och vind; godkänt handräknat facit, hörn och utanför domänen. | CAL-05/06/08; D: samband finns, oberoende mellanpunktsfacit saknas | U |
-| C56-12 / P0 | G anti-ice landing; K landing-calculations. | Max landningsmassa är mindre av climb-/brake-limit; testa vartdera som begränsande, lika, saknad tabell och anti-ice ON/OFF. | CAL-05 kontrollerar egenskap, inte korrekt gränsvärde; D | U/I |
-| C56-13 / P0 | G climb minima 2,5/3,2; K updateC56xLandingClimbCard. | Approach och landing strax under/exakt/över minimum, var för sig samt null; rött om någon understiger. | FLOW-03 allmänt flöde; D: riktat gränsrutnät saknas | U/I |
-| C56-14 / P0 | G max take-off mass; K updateMaxTakeoffMass. | Alla tre typer: högsta tillåtna 50-lb-steg ska klara kriterierna; nästa steg ska fallera eller ligga över max. Jämför med oberoende uttömmande sökning. | —; N | I |
-| C56-15 / P0 | G maxmasskort; K samma funktion. | Inga tillåtna massor kontra saknade data ger korrekt None/Not available; marginal rätt tecken; slider, workbookceller och vanliga resultat återställs efter sökning även vid fel. | [C56X-återhämtning vid saknat QNH](tests/initialization-and-limits.spec.js) kontrollerar saknade data och återställd massa/marginal; FLOW-02 gäller annan tillgänglighetskontroll. D: ingen-tillåten-massa, felvägar och workbookåterställning saknas för maxmassökningen | I |
-| C56-16 / P1 | K scheduleMaxTakeoffMassUpdate; F gammalt resultat. | Byt snabbt bana, massa och väder medan uppdatering väntar. Maxmasskortets slutresultat ska tillhöra senaste setup. | —; N | I/E |
-| C56-17 / P0 | K updateC56xAntiIceOatWarning. | Testa temperatur vid och på båda sidor om kodens anti-ice-varningsgräns, båda faser och ON/OFF. Fastställ referens/krav innan förväntat tal låses. | —; N, öppet kravunderlag | U/I |
+**C56-01 / P0**
+- **Krav, källa och risk:** G takeoff; K getC56xTakeoffFieldLengths.
+- **Scenario och förväntat utfall:** Flaps 7/15, anti-ice ON/OFF, RWCC 1–6, massa, vind, slope och fluid. Positiva distanser samt exakt faktorprodukt; befintligt rutnät omfattar 1 296 kombinationer.
+- **Testkoppling / täckning:** CAL-03/04; B för faktorsamband, inte oberoende tabellvalidering
+- **Föreslagen nivå:** U/I
+
+**C56-02 / P0**
+- **Krav, källa och risk:** G deice: faktor 1,15.
+- **Scenario och förväntat utfall:** Samma indata med fluid NO/YES ger kvot 1,15; utöka med UI-värde, båda flaplägena och alla RWCC. Type I ska representeras av NO enligt guiden.
+- **Testkoppling / täckning:** CAL-03/04, UI-09; D: separat UI-resultatassertion saknas
+- **Föreslagen nivå:** U/I
+
+**C56-03 / P0**
+- **Krav, källa och risk:** G takeoff reversers: ingen distanskredit.
+- **Scenario och förväntat utfall:** AVAILABLE/INOP ska ge samma redovisade takeoff-distance med övriga villkor lika. Kontrollera separat påverkan på eventuell wet-mass-check.
+- **Testkoppling / täckning:** —; N: CAL-03 varierar inte takeoff reversers
+- **Föreslagen nivå:** U/I
+
+**C56-04 / P0**
+- **Krav, källa och risk:** G V1; K getC56xV1GradientAdjustment/getC56xTakeoffSpeeds.
+- **Scenario och förväntat utfall:** Exakt slope-steg, strax under/över steg, downhill SHADED och domängränser; jämför V1/VR/V2 med oberoende referens.
+- **Testkoppling / täckning:** CAL-02 samt [riktade V1-tester](tests/calculations.spec.js) för slope-steg, SHADED och V1-begränsning till VR; D: oberoende V1/VR/V2-facit saknas
+- **Föreslagen nivå:** U/I
+
+**C56-05 / P0**
+- **Krav, källa och risk:** G climb; K getC56xSecondSegmentClimbGradient.
+- **Scenario och förväntat utfall:** Straight/Turning/saknat climb path. Vid 19 323 lb och strax över verifieras vikt ×1,035 respektive minus 1,2 procentenheter; Straight oförändrat, saknat märks antaget.
+- **Testkoppling / täckning:** UI-06 testar pathklassning, inte korrigeringsvärden; D
+- **Föreslagen nivå:** U + I
+
+**C56-06 / P0**
+- **Krav, källa och risk:** K getC56xWetRunwayMassLimit/checklist.
+- **Scenario och förväntat utfall:** RWCC 6 respektive 1–5, tillgängliga/saknade distanser, massa vid/över gräns och beräkningsfel; pass/fail/unknown åtskilda.
+- **Testkoppling / täckning:** —; N
+- **Föreslagen nivå:** U/I
+
+**C56-07 / P0**
+- **Krav, källa och risk:** G Landing Required distance; AFM Figure 4-44.
+- **Scenario och förväntat utfall:** 12 exakta tabellpunkter: distans ft, VREF och VAPP exakt lika referens; två punkter även från synliga UI-indata till UI-resultat.
+- **Testkoppling / täckning:** AFM-01/02; Figure 4-44 runtime-datasetet är källverifierat i [AFM-rapporten](reports/AFM-C56X-VERIFICATION-2026-12-03.md). Fixturemetadata anger denna källverifiering; AFM-revision/serienummerstillämplighet för en viss maskin ligger utanför verifieringen.
+- **Föreslagen nivå:** I/E + referensgranskning
+
+**C56-08 / P0**
+- **Krav, källa och risk:** Manuellt verifierad Figure 4-44-tabell.
+- **Scenario och förväntat utfall:** Samtliga 80 lagrade distansvärden vid 0 ft/20 000 lb/plan bana ska matcha exakt. Det bevisar inte tillåten landningsmassa.
+- **Testkoppling / täckning:** CAL-01; B för denna deltabell. Hela runtime Figure 4-44-datasetet är källverifierat enligt AFM-rapporten.
+- **Föreslagen nivå:** U/I
+
+**C56-09 / P0**
+- **Krav, källa och risk:** G landing; K getC56xLandingPerformance.
+- **Scenario och förväntat utfall:** RWCC × reversers × anti-ice × massa × vind × downhill: 864 kombinationer med finita farter och distance × factor = required distance.
+- **Testkoppling / täckning:** CAL-05/06; B för interna samband
+- **Föreslagen nivå:** U/I
+
+**C56-10 / P0**
+- **Krav, källa och risk:** G reversers landing.
+- **Scenario och förväntat utfall:** INOP ger högre faktor i verifierat fall; utöka med oberoende faktortabell för varje RWCC och båda lägena.
+- **Testkoppling / täckning:** CAL-06; D: en faktorjämförelse bevisar inte hela tabellen
+- **Föreslagen nivå:** U
+
+**C56-11 / P0**
+- **Krav, källa och risk:** G Figure 4-45/46 och interpolation.
+- **Scenario och förväntat utfall:** Plan, uphill, −1/−2 %, mellanpunkter i slope, höjd, massa, temperatur och vind; godkänt handräknat facit, hörn och utanför domänen.
+- **Testkoppling / täckning:** CAL-05/06/08; D: samband finns, oberoende mellanpunktsfacit saknas
+- **Föreslagen nivå:** U
+
+**C56-12 / P0**
+- **Krav, källa och risk:** G anti-ice landing; K landing-calculations.
+- **Scenario och förväntat utfall:** Max landningsmassa är mindre av climb-/brake-limit; testa vartdera som begränsande, lika, saknad tabell och anti-ice ON/OFF.
+- **Testkoppling / täckning:** CAL-05 kontrollerar egenskap, inte korrekt gränsvärde; D
+- **Föreslagen nivå:** U/I
+
+**C56-13 / P0**
+- **Krav, källa och risk:** G climb minima 2,5/3,2; K updateC56xLandingClimbCard.
+- **Scenario och förväntat utfall:** Approach och landing strax under/exakt/över minimum, var för sig samt null; rött om någon understiger.
+- **Testkoppling / täckning:** FLOW-03 allmänt flöde; D: riktat gränsrutnät saknas
+- **Föreslagen nivå:** U/I
+
+**C56-14 / P0**
+- **Krav, källa och risk:** G max take-off mass; K updateMaxTakeoffMass.
+- **Scenario och förväntat utfall:** Alla tre typer: högsta tillåtna 50-lb-steg ska klara kriterierna; nästa steg ska fallera eller ligga över max. Jämför med oberoende uttömmande sökning.
+- **Testkoppling / täckning:** —; N
+- **Föreslagen nivå:** I
+
+**C56-15 / P0**
+- **Krav, källa och risk:** G maxmasskort; K samma funktion.
+- **Scenario och förväntat utfall:** Inga tillåtna massor kontra saknade data ger korrekt None/Not available; marginal rätt tecken; slider, workbookceller och vanliga resultat återställs efter sökning även vid fel.
+- **Testkoppling / täckning:** [C56X-återhämtning vid saknat QNH](tests/initialization-and-limits.spec.js) kontrollerar saknade data och återställd massa/marginal; FLOW-02 gäller annan tillgänglighetskontroll. D: ingen-tillåten-massa, felvägar och workbookåterställning saknas för maxmassökningen
+- **Föreslagen nivå:** I
+
+**C56-16 / P1**
+- **Krav, källa och risk:** K scheduleMaxTakeoffMassUpdate; F gammalt resultat.
+- **Scenario och förväntat utfall:** Byt snabbt bana, massa och väder medan uppdatering väntar. Maxmasskortets slutresultat ska tillhöra senaste setup.
+- **Testkoppling / täckning:** —; N
+- **Föreslagen nivå:** I/E
+
+**C56-17 / P0**
+- **Krav, källa och risk:** K updateC56xAntiIceOatWarning.
+- **Scenario och förväntat utfall:** Testa temperatur vid och på båda sidor om kodens anti-ice-varningsgräns, båda faser och ON/OFF. Fastställ referens/krav innan förväntat tal låses.
+- **Testkoppling / täckning:** —; N, öppet kravunderlag
+- **Föreslagen nivå:** U/I
+
 
 ## 4. Flygplatser, banor och datakvalitet
 
-| ID / Prio | Krav, källa och risk | Scenario och förväntat utfall | Testkoppling / täckning | Föreslagen nivå |
-| --- | --- | --- | --- | --- |
-| APT-01 / P0 | G ICAO/RWY; K airport-ui. | ICAO via tangentbord eller suggestion väljer rätt flygplats; runway-listan hör till flygplatsen; okänt ICAO ska inte lämna tidigare giltig bana aktiv. | UI-03, FLOW-09; D: samtliga rensningsvägar behöver verifieras | E |
-| APT-02 / P0 | G Intersection; K getSelectedAirportRecord. | Byt fullängd↔intersection; rätt TORA/TODA/ASDA, höjd, slope och OEI från vald rad; landning väljer avsedd LDA-rad. | UI-03; D: alla fält och landningsval behöver riktade assertions | I/E |
-| APT-03 / P0 | K runwayRowsForPage/runwayAvailableForPage. | Endast LDA användbar → landning; kompletta TO-distanser → start. Tomma, noll och ogiltiga distanser ska hanteras enligt fastställt datakontrakt. | DATA-01 för datastruktur; D: fasspecifikt UI-filter behöver fixtures | U/I |
-| APT-04 / P0 | G runway suggestion; K evaluateTakeoffRunwayAvailability. | Ofullständig och för kort bana blir unavailable med orsak och spärrad Use RWY. Lämplig bana går att välja. | UI-04/06; D: knappspärr och varje separat avslagsorsak behöver kontrolleras | I/E |
-| APT-05 / P0 | K tillfälliga workbookberäkningar. | Jämför serialiserade inputceller före/efter tillgänglighetskontroll: identiska. Lägg till exception mitt i kontrollen. | FLOW-02; D: felvägen saknas | I |
-| APT-06 / P0 | G EOP/OEI; H 4d37d37. | Vald banas OEI-varning uppdateras och rensas vid avmarkering för BE20/B190/C56X. Kontrollera separat exakt Escape Route-text inklusive tomt värde. | REG-04; D: full routingtext behöver eget facit | I/E |
-| APT-07 / P0 | H 2c95d5d; K updateCustomAirportData/updateC56xLanding. | Byt landningsflygplats/bana med annan höjd/slope/LDA utan ändrat väder. C56X-resultat ska räknas om direkt från den nya raden. | UI-03, AFM-02 indirekt; D: isolerad regression rekommenderas | I |
-| APT-08 / P0 | K data/airports.json; H bd3f106. | Sheet1 icke-tom, obligatoriska kolumner, ICAO/RWY, kontrolltecken, numerik, heading och erforderliga distanser följer kontrakt. | DATA-01; B för testets nuvarande kontrakt | Kt |
-| APT-09 / P0 | H formatförlust vid Excel-export; K review-airports-json. | Strängen 8→08, numerisk 25→"25", 1L→01L; giltigt värde oförändrat. Endast RWY-format ändras, inga rader eller andra cellvärden. | airports:review/fix-format finns; N för automatiserat verktygstest | U/Kt |
-| APT-10 / P0 | K granskningsverktyg; F regressionsskydd. | Fix två gånger är idempotent; BOM bevaras; trasig JSON skrivs inte över; otillåtna värden/dubbletter rapporteras och check får felkod. Testa i temporär kopia. | —; N | Kt |
-| APT-11 / P0 | F databaskälla kontra format. | Granska förändrade rader mot godkänd källdata: ICAO/RWY/intersection, enheter, distanser, heading, höjd, slope, OEI/routing. Dokumentera källa/utgåva/datum och granskare. | DATA-01 verifierar endast struktur; M för sakriktighet | Manuell datagranskning |
-| APT-12 / P1 | H 53e12f8/7d723e7. | Inget återinfört källhashkrav. Modullista och cacheversion är aktuella kontrakt; referensfilers provenance-hash är metadata och ska inte förväxlas med release-gating. | SRC-01/02, INIT-02, PWA-05; B för relaterade kontrakt | Kt/I |
+**APT-01 / P0**
+- **Krav, källa och risk:** G ICAO/RWY; K airport-ui.
+- **Scenario och förväntat utfall:** ICAO via tangentbord eller suggestion väljer rätt flygplats; runway-listan hör till flygplatsen; okänt ICAO ska inte lämna tidigare giltig bana aktiv.
+- **Testkoppling / täckning:** UI-03, FLOW-09; D: samtliga rensningsvägar behöver verifieras
+- **Föreslagen nivå:** E
+
+**APT-02 / P0**
+- **Krav, källa och risk:** G Intersection; K getSelectedAirportRecord.
+- **Scenario och förväntat utfall:** Byt fullängd↔intersection; rätt TORA/TODA/ASDA, höjd, slope och OEI från vald rad; landning väljer avsedd LDA-rad.
+- **Testkoppling / täckning:** UI-03; D: alla fält och landningsval behöver riktade assertions
+- **Föreslagen nivå:** I/E
+
+**APT-03 / P0**
+- **Krav, källa och risk:** K runwayRowsForPage/runwayAvailableForPage.
+- **Scenario och förväntat utfall:** Endast LDA användbar → landning; kompletta TO-distanser → start. Tomma, noll och ogiltiga distanser ska hanteras enligt fastställt datakontrakt.
+- **Testkoppling / täckning:** DATA-01 för datastruktur; D: fasspecifikt UI-filter behöver fixtures
+- **Föreslagen nivå:** U/I
+
+**APT-04 / P0**
+- **Krav, källa och risk:** G runway suggestion; K evaluateTakeoffRunwayAvailability.
+- **Scenario och förväntat utfall:** Ofullständig och för kort bana blir unavailable med orsak och spärrad Use RWY. Lämplig bana går att välja.
+- **Testkoppling / täckning:** UI-04/06; D: knappspärr och varje separat avslagsorsak behöver kontrolleras
+- **Föreslagen nivå:** I/E
+
+**APT-05 / P0**
+- **Krav, källa och risk:** K tillfälliga workbookberäkningar.
+- **Scenario och förväntat utfall:** Jämför serialiserade inputceller före/efter tillgänglighetskontroll: identiska. Lägg till exception mitt i kontrollen.
+- **Testkoppling / täckning:** FLOW-02; D: felvägen saknas
+- **Föreslagen nivå:** I
+
+**APT-06 / P0**
+- **Krav, källa och risk:** G EOP/OEI; H 4d37d37.
+- **Scenario och förväntat utfall:** Vald banas OEI-varning uppdateras och rensas vid avmarkering för BE20/B190/C56X. Kontrollera separat exakt Escape Route-text inklusive tomt värde.
+- **Testkoppling / täckning:** REG-04; D: full routingtext behöver eget facit
+- **Föreslagen nivå:** I/E
+
+**APT-07 / P0**
+- **Krav, källa och risk:** H 2c95d5d; K updateCustomAirportData/updateC56xLanding.
+- **Scenario och förväntat utfall:** Byt landningsflygplats/bana med annan höjd/slope/LDA utan ändrat väder. C56X-resultat ska räknas om direkt från den nya raden.
+- **Testkoppling / täckning:** UI-03, AFM-02 indirekt; D: isolerad regression rekommenderas
+- **Föreslagen nivå:** I
+
+**APT-08 / P0**
+- **Krav, källa och risk:** K data/airports.json; H bd3f106.
+- **Scenario och förväntat utfall:** Sheet1 icke-tom, obligatoriska kolumner, ICAO/RWY, kontrolltecken, numerik, heading och erforderliga distanser följer kontrakt.
+- **Testkoppling / täckning:** DATA-01; B för testets nuvarande kontrakt
+- **Föreslagen nivå:** Kt
+
+**APT-09 / P0**
+- **Krav, källa och risk:** H formatförlust vid Excel-export; K review-airports-json.
+- **Scenario och förväntat utfall:** Strängen 8→08, numerisk 25→"25", 1L→01L; giltigt värde oförändrat. Endast RWY-format ändras, inga rader eller andra cellvärden.
+- **Testkoppling / täckning:** airports:review/fix-format finns; N för automatiserat verktygstest
+- **Föreslagen nivå:** U/Kt
+
+**APT-10 / P0**
+- **Krav, källa och risk:** K granskningsverktyg; F regressionsskydd.
+- **Scenario och förväntat utfall:** Fix två gånger är idempotent; BOM bevaras; trasig JSON skrivs inte över; otillåtna värden/dubbletter rapporteras och check får felkod. Testa i temporär kopia.
+- **Testkoppling / täckning:** —; N
+- **Föreslagen nivå:** Kt
+
+**APT-11 / P0**
+- **Krav, källa och risk:** F databaskälla kontra format.
+- **Scenario och förväntat utfall:** Granska förändrade rader mot godkänd källdata: ICAO/RWY/intersection, enheter, distanser, heading, höjd, slope, OEI/routing. Dokumentera källa/utgåva/datum och granskare.
+- **Testkoppling / täckning:** DATA-01 verifierar endast struktur; M för sakriktighet
+- **Föreslagen nivå:** Manuell datagranskning
+
+**APT-12 / P1**
+- **Krav, källa och risk:** H 53e12f8/7d723e7.
+- **Scenario och förväntat utfall:** Inget återinfört källhashkrav. Modullista och cacheversion är aktuella kontrakt; referensfilers provenance-hash är metadata och ska inte förväxlas med release-gating.
+- **Testkoppling / täckning:** SRC-01/02, INIT-02, PWA-05; B för relaterade kontrakt
+- **Föreslagen nivå:** Kt/I
+
 
 ## 5. Egna flygplatser och sparade data
 
-| ID / Prio | Krav, källa och risk | Scenario och förväntat utfall | Testkoppling / täckning | Föreslagen nivå |
-| --- | --- | --- | --- | --- |
-| SAVE-01 / P0 | G Custom overrides database; K applyAirportSource. | Aktivering använder endast egna banor på båda flikar och visar CUSTOM. Avaktivering återgår till inbyggd databas men behåller egna rader. | FLOW-08, UI-05; D: explicit isolering och badge i båda faser behövs | E |
-| SAVE-02 / P1 | G Custom CRUD; K setupCustomAirportUi. | Skapa, välja, återöppna, redigera, radera; sparad ICAO+RWY ersätts utan dubblett. | FLOW-08, UI-05; B | E |
-| SAVE-03 / P0 | G custom fields; K formvalidering. | Ogiltiga värden nekas; numeriska enheter och Turning/Straight sparas korrekt. Lägg till alla fältens ändpunkter och text med markup ska förbli text. | UI-05; D | U/I |
-| SAVE-04 / P1 | G Saved Data; K persistFormState. | Separat TO/LDG-state per typ, aktiv flik, registrering, intersection och setup återkommer efter reload utan sammanblandning. | FLOW-06, UI-09, INIT-04; D: systematiskt cross-type/cross-phase-test saknas | E |
-| SAVE-05 / P1 | K lagringsläsning; F korruption. | Trasig JSON/sparad METAR hindrar inte start eller nya indata. Lägg till gammal schemaversion och delvis giltigt objekt. | STRESS-01; D | I/E |
-| SAVE-06 / P1 | G lokalt lagrat; F lagringsfel. | localStorage quota/åtkomstfel ger hanterat resultat; rensad data ger definierad nystart. Förväntad återkoppling behöver beslutas. | —; N | I/Enhet |
-| SAVE-07 / P0 | G updates retain data. | Spara egna banor och olika TO/LDG-värden; installera ny release och verifiera allt efter omstart. | PWA-tester verifierar release, FLOW-08 vanlig reload; N för kombinationen | E/Enhet |
-| SAVE-08 / P1 | G Overview/Saved Data: lokala beräkningar/data. | Med kontrollerat nätverk: beräkning skickar inga indata/custom-rader externt. Separera förväntade METAR-/update-anrop. | Externa anrop blockeras i många tester men sekretess påvisas inte; N | I |
+**SAVE-01 / P0**
+- **Krav, källa och risk:** G Custom overrides database; K applyAirportSource.
+- **Scenario och förväntat utfall:** Aktivering använder endast egna banor på båda flikar och visar CUSTOM. Avaktivering återgår till inbyggd databas men behåller egna rader.
+- **Testkoppling / täckning:** FLOW-08, UI-05; D: explicit isolering och badge i båda faser behövs
+- **Föreslagen nivå:** E
+
+**SAVE-02 / P1**
+- **Krav, källa och risk:** G Custom CRUD; K setupCustomAirportUi.
+- **Scenario och förväntat utfall:** Skapa, välja, återöppna, redigera, radera; sparad ICAO+RWY ersätts utan dubblett.
+- **Testkoppling / täckning:** FLOW-08, UI-05; B
+- **Föreslagen nivå:** E
+
+**SAVE-03 / P0**
+- **Krav, källa och risk:** G custom fields; K formvalidering.
+- **Scenario och förväntat utfall:** Ogiltiga värden nekas; numeriska enheter och Turning/Straight sparas korrekt. Lägg till alla fältens ändpunkter och text med markup ska förbli text.
+- **Testkoppling / täckning:** UI-05; D
+- **Föreslagen nivå:** U/I
+
+**SAVE-04 / P1**
+- **Krav, källa och risk:** G Saved Data; K persistFormState.
+- **Scenario och förväntat utfall:** Separat TO/LDG-state per typ, aktiv flik, registrering, intersection och setup återkommer efter reload utan sammanblandning.
+- **Testkoppling / täckning:** FLOW-06, UI-09, INIT-04; D: systematiskt cross-type/cross-phase-test saknas
+- **Föreslagen nivå:** E
+
+**SAVE-05 / P1**
+- **Krav, källa och risk:** K lagringsläsning; F korruption.
+- **Scenario och förväntat utfall:** Trasig JSON/sparad METAR hindrar inte start eller nya indata. Lägg till gammal schemaversion och delvis giltigt objekt.
+- **Testkoppling / täckning:** STRESS-01; D
+- **Föreslagen nivå:** I/E
+
+**SAVE-06 / P1**
+- **Krav, källa och risk:** G lokalt lagrat; F lagringsfel.
+- **Scenario och förväntat utfall:** localStorage quota/åtkomstfel ger hanterat resultat; rensad data ger definierad nystart. Förväntad återkoppling behöver beslutas.
+- **Testkoppling / täckning:** —; N
+- **Föreslagen nivå:** I/Enhet
+
+**SAVE-07 / P0**
+- **Krav, källa och risk:** G updates retain data.
+- **Scenario och förväntat utfall:** Spara egna banor och olika TO/LDG-värden; installera ny release och verifiera allt efter omstart.
+- **Testkoppling / täckning:** PWA-tester verifierar release, FLOW-08 vanlig reload; N för kombinationen
+- **Föreslagen nivå:** E/Enhet
+
+**SAVE-08 / P1**
+- **Krav, källa och risk:** G Overview/Saved Data: lokala beräkningar/data.
+- **Scenario och förväntat utfall:** Med kontrollerat nätverk: beräkning skickar inga indata/custom-rader externt. Separera förväntade METAR-/update-anrop.
+- **Testkoppling / täckning:** Externa anrop blockeras i många tester men sekretess påvisas inte; N
+- **Föreslagen nivå:** I
+
 
 ## 6. METAR och banförslag
 
-| ID / Prio | Krav, källa och risk | Scenario och förväntat utfall | Testkoppling / täckning | Föreslagen nivå |
-| --- | --- | --- | --- | --- |
-| METAR-01 / P0 | G METAR; K parser/populateWeather. | KT fyller tillgängliga fält i båda faser; medelvind används, gust bevaras separat; negativ temperatur och A/Q-tryck parsas korrekt. | MET-02/03; B för befintliga exempel | U + I |
-| METAR-02 / P0 | K explicit MPS-regel. | MPS normaliseras för vindanalys men ändrar inget väderfält i kalkylatorn, inklusive OAT/QNH. Varning ska visas. | MET-01/03; B | U + I |
-| METAR-03 / P0 | G VRB/calm; K parseWeather/suggestRunwayFromMetar. | VRB representeras med okänd riktning i parsern; kalkylatorns avsedda fallback och råd verifieras separat. Calm ger nollvind och inget banförslag. | MET-03/05; D: explicit VRB-UI-fallback behövs | U/I |
-| METAR-04 / P0 | G åldersgräns; K validateMetar. | Fel station, gammal rapport, saknad/ogiltig tid nekas; färsk rätt station accepteras. | MET-04/06; B för testade fall | U/I |
-| METAR-05 / P0 | K UTC-datumbestämning; F tidsgränser. | Fryst klocka: 59:59, 60:00, 60:01; månad/årsskifte, skottdag, framtid och ogiltigt datum. Exakt 60 minuter accepteras; äldre än 60 minuter avvisas. | MET-04 använder 10/70 minuter; D | U/I |
-| METAR-06 / P1 | G färgkodning; K metarAgeColor; H tidigare färgfix. | Grönt före 35 min, amber från 35, rött från 60 enligt kod; färg åldras även utan fetch och efter restore. | REG-02; D: samtliga exakta gränser och restoreväg behövs | I |
-| METAR-07 / P0 | G manuell override; K fetchMetarForAirport. | Felaktig rapport bevarar manuell väderinmatning; giltig ny rapport skriver över tillgängliga fält enligt guide. | MET-02/06; B för befintliga vägar | I/E |
-| METAR-08 / P0 | K stale-request guard; H METAR-härdning. | Långsamt svar för flygplats A får inte ändra flygplats B efter byte. Utöka med två svar för samma flygplats i omvänd ordning. | STRESS-04; D: samma-station-race saknas | I |
-| METAR-09 / P1 | G offline/manual weather; K fetchMetarText. | Timeout, offline, serverfel och fallback-källans fel ger hanterad status och fortsatt manuell beräkning. Custom ICAO följer samma flöde. | MET-06/STRESS-01 samt [METAR-källtester](tests/metar.spec.js) för källordning, gammal rapport och ogiltig reservrapport; D: separat felmatris och verkliga tjänster saknas | I/E |
-| METAR-10 / P0 | G runway suggestion; K suggestRunwayFromMetar. | Störst motvind föreslås; VRB, calm, ren sidvind/ingen motvind och nästan lika kandidater ger inget entydigt förslag. | MET-05; D: nästan lika headwind saknas | U/I |
-| METAR-11 / P0 | G Use RWY; K applySuggestedRunway. | Knappen väljer korrekt bana/intersection för rätt fas och uppdaterar resultat; inget automatiskt byte utan användarhandling. | UI-04; D: explicit inget-självbyte behöver assertion | E |
-| METAR-12 / P0 | G magnetic direction; K direkt användning av METAR-riktning. | Fastställ avsedd sann/magnetisk referens för vind och runway heading. Lägg oberoende exempel där variationen inte är noll innan algoritmkravet godkänns. | —; N, kravfråga Q-02 | Kravgranskning + U/I |
+**METAR-01 / P0**
+- **Krav, källa och risk:** G METAR; K parser/populateWeather.
+- **Scenario och förväntat utfall:** KT fyller tillgängliga fält i båda faser; medelvind används, gust bevaras separat; negativ temperatur och A/Q-tryck parsas korrekt.
+- **Testkoppling / täckning:** MET-02/03; B för befintliga exempel
+- **Föreslagen nivå:** U + I
+
+**METAR-02 / P0**
+- **Krav, källa och risk:** K explicit MPS-regel.
+- **Scenario och förväntat utfall:** MPS normaliseras för vindanalys men ändrar inget väderfält i kalkylatorn, inklusive OAT/QNH. Varning ska visas.
+- **Testkoppling / täckning:** MET-01/03; B
+- **Föreslagen nivå:** U + I
+
+**METAR-03 / P0**
+- **Krav, källa och risk:** G VRB/calm; K parseWeather/suggestRunwayFromMetar.
+- **Scenario och förväntat utfall:** VRB representeras med okänd riktning i parsern; kalkylatorns avsedda fallback och råd verifieras separat. Calm ger nollvind och inget banförslag.
+- **Testkoppling / täckning:** MET-03/05; D: explicit VRB-UI-fallback behövs
+- **Föreslagen nivå:** U/I
+
+**METAR-04 / P0**
+- **Krav, källa och risk:** G åldersgräns; K validateMetar.
+- **Scenario och förväntat utfall:** Fel station, gammal rapport, saknad/ogiltig tid nekas; färsk rätt station accepteras.
+- **Testkoppling / täckning:** MET-04/06; B för testade fall
+- **Föreslagen nivå:** U/I
+
+**METAR-05 / P0**
+- **Krav, källa och risk:** K UTC-datumbestämning; F tidsgränser.
+- **Scenario och förväntat utfall:** Fryst klocka: 59:59, 60:00, 60:01; månad/årsskifte, skottdag, framtid och ogiltigt datum. Exakt 60 minuter accepteras; äldre än 60 minuter avvisas.
+- **Testkoppling / täckning:** MET-04 använder 10/70 minuter; D
+- **Föreslagen nivå:** U/I
+
+**METAR-06 / P1**
+- **Krav, källa och risk:** G färgkodning; K metarAgeColor; H tidigare färgfix.
+- **Scenario och förväntat utfall:** Grönt före 35 min, amber från 35, rött från 60 enligt kod; färg åldras även utan fetch och efter restore.
+- **Testkoppling / täckning:** REG-02; D: samtliga exakta gränser och restoreväg behövs
+- **Föreslagen nivå:** I
+
+**METAR-07 / P0**
+- **Krav, källa och risk:** G manuell override; K fetchMetarForAirport.
+- **Scenario och förväntat utfall:** Felaktig rapport bevarar manuell väderinmatning; giltig ny rapport skriver över tillgängliga fält enligt guide.
+- **Testkoppling / täckning:** MET-02/06; B för befintliga vägar
+- **Föreslagen nivå:** I/E
+
+**METAR-08 / P0**
+- **Krav, källa och risk:** K stale-request guard; H METAR-härdning.
+- **Scenario och förväntat utfall:** Långsamt svar för flygplats A får inte ändra flygplats B efter byte. Utöka med två svar för samma flygplats i omvänd ordning.
+- **Testkoppling / täckning:** STRESS-04; D: samma-station-race saknas
+- **Föreslagen nivå:** I
+
+**METAR-09 / P1**
+- **Krav, källa och risk:** G offline/manual weather; K fetchMetarText.
+- **Scenario och förväntat utfall:** Timeout, offline, serverfel och fallback-källans fel ger hanterad status och fortsatt manuell beräkning. Custom ICAO följer samma flöde.
+- **Testkoppling / täckning:** MET-06/STRESS-01 samt [METAR-källtester](tests/metar.spec.js) för källordning, gammal rapport och ogiltig reservrapport; D: separat felmatris och verkliga tjänster saknas
+- **Föreslagen nivå:** I/E
+
+**METAR-10 / P0**
+- **Krav, källa och risk:** G runway suggestion; K suggestRunwayFromMetar.
+- **Scenario och förväntat utfall:** Störst motvind föreslås; VRB, calm, ren sidvind/ingen motvind och nästan lika kandidater ger inget entydigt förslag.
+- **Testkoppling / täckning:** MET-05; D: nästan lika headwind saknas
+- **Föreslagen nivå:** U/I
+
+**METAR-11 / P0**
+- **Krav, källa och risk:** G Use RWY; K applySuggestedRunway.
+- **Scenario och förväntat utfall:** Knappen väljer korrekt bana/intersection för rätt fas och uppdaterar resultat; inget automatiskt byte utan användarhandling.
+- **Testkoppling / täckning:** UI-04; D: explicit inget-självbyte behöver assertion
+- **Föreslagen nivå:** E
+
+**METAR-12 / P0**
+- **Krav, källa och risk:** G magnetic direction; K direkt användning av METAR-riktning.
+- **Scenario och förväntat utfall:** Fastställ avsedd sann/magnetisk referens för vind och runway heading. Lägg oberoende exempel där variationen inte är noll innan algoritmkravet godkänns.
+- **Testkoppling / täckning:** —; N, kravfråga Q-02
+- **Föreslagen nivå:** Kravgranskning + U/I
+
 
 ## 7. Resultatpresentation och användbarhet
 
-| ID / Prio | Krav, källa och risk | Scenario och förväntat utfall | Testkoppling / täckning | Föreslagen nivå |
-| --- | --- | --- | --- | --- |
-| UIREQ-01 / P0 | G takeoff/landing cards; K updateRunwayExceedanceCard. | En enda överskriden distans räcker för rött; korrekt begränsning namnges. Okänt ger Awaiting performance. | UI-06, FLOW-03/05, INIT-07; B | I/E |
-| UIREQ-02 / P0 | G climb; K updateClimbCheckCard/updateMissedClimbCard. | OEI vid/under/över erforderligt värde; saknat Req ger okänt. BE20/B190 missed climb vid 2,5 % och runt gränsen. | UI-06 täcker ett avrundningsfall; D | U/I |
-| UIREQ-03 / P0 | G emergency return. | BE20/B190 VREF och distans för UP/DOWN kommer från korrekt cell och använder vald avgångsbanas LDA. Kontrollera om guiden förutsätter jämförelse som UI faktiskt utför. | FLOW-03 och [nödreturtester](tests/browser-flows.spec.js) testar bland annat helbanans LDA vid intersection samt varningar; D: oberoende cell-/prestandafacit behövs | I |
-| UIREQ-04 / P0 | G overweight warning; K updateLandingOverweightWarning. | B190 över 16 100 och C56X över 18 700 visar emergency-use-only; vid exakt gräns ingen överviktsvarning. | UI-08 testar under/över; D: exakt gräns saknas | I |
-| UIREQ-05 / P1 | G Runway Visualization; K render*Chart. | BE20/B190 visar UP- och DOWN-markörerna samtidigt; baren visar worst case. Vald flap styr resultatkortet. C56X visar en markör. Null/0/överskridande och olik TORA/TODA/ASDA ska ge begriplig skala. | UI-06; D: full geometri och visuell review | I + visuell review |
-| UIREQ-06 / P1 | G Settings/Guide; K delegated actions. | Settings, guideavsnitt, stängning och update notice nås via kontroller; deklarerade actionnamn har handlers och inga inline handlers. | UI-02, FLOW-01, ACTION-01; B | Kt/E |
-| UIREQ-07 / P1 | G ForeFlight. | Länken `foreflightmobile://` startar ForeFlight och kan öppnas från fysisk iPad med installerad ForeFlight; inget installerat program ska inte blockera appen. | UI-02 kontrollerar länk; D, faktisk överlämning M | E/Enhet |
-| UIREQ-08 / P1 | TESTING: iPad mini A17 Pro portrait. | 744×1133, touch/fokus, återläst ICAO, kontroller inom viewport och ingen horisontell overflow för tre typer. | IPAD-01; B för emulering, inte fysisk iPad | E |
-| UIREQ-09 / P1 | F fysisk användning/tillgänglighet. | Verklig iPad: tangentbord täcker inte viktiga fält, native select fungerar, zoom/VoiceOver/fokus i dialoger, text utöver färg för fel. | —; M; acceptansmått behöver beslutas | Enhet |
-| UIREQ-10 / P2 | G och kod hålls samstämmiga. | Gå igenom alla guideavsnitt mot aktuella labels, regler och synliga funktioner; lös den öppna wind-reference-punkten Q-02. Rotationsbeteende kontrolleras utan att utöka porträttstödet. | UI-02 testar navigation, inte innehåll; M | Dokument-/enhetsreview |
+**UIREQ-01 / P0**
+- **Krav, källa och risk:** G takeoff/landing cards; K updateRunwayExceedanceCard.
+- **Scenario och förväntat utfall:** En enda överskriden distans räcker för rött; korrekt begränsning namnges. Okänt ger Awaiting performance.
+- **Testkoppling / täckning:** UI-06, FLOW-03/05, INIT-07; B
+- **Föreslagen nivå:** I/E
+
+**UIREQ-02 / P0**
+- **Krav, källa och risk:** G climb; K updateClimbCheckCard/updateMissedClimbCard.
+- **Scenario och förväntat utfall:** OEI vid/under/över erforderligt värde; saknat Req ger okänt. BE20/B190 missed climb vid 2,5 % och runt gränsen.
+- **Testkoppling / täckning:** UI-06 täcker ett avrundningsfall; D
+- **Föreslagen nivå:** U/I
+
+**UIREQ-03 / P0**
+- **Krav, källa och risk:** G emergency return.
+- **Scenario och förväntat utfall:** BE20/B190 VREF och distans för UP/DOWN kommer från korrekt cell och använder vald avgångsbanas LDA. Kontrollera om guiden förutsätter jämförelse som UI faktiskt utför.
+- **Testkoppling / täckning:** FLOW-03 och [nödreturtester](tests/browser-flows.spec.js) testar bland annat helbanans LDA vid intersection samt varningar; D: oberoende cell-/prestandafacit behövs
+- **Föreslagen nivå:** I
+
+**UIREQ-04 / P0**
+- **Krav, källa och risk:** G overweight warning; K updateLandingOverweightWarning.
+- **Scenario och förväntat utfall:** B190 över 16 100 och C56X över 18 700 visar emergency-use-only; vid exakt gräns ingen överviktsvarning.
+- **Testkoppling / täckning:** UI-08 testar under/över; D: exakt gräns saknas
+- **Föreslagen nivå:** I
+
+**UIREQ-05 / P1**
+- **Krav, källa och risk:** G Runway Visualization; K render*Chart.
+- **Scenario och förväntat utfall:** Landningsdiagrammet visar endast markören för vald flapsinställning; baren visar worst case. Nödreturkortet jämför UP/DOWN separat. C56X visar en markör. Null/0/överskridande och olik TORA/TODA/ASDA ska ge begriplig skala.
+- **Testkoppling / täckning:** UI-06 bekräftar vald markör för UP respektive DOWN; D: full geometri och visuell review
+- **Föreslagen nivå:** I + visuell review
+
+**UIREQ-06 / P1**
+- **Krav, källa och risk:** G Settings/Guide; K delegated actions.
+- **Scenario och förväntat utfall:** Settings, guideavsnitt, stängning och update notice nås via kontroller; deklarerade actionnamn har handlers och inga inline handlers.
+- **Testkoppling / täckning:** UI-02, FLOW-01, ACTION-01; B
+- **Föreslagen nivå:** Kt/E
+
+**UIREQ-07 / P1**
+- **Krav, källa och risk:** G ForeFlight.
+- **Scenario och förväntat utfall:** Länken `foreflightmobile://` startar ForeFlight och kan öppnas från fysisk iPad med installerad ForeFlight; inget installerat program ska inte blockera appen.
+- **Testkoppling / täckning:** UI-02 kontrollerar länk; D, faktisk överlämning M
+- **Föreslagen nivå:** E/Enhet
+
+**UIREQ-08 / P1**
+- **Krav, källa och risk:** TESTING: iPad mini A17 Pro portrait.
+- **Scenario och förväntat utfall:** 744×1133, touch/fokus, återläst ICAO, kontroller inom viewport och ingen horisontell overflow för tre typer.
+- **Testkoppling / täckning:** IPAD-01; B för emulering, inte fysisk iPad
+- **Föreslagen nivå:** E
+
+**UIREQ-09 / P1**
+- **Krav, källa och risk:** F fysisk användning/tillgänglighet.
+- **Scenario och förväntat utfall:** Verklig iPad: tangentbord täcker inte viktiga fält, native select fungerar, zoom/VoiceOver/fokus i dialoger, text utöver färg för fel.
+- **Testkoppling / täckning:** —; M; acceptansmått behöver beslutas
+- **Föreslagen nivå:** Enhet
+
+**UIREQ-10 / P2**
+- **Krav, källa och risk:** G och kod hålls samstämmiga.
+- **Scenario och förväntat utfall:** Gå igenom alla guideavsnitt mot aktuella labels, regler och synliga funktioner; lös den öppna wind-reference-punkten Q-02. Rotationsbeteende kontrolleras utan att utöka porträttstödet.
+- **Testkoppling / täckning:** UI-02 testar navigation, inte innehåll; M
+- **Föreslagen nivå:** Dokument-/enhetsreview
+
 
 ## 8. Offline, release och återhämtning
 
-| ID / Prio | Krav, källa och risk | Scenario och förväntat utfall | Testkoppling / täckning | Föreslagen nivå |
-| --- | --- | --- | --- | --- |
-| OFF-01 / P0 | G Offline readiness; K sw asset list. | Alla filer för aktuell release installeras, inte bara HTML. Importer och C56X-loaderfiler ingår i offline-listan. | PWA-01/03, SRC-02; B | Kt + E |
-| OFF-02 / P0 | G retry; K offline status. | Workbook-download misslyckas → ej ready; retry efter återanslutning hämtar data och initiering fungerar. | PWA-02; B | E |
-| OFF-03 / P0 | G offline calculations. | Installerad app startar offline och återansluter för update check. Utöka med varje unik workbook, båda faser, custom-data och väder manuellt. | PWA-03; D: full motor-/fasmatris saknas | E/Enhet |
-| OFF-04 / P0 | K version.js/release-cache; H 7d723e7/cdf6a3f. | Ny release upptäcks/installas/aktiveras; gammalt shell aktivt tills bytet; version marker blockerar inte kalkylatorstart. | PWA-04/05, INIT-02; B | E |
-| OFF-05 / P0 | K multi-tab activation; H 725dc72. | Tvångsuppdatering flyttar alla öppna flikar till samma release; vänta på faktisk reload före assertion. | PWA-06; B | E |
-| OFF-06 / P0 | K atomisk installation. | Avbruten/misslyckad ny release lämnar föregående fungerande offline-snapshot användbar. | PWA-07; B för injicerat fel | E |
-| OFF-07 / P0 | K cache repair. | Saknad fil repareras endast när publicerad releaseversion matchar worker-/cacheversionen; vid mismatch krävs appuppdatering och inga nya bytes skrivs i den gamla cachen. | PWA-08/09; releaseguard uppdaterad | E |
-| OFF-08 / P1 | K isLocalDevelopmentHost; H 2c95d5d. | Endast avsedd utvecklingsport identifieras som Live Server; normal server behåller offline/uppdateringsbeteende. | REG-01; B | U/I |
-| OFF-09 / P0 | G install iPad; F verklig lagring/livscykel. | Safari→Add to Home Screen, full stängning, flygplansläge, kallstart, uppdatering och ny kallstart på fysisk iPad mini. Anteckna iPadOS/version och datarelease. | —; M; Chromium-SW-test ersätter inte detta | Enhet |
-| OFF-10 / P1 | K persistent storage UI; F eviction. | Nekad persistens, quota, cache raderad delvis och avbruten installation ger korrekt beredskapsstatus/återhämtning. | PWA-02/07/08 delvis; D | I/Enhet |
+**OFF-01 / P0**
+- **Krav, källa och risk:** G Offline readiness; K sw asset list.
+- **Scenario och förväntat utfall:** Alla filer för aktuell release installeras, inte bara HTML. Importer och C56X-loaderfiler ingår i offline-listan.
+- **Testkoppling / täckning:** PWA-01/03, SRC-02; B
+- **Föreslagen nivå:** Kt + E
+
+**OFF-02 / P0**
+- **Krav, källa och risk:** G retry; K offline status.
+- **Scenario och förväntat utfall:** Workbook-download misslyckas → ej ready; retry efter återanslutning hämtar data och initiering fungerar.
+- **Testkoppling / täckning:** PWA-02; B
+- **Föreslagen nivå:** E
+
+**OFF-03 / P0**
+- **Krav, källa och risk:** G offline calculations.
+- **Scenario och förväntat utfall:** Installerad app startar offline och återansluter för update check. Utöka med varje unik workbook, båda faser, custom-data och väder manuellt.
+- **Testkoppling / täckning:** PWA-03; D: full motor-/fasmatris saknas
+- **Föreslagen nivå:** E/Enhet
+
+**OFF-04 / P0**
+- **Krav, källa och risk:** K version.js/release-cache; H 7d723e7/cdf6a3f.
+- **Scenario och förväntat utfall:** Ny release upptäcks/installas/aktiveras; gammalt shell aktivt tills bytet; version marker blockerar inte kalkylatorstart.
+- **Testkoppling / täckning:** PWA-04/05, INIT-02; B
+- **Föreslagen nivå:** E
+
+**OFF-05 / P0**
+- **Krav, källa och risk:** K multi-tab activation; H 725dc72.
+- **Scenario och förväntat utfall:** Tvångsuppdatering flyttar alla öppna flikar till samma release; vänta på faktisk reload före assertion.
+- **Testkoppling / täckning:** PWA-06; B
+- **Föreslagen nivå:** E
+
+**OFF-06 / P0**
+- **Krav, källa och risk:** K atomisk installation.
+- **Scenario och förväntat utfall:** Avbruten/misslyckad ny release lämnar föregående fungerande offline-snapshot användbar.
+- **Testkoppling / täckning:** PWA-07; B för injicerat fel
+- **Föreslagen nivå:** E
+
+**OFF-07 / P0**
+- **Krav, källa och risk:** K cache repair.
+- **Scenario och förväntat utfall:** Saknad fil repareras endast när publicerad releaseversion matchar worker-/cacheversionen; vid mismatch krävs appuppdatering och inga nya bytes skrivs i den gamla cachen.
+- **Testkoppling / täckning:** PWA-08/09; releaseguard uppdaterad
+- **Föreslagen nivå:** E
+
+**OFF-08 / P1**
+- **Krav, källa och risk:** K isLocalDevelopmentHost; H 2c95d5d.
+- **Scenario och förväntat utfall:** Endast avsedd utvecklingsport identifieras som Live Server; normal server behåller offline/uppdateringsbeteende.
+- **Testkoppling / täckning:** REG-01; B
+- **Föreslagen nivå:** U/I
+
+**OFF-09 / P0**
+- **Krav, källa och risk:** G install iPad; F verklig lagring/livscykel.
+- **Scenario och förväntat utfall:** Safari→Add to Home Screen, full stängning, flygplansläge, kallstart, uppdatering och ny kallstart på fysisk iPad mini. Anteckna iPadOS/version och datarelease.
+- **Testkoppling / täckning:** —; M; Chromium-SW-test ersätter inte detta
+- **Föreslagen nivå:** Enhet
+
+**OFF-10 / P1**
+- **Krav, källa och risk:** K persistent storage UI; F eviction.
+- **Scenario och förväntat utfall:** Nekad persistens, quota, cache raderad delvis och avbruten installation ger korrekt beredskapsstatus/återhämtning.
+- **Testkoppling / täckning:** PWA-02/07/08 delvis; D
+- **Föreslagen nivå:** I/Enhet
+
 
 ## Dispatch – kompletterande täckningsinventering
 
 Följande är en avgränsad granskning av aktuella tester och deras assertioner, inte en fullständig kravmatris eller oberoende prestandaverifiering. B/D/N/M använder samma definitioner som ovan; B gäller bara det uttryckligen angivna urvalet. Testernas namn finns i respektive fil och i Excel-katalogen.
 
-| ID / prio | Scenario | Identifierad testtäckning och begränsning |
-| --- | --- | --- |
-| DSP-01 / P0 | Godkända banor och manuellt val av hel bana eller intersection | [Direkta Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js) och [banval](tests/node/dispatch-runway-selection.spec.js) testar ranking, felande kandidater och att vald hel bana inte ersätts av intersection. D: inte ett oberoende prestandafacit för varje flygplan och bana. |
-| DSP-02 / P0 | Båda landningsfall, prognosvindar och vindbyar | [Direkta Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js), [Dispatch-flöden](tests/dispatch.spec.js) testar separata vindfall, vindbyar och exempel för olika flygplan. D: inte alla kombinationer eller oberoende AFM-verifiering. |
-| DSP-03 / P0 | Ogiltiga indata, obligatoriska destinationer och valfritt Alternate 2 | [Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js), [mass-/RCC-fall](tests/dispatch-schedule.spec.js) och [massgränser](tests/dispatch.spec.js). D: inte alla ogiltiga värden eller flygplan × fält. |
-| DSP-04 / P0 | Endast verifierade värden förs över; äldre svar får inte skriva över dem | [Dispatch-flöden](tests/dispatch.spec.js) testar överföring för tre registreringar, låsning, återställning och fördröjt METAR-svar. D: inte alla samtidighetsordningar eller registreringar. |
-| DSP-05 / P1 | Uppdatera METAR efter ICAO-inmatning; misslyckad hämtning visar manuell reservväg | [Dispatch-flöden](tests/dispatch.spec.js) testar uttrycklig uppdatering, simulerat fel och automatisk omräkning. D: nätverkskällorna simuleras; verkliga tjänster och fysisk iPad omfattas inte. |
-| DSP-06 / P0 | UTC-datum, ETA, tidszonsskifte och TAF-giltighet | [Datum- och TAF-tester](tests/node/dispatch-taf.spec.js), [schematester](tests/dispatch-schedule.spec.js) och [ETA-/TAF-flöden](tests/dispatch.spec.js). D: utvalda datum och prognosformat, inte alla TAF-varianter. |
-| DSP-07 / P1 | Manuellt ändrad ETA behåller värde och manuell markering efter omladdning | [ETA-flödet](tests/dispatch.spec.js) kontrollerar värde, färg, bakgrund, ram och status efter omladdning; en automatisk ETA behåller status. D: inte alla historiska lagringsformat. |
-| DSP-08 / P1 | Clear och presets | [Clear och schema](tests/dispatch-schedule.spec.js), [presetlogik](tests/node/dispatch-presets.spec.js) och [presetflöden](tests/dispatch.spec.js) testar återställning, sparande, inläsning och fel vid lagring. D: inte alla sekvenser och migreringsvarianter. |
-| DSP-09 / P0 | Pågående och överlappande uppdateringar | [Revision och uppdateringsorkestrering](tests/node/dispatch-calculations.spec.js) testar att inaktuella resultat inte publiceras; [Dispatch-flöden](tests/dispatch.spec.js) testar vissa sena svar och flygplansbyten. D: inte uttömmande samtidighet. |
-| DSP-10 / P1 | Fysisk iPad och human factors i Dispatch | M: emulering och automatiserade kontroller ersätter inte granskning av fokus, tangentbord, klick/tryck, läsbarhet och arbetsflöde på en verklig enhet. |
-| DSP-11 / P0 | Databas- och custom-flygplatser blandas i samma Dispatch-plan; custom-källan är tydligt märkt och väder importeras per ICAO | [Custom-airport Dispatch-flöde](tests/custom-airport-dispatch.spec.js): EDDN saknas i databasen, ESSA används från databasen, custom-destinationen märks och stubbad METAR/TAF importeras. B för detta scenario; inte live-provider- eller fysisk-iPad-verifiering. |
-| DSP-12 / P0 | Custom-flygplats får inte återanvända ICAO som redan finns i databasen | [Dubblett-ICAO-test](tests/custom-airport-dispatch.spec.js): ESSA avvisas, fel visas och localStorage förblir oförändrat. B för databas-kollision; normalization/case-varianter är inte separat verifierade. |
+**DSP-01 / P0**
+- **Scenario:** Godkända banor och manuellt val av hel bana eller intersection
+- **Identifierad testtäckning och begränsning:** [Direkta Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js) och [banval](tests/node/dispatch-runway-selection.spec.js) testar ranking, felande kandidater och att vald hel bana inte ersätts av intersection. D: inte ett oberoende prestandafacit för varje flygplan och bana.
+
+**DSP-02 / P0**
+- **Scenario:** Båda landningsfall, prognosvindar och vindbyar
+- **Identifierad testtäckning och begränsning:** [Direkta Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js), [Dispatch-flöden](tests/dispatch.spec.js) testar separata vindfall, vindbyar och exempel för olika flygplan. D: inte alla kombinationer eller oberoende AFM-verifiering.
+
+**DSP-03 / P0**
+- **Scenario:** Ogiltiga indata, obligatoriska destinationer och valfritt Alternate 2
+- **Identifierad testtäckning och begränsning:** [Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js), [mass-/RCC-fall](tests/dispatch-schedule.spec.js) och [massgränser](tests/dispatch.spec.js). D: inte alla ogiltiga värden eller flygplan × fält.
+
+**DSP-04 / P0**
+- **Scenario:** Endast verifierade värden förs över; äldre svar får inte skriva över dem
+- **Identifierad testtäckning och begränsning:** [Dispatch-flöden](tests/dispatch.spec.js) testar överföring för tre registreringar, låsning, återställning och fördröjt METAR-svar. D: inte alla samtidighetsordningar eller registreringar.
+
+**DSP-05 / P1**
+- **Scenario:** Uppdatera METAR efter ICAO-inmatning; misslyckad hämtning visar manuell reservväg
+- **Identifierad testtäckning och begränsning:** [Dispatch-flöden](tests/dispatch.spec.js) testar uttrycklig uppdatering, simulerat fel och automatisk omräkning. D: nätverkskällorna simuleras; verkliga tjänster och fysisk iPad omfattas inte.
+
+**DSP-06 / P0**
+- **Scenario:** UTC-datum, ETA, tidszonsskifte och TAF-giltighet
+- **Identifierad testtäckning och begränsning:** [Datum- och TAF-tester](tests/node/dispatch-taf.spec.js), [schematester](tests/dispatch-schedule.spec.js) och [ETA-/TAF-flöden](tests/dispatch.spec.js). D: utvalda datum och prognosformat, inte alla TAF-varianter.
+
+**DSP-07 / P1**
+- **Scenario:** Manuellt ändrad ETA behåller värde och manuell markering efter omladdning
+- **Identifierad testtäckning och begränsning:** [ETA-flödet](tests/dispatch.spec.js) kontrollerar värde, färg, bakgrund, ram och status efter omladdning; en automatisk ETA behåller status. D: inte alla historiska lagringsformat.
+
+**DSP-08 / P1**
+- **Scenario:** Clear och presets
+- **Identifierad testtäckning och begränsning:** [Clear och schema](tests/dispatch-schedule.spec.js), [presetlogik](tests/node/dispatch-presets.spec.js) och [presetflöden](tests/dispatch.spec.js) testar återställning, sparande, inläsning och fel vid lagring. D: inte alla sekvenser och migreringsvarianter.
+
+**DSP-09 / P0**
+- **Scenario:** Pågående och överlappande uppdateringar
+- **Identifierad testtäckning och begränsning:** [Revision och uppdateringsorkestrering](tests/node/dispatch-calculations.spec.js) testar att inaktuella resultat inte publiceras; [Dispatch-flöden](tests/dispatch.spec.js) testar vissa sena svar och flygplansbyten. D: inte uttömmande samtidighet.
+
+**DSP-10 / P1**
+- **Scenario:** Fysisk iPad och human factors i Dispatch
+- **Identifierad testtäckning och begränsning:** M: emulering och automatiserade kontroller ersätter inte granskning av fokus, tangentbord, klick/tryck, läsbarhet och arbetsflöde på en verklig enhet.
+
+**DSP-11 / P0**
+- **Scenario:** Databas- och custom-flygplatser blandas i samma Dispatch-plan; custom-källan är tydligt märkt och väder importeras per ICAO
+- **Identifierad testtäckning och begränsning:** [Custom-airport Dispatch-flöde](tests/custom-airport-dispatch.spec.js): EDDN saknas i databasen, ESSA används från databasen, custom-destinationen märks och stubbad METAR/TAF importeras. B för detta scenario; inte live-provider- eller fysisk-iPad-verifiering.
+
+**DSP-12 / P0**
+- **Scenario:** Custom-flygplats får inte återanvända ICAO som redan finns i databasen
+- **Identifierad testtäckning och begränsning:** [Dubblett-ICAO-test](tests/custom-airport-dispatch.spec.js): ESSA avvisas, fel visas och localStorage förblir oförändrat. B för databas-kollision; normalization/case-varianter är inte separat verifierade.
+
 
 ## Ytterligare aktuellt regressionstäckningsurval
 
-| ID / prio | Scenario | Identifierad testtäckning och begränsning |
-| --- | --- | --- |
-| LEG-01 / P0 | Start next leg flyttar indata utan att behålla gamla banval | [Next-leg-flöden](tests/next-leg.spec.js) kontrollerar bekräfta/avbryt, massor, RCC, banor, METAR och omladdning för en registrering per flygplansfamilj; samma flygplats samt ogiltiga värden testas separat. D: nätverk simuleras och inte alla inmatningskombinationer omfattas. |
-| REGBASE-01 / P0 | Oförändrade beräkningar ger kända tidigare motorutdata | [Motorregression](tests/engine-regression.spec.js) jämför ett urval för fyra workbook-registreringar och C56X med [motorbaslinjen](tests/references/engine-regression.json). D: en appbaslinje är regressionsbevis, inte ett oberoende AFM-facit eller en fullständig domänverifiering. |
+**LEG-01 / P0**
+- **Scenario:** Start next leg flyttar indata utan att behålla gamla banval
+- **Identifierad testtäckning och begränsning:** [Next-leg-flöden](tests/next-leg.spec.js) kontrollerar bekräfta/avbryt, massor, RCC, banor, METAR och omladdning för en registrering per flygplansfamilj; samma flygplats samt ogiltiga värden testas separat. D: nätverk simuleras och inte alla inmatningskombinationer omfattas.
+
+**REGBASE-01 / P0**
+- **Scenario:** Oförändrade beräkningar ger kända tidigare motorutdata
+- **Identifierad testtäckning och begränsning:** [Motorregression](tests/engine-regression.spec.js) jämför ett urval för fyra workbook-registreringar och C56X med [motorbaslinjen](tests/references/engine-regression.json). D: en appbaslinje är regressionsbevis, inte ett oberoende AFM-facit eller en fullständig domänverifiering.
+
 
 ## 9. Test- och rapportkontrakt
 
-| ID / Prio | Krav, källa och risk | Scenario och förväntat utfall | Testkoppling / täckning | Föreslagen nivå |
-| --- | --- | --- | --- | --- |
-| QA-01 / P1 | K package/config: testlager. | Node-test kör utan HTTP-server/browser; browserprojekt inkluderar inte tests/node. Lint/typecheck och båda sviter är tydligt separerade i CI. | Konfigurationsgranskning och testdiscovery; N för automatiserat metatest, normalt inget sådant nödvändigt | CI-review |
-| QA-02 / P1 | K reporters; TESTING. | Rapport visar projekt, fall, fel, skip och bilagor. Avbruten körning får inte beskrivas som full pass. Kontrollera även artifact-upload vid failure. | Reporter-/workflowkonfiguration; M vid CI-verifiering | CI-review |
-| QA-03 / P1 | K coverage scope/report. | Nya appmoduler inkluderas; ej laddade filer ger noll; observationer slås ihop. Node, SW, sekundära sidor, workbook och statiska C56X-tabeller ingår inte i Chromium-siffran. | COV-01/02; B för helperkontrakt | U/Kt |
-| QA-04 / P1 | H radslut/assetproblem. | Checkout-attribut definierar LF för text och binary/-text där tillämpligt; assetlistans filer finns. Inget återinfört SHA-manifest. | SRC-01/02; B | Kt |
-| QA-05 / P1 | F reproducerbart bevis. | Varje körning registrerar commit + dirty diff, appversion, projekt, miljö, urval och run-id. Separata körningar får inte kombineras till påstådd helsvitspass. | Rapporter finns, ingen automatisk krav-ID-rollup; D | Rapportprocess |
-| QA-06 / P1 | K npm dependency audit; säkerhetsunderhåll av utvecklingsverktyg. | `npm audit` körs mot aktuell lockfil; sårbara transitive paket uppdateras till patchad, kompatibel version. `npm audit --omit=dev` redovisas separat. | 2026-12-06: den exakta `minimatch: 11.0.1`-override-låsningen togs bort; `npm update minimatch` installerade 11.0.10. Både audit-kommandon gav 0 fynd. Därefter `npm test`: katalogkontroll, lint, JSDoc/TypeScript, 52 Node och 171 Chromium passerade. WebKit kördes inte om efter uppdateringen. | CI/security review |
+**QA-01 / P1**
+- **Krav, källa och risk:** K package/config: testlager.
+- **Scenario och förväntat utfall:** Node-test kör utan HTTP-server/browser; browserprojekt inkluderar inte tests/node. Lint/typecheck och båda sviter är tydligt separerade i CI.
+- **Testkoppling / täckning:** Konfigurationsgranskning och testdiscovery; N för automatiserat metatest, normalt inget sådant nödvändigt
+- **Föreslagen nivå:** CI-review
+
+**QA-02 / P1**
+- **Krav, källa och risk:** K reporters; TESTING.
+- **Scenario och förväntat utfall:** Rapport visar projekt, fall, fel, skip och bilagor. Avbruten körning får inte beskrivas som full pass. Kontrollera även artifact-upload vid failure.
+- **Testkoppling / täckning:** Reporter-/workflowkonfiguration; M vid CI-verifiering
+- **Föreslagen nivå:** CI-review
+
+**QA-03 / P1**
+- **Krav, källa och risk:** K coverage scope/report.
+- **Scenario och förväntat utfall:** Nya appmoduler inkluderas; ej laddade filer ger noll; observationer slås ihop. Node, SW, sekundära sidor, workbook och statiska C56X-tabeller ingår inte i Chromium-siffran.
+- **Testkoppling / täckning:** COV-01/02; B för helperkontrakt
+- **Föreslagen nivå:** U/Kt
+
+**QA-04 / P1**
+- **Krav, källa och risk:** H radslut/assetproblem.
+- **Scenario och förväntat utfall:** Checkout-attribut definierar LF för text och binary/-text där tillämpligt; assetlistans filer finns. Inget återinfört SHA-manifest.
+- **Testkoppling / täckning:** SRC-01/02; B
+- **Föreslagen nivå:** Kt
+
+**QA-05 / P1**
+- **Krav, källa och risk:** F reproducerbart bevis.
+- **Scenario och förväntat utfall:** Varje körning registrerar commit + dirty diff, appversion, projekt, miljö, urval och run-id. Separata körningar får inte kombineras till påstådd helsvitspass.
+- **Testkoppling / täckning:** [Full-suite review 2026-12-06](reports/FULL-SUITE-REVIEW-2026-12-06.md) registrerar HEAD, appversion, miljö, kompletta projektresultat, miljögränser och status. Ingen automatisk krav-ID-rollup; D
+- **Föreslagen nivå:** Rapportprocess
+
+**QA-06 / P1**
+- **Krav, källa och risk:** K npm dependency audit; säkerhetsunderhåll av utvecklingsverktyg.
+- **Scenario och förväntat utfall:** `npm audit` körs mot aktuell lockfil; sårbara transitive paket uppdateras till patchad, kompatibel version. `npm audit --omit=dev` redovisas separat.
+- **Testkoppling / täckning:** 2026-12-06 vid HEAD `e78a4c4`: full audit och `--omit=dev` gav 0 fynd. Installerade ESLint 10.16.0, minimatch 11.0.10 och cross-spawn 7.1.2. Katalog, lint, TypeScript, 52 Node, 171 Chromium och 165 iPad-mini/WebKit passerade; 9 avsiktliga WebKit-skip.
+- **Föreslagen nivå:** CI/security review
+
 
 ## Öppna krav- och referensfrågor
 
-Användaren bekräftar att det uppladdade kravunderlaget är godkänt. Punkterna nedan är därför avgränsade frågor om kravtolkning eller verifiering, inte väntande kravägar-godkännanden. Q-04 och Q-06 har stängts och redovisas efter tabellen.
+Användaren bekräftar att det uppladdade kravunderlaget är godkänt. Punkterna nedan är därför avgränsade frågor om kravtolkning eller verifiering, inte väntande kravägar-godkännanden. Q-01, Q-03, Q-04, Q-05, Q-06 och Q-07 är stängda och redovisas efter punkterna.
 
-| ID | Observation | Beslut/bevis som behövs | Berörda krav |
-| --- | --- | --- | --- |
-| Q-01 | METAR-validering avvisar `age > 60`, färgen blir röd vid `age >= 60`. | Dokumentera gränsen konsekvent: exakt 60 minuter kan importeras men visas som stale/röd; äldre rapporter avvisas. Lägg/behåll gränsassertion när teständringar efterfrågas. | METAR-05/06 |
-| Q-02 | Guiden kallar vindriktningen magnetisk; parsern för vidare rapportens grader utan synlig konvertering. | Fastställ vindens och banheadingens referenssystem samt avsedd behandling av variation. Underlaget här räcker inte för ett operativt korrekt numeriskt facit. | METAR-12, CALC-05 |
-| Q-03 | Guiden beskriver två landningsmarkörer för BE20/B190; UI-06 kräver att endast vald flapsmarkör är synlig. | Godkänt guidekrav: visa båda UP/DOWN-markörerna samtidigt för jämförelse. Vald flap styr separat resultat/överskridandekort. Matris-/testbeskrivningen ska följa detta. | UIREQ-05/10 |
-| Q-05 | Guiden säger maxmassökning kontrollerar "speeds"; workbook-vägen i takeoffLimitsOk kontrollerar uttryckligen V1. | Bestäm vilka farter/villkor som ska vara giltiga för alla motorer och vad maxmasskortet faktiskt garanterar. Kontrollera även vindbegränsningens roll. | C56-14/15, CALC-12 |
-| Q-07 | MPS-regeln i kod bevarar alla kalkylatorfält; generell guidetext säger att METAR skriver över manuella vädervärden. | Guideuppdatering: METAR i MPS lämnar samtliga manuella väderfält orörda; användaren ska kontrollera enheter och fälten innan beräkning. | METAR-02/07 |
+**Q-02**
+- **Observation:** Guiden kallar vindriktningen magnetisk; parsern för vidare rapportens grader utan synlig konvertering.
+- **Beslut/bevis som behövs:** Fastställ vindens och banheadingens referenssystem samt avsedd behandling av variation. Underlaget här räcker inte för ett operativt korrekt numeriskt facit. Spåras i [issue #17](https://github.com/uppenberg/Beechcraft-Performance-EFB/issues/17).
+- **Berörda krav:** METAR-12, CALC-05
 
-| Q-08 | PWA-09 accepterar HTTP 200 och cachelagring även efter att testservern bytt release; den jämför inte filinnehållets release med cachen. | Fail-closed beslut: cache-repair får inte blanda releaseversioner. Verifiera att publicerad releaseversion matchar den aktiva cacheversionen före reparation; vid mismatch ska appen visa att uppdatering krävs i stället för att cachelagra bytes. Inget hashkrav återinförs. | OFF-07 |
+**Q-08**
+- **Observation:** PWA-09 accepterar HTTP 200 och cachelagring även efter att testservern bytt release; den jämför inte filinnehållets release med cachen.
+- **Beslut/bevis som behövs:** Fail-closed beslut: cache-repair får inte blanda releaseversioner. Verifiera att publicerad releaseversion matchar den aktiva cacheversionen före reparation; vid mismatch ska appen visa att uppdatering krävs i stället för att cachelagra bytes. Inget hashkrav återinförs.
+- **Berörda krav:** OFF-07
+
 
 ## Stängda punkter
 
-| ID | Beslut/åtgärd | Evidens |
-| --- | --- | --- |
-| Q-04 | Figure 4-44-fixturens granskningsstatus uppdaterad till `SOURCE_VERIFIED_PER_AFM_VERIFICATION_REPORT`; metadata hänvisar nu till full visuell avstämning av runtime-datasetet. Utvecklaren ansvarar fortsatt för att källkopian är aktuell och tillämplig. | [Fixtur](tests/references/c56x-afm-figure-4-44.json), [AFM-verifieringsrapport](reports/AFM-C56X-VERIFICATION-2026-12-03.md) |
-| Q-06 | Common Pitfalls anger nu att typbyte kan ske mellan BE20, B190 och C56X och uppmanar till kontroll av registrering och setup efter bytet. | [User Guide](index.html#help-pitfalls) |
+**Q-01**
+- **Beslut/åtgärd:** METAR vid exakt 60 minuters ålder accepteras men får röd stale-markering; rapporter äldre än 60 minuter avvisas.
+- **Evidens:** validateMetar använder ageMinutes > 60 i [results-ui.js](js/results-ui.js); valideringstestet kontrollerar exakt 60 och 61 minuter i [metar.spec.js](tests/metar.spec.js). Teständringen är dokumenterad; testet är inte markerat som kört här.
+
+**Q-03**
+- **Beslut/åtgärd:** As designed: landningsvisualiseringen visar bara vald flapsinställnings markör. Jämförelse av UP/DOWN-resultat görs i nödreturkortet; guiden och UIREQ-05 är uppdaterade till den avsedda skillnaden.
+- **Evidens:** [UI-06](tests/ui-feature-coverage.spec.js), [User Guide](index.html#help-runway)
+
+**Q-04**
+- **Beslut/åtgärd:** Figure 4-44-fixturens granskningsstatus uppdaterad till `SOURCE_VERIFIED_PER_AFM_VERIFICATION_REPORT`; metadata hänvisar nu till full visuell avstämning av runtime-datasetet. Utvecklaren ansvarar fortsatt för att källkopian är aktuell och tillämplig.
+- **Evidens:** [Fixtur](tests/references/c56x-afm-figure-4-44.json), [AFM-verifieringsrapport](reports/AFM-C56X-VERIFICATION-2026-12-03.md)
+
+**Q-05**
+- **Beslut/åtgärd:** As designed enligt användarens precisering: maxmassökningen kräver ett gemensamt giltigt V1-värde, beräknad TOR/TOD/ASD får inte överskrida respektive deklarerad TORA/TODA/ASDA, kontaminationskontrollen ska godkännas och climb-gradientvillkoret ska klaras.
+- **Evidens:** [takeoffLimitsOk](js/c56x-ui.js:19) och tillhörande beräknings-/checklistaflöde. Detta dokumenterar avsedd logik; det är inte ett självständigt påstående om full EASA PC-A-efterlevnad.
+
+**Q-06**
+- **Beslut/åtgärd:** Common Pitfalls anger nu att typbyte kan ske mellan BE20, B190 och C56X och uppmanar till kontroll av registrering och setup efter bytet.
+- **Evidens:** [User Guide](index.html#help-pitfalls)
+
+**Q-07**
+- **Beslut/åtgärd:** Stängd tidigare: METAR-guiden skiljer mellan KT-import (stödda väderfält skrivs över) och MPS (alla väderfält lämnas orörda); användaren instrueras att kontrollera enheter och värden.
+- **Evidens:** [User Guide](index.html#help-metar), [MPS preservation test](tests/metar.spec.js), [parser unit test](tests/metar.spec.js)
+
 
 ## Hur urvalet motiveras av historiken
 
 Historiken används för att välja regressionsfall, inte som bevis för att ett test passerar. För commits utan beskrivande titel görs ingen funktionstolkning enbart utifrån commitmeddelandet.
 
-| Historik | Risk som ska hållas under test | Koppling |
-| --- | --- | --- |
-| `bd3f106`, `53e12f8` samt sessionens RWY-formatproblem | Ledande nollor/numeriska typer, strikt men korrekt datakontrakt, inget återinfört källhashkrav | APT-08–12 |
-| `7d723e7`, `cdf6a3f` | Versionerad assetlista och atomiska installationer, användbar gammal release vid fel | OFF-01/04/06/07 |
-| `2c95d5d` | Fel utvecklingsidentifiering och utebliven C56X-landningsuppdatering efter flygplatsbyte | OFF-08, APT-07 |
-| `4d37d37` | OEI-varning kvar från gammal bana och övergående tom registrering | APT-06, INIT-04 |
-| `7e0f97e`, `5965021` | Delad METAR-parsning, enhetsblandning, återställning och svar i fel ordning | METAR-01–09, INIT-05 |
-| `36f29c7` | Moduluppdelning/delegerade actions tappar handlers eller offline-importer | UIREQ-06, OFF-01 |
-| `9c731dc`, `41f310f` | Missvisande coverage och plattformsberoende filformat | QA-03/04 |
-| `725dc72`, `6173774`, `8ed7035` | Tester läser före reload eller blockeras av update-dialog | OFF-05, QA-02; synkronisering ska följa observerat tillstånd |
+**`bd3f106`, `53e12f8` samt sessionens RWY-formatproblem**
+- **Risk som ska hållas under test:** Ledande nollor/numeriska typer, strikt men korrekt datakontrakt, inget återinfört källhashkrav
+- **Koppling:** APT-08–12
+
+**`7d723e7`, `cdf6a3f`**
+- **Risk som ska hållas under test:** Versionerad assetlista och atomiska installationer, användbar gammal release vid fel
+- **Koppling:** OFF-01/04/06/07
+
+**`2c95d5d`**
+- **Risk som ska hållas under test:** Fel utvecklingsidentifiering och utebliven C56X-landningsuppdatering efter flygplatsbyte
+- **Koppling:** OFF-08, APT-07
+
+**`4d37d37`**
+- **Risk som ska hållas under test:** OEI-varning kvar från gammal bana och övergående tom registrering
+- **Koppling:** APT-06, INIT-04
+
+**`7e0f97e`, `5965021`**
+- **Risk som ska hållas under test:** Delad METAR-parsning, enhetsblandning, återställning och svar i fel ordning
+- **Koppling:** METAR-01–09, INIT-05
+
+**`36f29c7`**
+- **Risk som ska hållas under test:** Moduluppdelning/delegerade actions tappar handlers eller offline-importer
+- **Koppling:** UIREQ-06, OFF-01
+
+**`9c731dc`, `41f310f`**
+- **Risk som ska hållas under test:** Missvisande coverage och plattformsberoende filformat
+- **Koppling:** QA-03/04
+
+**`725dc72`, `6173774`, `8ed7035`**
+- **Risk som ska hållas under test:** Tester läser före reload eller blockeras av update-dialog
+- **Koppling:** OFF-05, QA-02; synkronisering ska följa observerat tillstånd
+
 
 ## Referens- och toleransregler för kommande tester
 
@@ -294,13 +859,26 @@ Historiken används för att välja regressionsfall, inte som bevis för att ett
 
 Behåll ett fåtal hela användarresor per typ och de särskilda PWA-livscykelfallen. Lägg nya rena gräns-, parser-, interpolations- och formatfall i Node när befintlig kod kan laddas där utan appändring. Behåll motor-/DOM-/workbookkopplingar som integrationstester. Att ett test kör i browser gör det inte automatiskt till ett end-to-end-test.
 
-| Ordning | Föreslagen leverans | Varför |
-| --- | --- | --- |
-| 1 | Avgör Q-02/04/05 och komplettera C56-14/15, APT-09/10 samt METAR-05. | Felaktigt facit, högsta tillåtna massa, formatförlust och tidsgränser har hög konsekvens och tydliga identifierade luckor. |
-| 2 | Oberoende referenser för BE20/B190 och C56X-farter, climb, begränsningsmassa och interpolation; C56-03–06/10–13. | Många nuvarande tester bevisar samband eller regressionsstabilitet, inte numerisk korrekthet mot källa. |
-| 3 | SAVE-07, APT-07, felåterställning och isolering mellan typ/fas; fullständigare unknown-kort. | Täcker övergångar där rätt data annars kan visas för fel kontext. |
-| 4 | Fysisk iPad enligt OFF-09/UIREQ-09 och guidefrågor. | Emulering verifierar inte installerad iOS-PWA, native kontroller eller faktisk lagringslivscykel. |
-| 5 | Stabil krav-ID-märkning och rapportkoppling. | Gör ändringspåverkan och kvarvarande luckor synliga utan att duplicera assertions. |
+**1**
+- **Föreslagen leverans:** Avgör Q-02/05 och komplettera C56-14/15, APT-09/10 samt METAR-05.
+- **Varför:** Felaktigt facit, högsta tillåtna massa, formatförlust och tidsgränser har hög konsekvens och tydliga identifierade luckor.
+
+**2**
+- **Föreslagen leverans:** Oberoende referenser för BE20/B190 och C56X-farter, climb, begränsningsmassa och interpolation; C56-03–06/10–13.
+- **Varför:** Många nuvarande tester bevisar samband eller regressionsstabilitet, inte numerisk korrekthet mot källa.
+
+**3**
+- **Föreslagen leverans:** SAVE-07, APT-07, felåterställning och isolering mellan typ/fas; fullständigare unknown-kort.
+- **Varför:** Täcker övergångar där rätt data annars kan visas för fel kontext.
+
+**4**
+- **Föreslagen leverans:** Fysisk iPad enligt OFF-09/UIREQ-09 och guidefrågor.
+- **Varför:** Emulering verifierar inte installerad iOS-PWA, native kontroller eller faktisk lagringslivscykel.
+
+**5**
+- **Föreslagen leverans:** Stabil krav-ID-märkning och rapportkoppling.
+- **Varför:** Gör ändringspåverkan och kvarvarande luckor synliga utan att duplicera assertions.
+
 
 Detta är ett urvalsförslag, inte en beslutad releasegrind. Fullt kartesisk kombination av alla UI-fält behövs inte: välj ekvivalensklasser, gränsvärden och riskstyrda par/kombinationer, och behåll uttömmande små sanningstabeller för gränslogik. Ta inte bort ett browserfall bara för att en del av det också täcks av Node.
 
@@ -310,9 +888,15 @@ Matrisen är en versionshanterad hjälpfil. Playwright genererar inte automatisk
 
 Körstatus ska registreras separat för varje krav/test/projekt: **Ej kört, Pass, Fail, Blockerat, Skippat**. För delvis täckta krav får ett grönt test inte automatiskt ge grönt krav. Exempel på en ännu tom körningsrad:
 
-| Krav-ID | Test-ID/projekt | Commit + arbetskopiediff | App/datareferens | Körning/miljö | Resultat | Bevis/avvikelse | Granskare |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| CALC-02 | LIMIT-02 / node | Fylls vid körning | Fylls vid körning | Run-id + Node/OS | Ej kört i denna dokumentuppgift | Rapportlänk fylls vid körning | Ej utsedd |
+**CALC-02**
+- **Test-ID/projekt:** LIMIT-02 / node
+- **Commit + arbetskopiediff:** Fylls vid körning
+- **App/datareferens:** Fylls vid körning
+- **Körning/miljö:** Run-id + Node/OS
+- **Resultat:** Ej kört i denna dokumentuppgift
+- **Bevis/avvikelse:** Rapportlänk fylls vid körning
+- **Granskare:** Ej utsedd
+
 
 Vid den föregående teständringsuppgiften rapporterades 21 passerade Node-fall och 28 passerade Chromium-fall i två ändrade browserfiler. Motsvarande WebKit-start blockerades lokalt av `spawn UNKNOWN`. Det är historisk, begränsad körinformation och ingen helsvits- eller releaseverifiering för denna matris. Hämta aktuellt CI-resultat innan en releasebedömning görs.
 
@@ -325,145 +909,326 @@ Katalogen nedan återger testdeklarationer i den granskade arbetskopian. `${...}
 
 ### INIT – [initialization-and-limits.spec.js](tests/initialization-and-limits.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| INIT-01 | performance stays hidden until the workbook and visible inputs are synchronized | INIT-01 |
-| INIT-02 | version.js is the single release marker and does not block calculator startup | APT-12, OFF-04 |
-| INIT-03 | ${registration}: untouched startup has a consistent engine and visible inputs | INIT-02, INIT-07 |
-| INIT-04 | ${registration}: saved inputs restore to the selected engine | INIT-05, SAVE-04 |
-| INIT-05 | precision decisions and displayed rounding agree at runway limits | CALC-03 |
-| INIT-06 | ${registration}: wind cards compare exact values and show rounded values | CALC-04 |
-| INIT-07 | C56X compares actual takeoff and landing distances before rounding their display | CALC-03, UIREQ-01 |
+**INIT-01**
+- **Exakt deklarerad titel:** performance stays hidden until the workbook and visible inputs are synchronized
+- **Krav som hänvisar hit:** INIT-01
+
+**INIT-02**
+- **Exakt deklarerad titel:** version.js is the single release marker and does not block calculator startup
+- **Krav som hänvisar hit:** APT-12, OFF-04
+
+**INIT-03**
+- **Exakt deklarerad titel:** ${registration}: untouched startup has a consistent engine and visible inputs
+- **Krav som hänvisar hit:** INIT-02, INIT-07
+
+**INIT-04**
+- **Exakt deklarerad titel:** ${registration}: saved inputs restore to the selected engine
+- **Krav som hänvisar hit:** INIT-05, SAVE-04
+
+**INIT-05**
+- **Exakt deklarerad titel:** precision decisions and displayed rounding agree at runway limits
+- **Krav som hänvisar hit:** CALC-03
+
+**INIT-06**
+- **Exakt deklarerad titel:** ${registration}: wind cards compare exact values and show rounded values
+- **Krav som hänvisar hit:** CALC-04
+
+**INIT-07**
+- **Exakt deklarerad titel:** C56X compares actual takeoff and landing distances before rounding their display
+- **Krav som hänvisar hit:** CALC-03, UIREQ-01
+
 
 ### FLOW – [browser-flows.spec.js](tests/browser-flows.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| FLOW-01 | UI actions are externalized and delegated without inline event handlers | UIREQ-06 |
-| FLOW-02 | takeoff runway availability checks restore serialized workbook input cells | C56-15, APT-05 |
-| FLOW-03 | ${aircraft.model}: startup, takeoff/landing calculation and runway limits | INIT-07, CALC-09, CALC-10, CALC-12, C56-13, UIREQ-01, UIREQ-03 |
-| FLOW-04 | ${aircraft.model}: workbook calculations cover mass, wind, flaps, anti-ice and all RCC values | CALC-07, CALC-09 |
-| FLOW-05 | ${aircraft.model}: short custom runway flags takeoff and landing exceedances | CALC-12, UIREQ-01 |
-| FLOW-06 | BE20 takeoff and landing inputs and selected airport persist through reload | INIT-05, SAVE-04 |
-| FLOW-07 | BE20 to B190 and C56X model changes require confirmation and load the selected model | INIT-03 |
-| FLOW-08 | custom airports can be created, selected, reused after reload, edited and deleted | SAVE-01, SAVE-02, SAVE-07 |
-| FLOW-09 | missing and invalid fields stay recoverable without unhandled browser errors | INIT-08, INIT-09, CALC-11, APT-01 |
+**FLOW-01**
+- **Exakt deklarerad titel:** UI actions are externalized and delegated without inline event handlers
+- **Krav som hänvisar hit:** UIREQ-06
+
+**FLOW-02**
+- **Exakt deklarerad titel:** takeoff runway availability checks restore serialized workbook input cells
+- **Krav som hänvisar hit:** C56-15, APT-05
+
+**FLOW-03**
+- **Exakt deklarerad titel:** ${aircraft.model}: startup, takeoff/landing calculation and runway limits
+- **Krav som hänvisar hit:** INIT-07, CALC-09, CALC-10, CALC-12, C56-13, UIREQ-01, UIREQ-03
+
+**FLOW-04**
+- **Exakt deklarerad titel:** ${aircraft.model}: workbook calculations cover mass, wind, flaps, anti-ice and all RCC values
+- **Krav som hänvisar hit:** CALC-07, CALC-09
+
+**FLOW-05**
+- **Exakt deklarerad titel:** ${aircraft.model}: short custom runway flags takeoff and landing exceedances
+- **Krav som hänvisar hit:** CALC-12, UIREQ-01
+
+**FLOW-06**
+- **Exakt deklarerad titel:** BE20 takeoff and landing inputs and selected airport persist through reload
+- **Krav som hänvisar hit:** INIT-05, SAVE-04
+
+**FLOW-07**
+- **Exakt deklarerad titel:** BE20 to B190 and C56X model changes require confirmation and load the selected model
+- **Krav som hänvisar hit:** INIT-03
+
+**FLOW-08**
+- **Exakt deklarerad titel:** custom airports can be created, selected, reused after reload, edited and deleted
+- **Krav som hänvisar hit:** SAVE-01, SAVE-02, SAVE-07
+
+**FLOW-09**
+- **Exakt deklarerad titel:** missing and invalid fields stay recoverable without unhandled browser errors
+- **Krav som hänvisar hit:** INIT-08, INIT-09, CALC-11, APT-01
+
 
 ### CAL – [calculations.spec.js](tests/calculations.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| CAL-01 | C56X landing calculations match manually verified Figure 4-44 cells | C56-08 |
-| CAL-02 | C56X algorithm outputs match the approved app-update regression baseline | CALC-10, C56-04 |
-| CAL-03 | C56X takeoff matrix covers wind, weight, flaps, anti-ice, RCC, slope and fluid | C56-01, C56-02, C56-03 |
-| CAL-04 | C56X takeoff distance reacts consistently to mass, headwind, tailwind, RCC and runway slope | CALC-05, C56-01, C56-02 |
-| CAL-05 | C56X landing matrix covers wind, weight, RCC, anti-ice, reversers and runway slope | C56-09, C56-11, C56-12 |
-| CAL-06 | C56X landing factors, wind, mass and runway-limit boundaries are internally consistent | CALC-05, C56-09, C56-10, C56-11 |
-| CAL-07 | runway-limit comparison passes at equality and fails just above the limit | CALC-02 |
-| CAL-08 | C56X calculations reject invalid wind, setup, weather and AFM-out-of-range cases | CALC-11, C56-11 |
+**CAL-01**
+- **Exakt deklarerad titel:** C56X landing calculations match manually verified Figure 4-44 cells
+- **Krav som hänvisar hit:** C56-08
+
+**CAL-02**
+- **Exakt deklarerad titel:** C56X algorithm outputs match the approved app-update regression baseline
+- **Krav som hänvisar hit:** CALC-10, C56-04
+
+**CAL-03**
+- **Exakt deklarerad titel:** C56X takeoff matrix covers wind, weight, flaps, anti-ice, RCC, slope and fluid
+- **Krav som hänvisar hit:** C56-01, C56-02, C56-03
+
+**CAL-04**
+- **Exakt deklarerad titel:** C56X takeoff distance reacts consistently to mass, headwind, tailwind, RCC and runway slope
+- **Krav som hänvisar hit:** CALC-05, C56-01, C56-02
+
+**CAL-05**
+- **Exakt deklarerad titel:** C56X landing matrix covers wind, weight, RCC, anti-ice, reversers and runway slope
+- **Krav som hänvisar hit:** C56-09, C56-11, C56-12
+
+**CAL-06**
+- **Exakt deklarerad titel:** C56X landing factors, wind, mass and runway-limit boundaries are internally consistent
+- **Krav som hänvisar hit:** CALC-05, C56-09, C56-10, C56-11
+
+**CAL-07**
+- **Exakt deklarerad titel:** runway-limit comparison passes at equality and fails just above the limit
+- **Krav som hänvisar hit:** CALC-02
+
+**CAL-08**
+- **Exakt deklarerad titel:** C56X calculations reject invalid wind, setup, weather and AFM-out-of-range cases
+- **Krav som hänvisar hit:** CALC-11, C56-11
+
 
 ### AFM – [afm-landing.spec.js](tests/afm-landing.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| AFM-01 | AFM Figure 4-44: 12 exact table points with a comparison report | C56-07 |
-| AFM-02 | AFM Figure 4-44: visible landing inputs and outputs with screenshots | CALC-05, C56-07, APT-07 |
+**AFM-01**
+- **Exakt deklarerad titel:** AFM Figure 4-44: 12 exact table points with a comparison report
+- **Krav som hänvisar hit:** C56-07
+
+**AFM-02**
+- **Exakt deklarerad titel:** AFM Figure 4-44: visible landing inputs and outputs with screenshots
+- **Krav som hänvisar hit:** CALC-05, C56-07, APT-07
+
 
 ### UI – [ui-feature-coverage.spec.js](tests/ui-feature-coverage.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| UI-01 | workbook formula conversion preserves supported formulas and cached unsupported formulas | CALC-06 |
-| UI-02 | settings, guide navigation, update notice and ForeFlight link work | UIREQ-06, UIREQ-07, UIREQ-10 |
-| UI-03 | ICAO autocomplete supports keyboard selection and runway intersections update the selected record | APT-01, APT-02, APT-07 |
-| UI-04 | METAR runway suggestion can be applied to takeoff and landing | APT-04, METAR-11 |
-| UI-05 | custom-airport validation rejects invalid form values and duplicate runways update in place | SAVE-01, SAVE-02, SAVE-03 |
-| UI-06 | runway status cards, climb and wind cards, and chart markers render their states | CALC-02, CALC-04, CALC-12, C56-05, APT-04, UIREQ-01, UIREQ-02, UIREQ-05 |
-| UI-07 | an unsupported registration gives a recoverable error without switching engines | INIT-04 |
-| UI-08 | ${item.registration}: landing mass warning follows its design limit | UIREQ-04 |
-| UI-09 | ${item.registration}: supported setup and representative inputs persist across reload | INIT-05, INIT-07, CALC-08, C56-02, SAVE-04 |
+**UI-01**
+- **Exakt deklarerad titel:** workbook formula conversion preserves supported formulas and cached unsupported formulas
+- **Krav som hänvisar hit:** CALC-06
+
+**UI-02**
+- **Exakt deklarerad titel:** settings, guide navigation, update notice and ForeFlight link work
+- **Krav som hänvisar hit:** UIREQ-06, UIREQ-07, UIREQ-10
+
+**UI-03**
+- **Exakt deklarerad titel:** ICAO autocomplete supports keyboard selection and runway intersections update the selected record
+- **Krav som hänvisar hit:** APT-01, APT-02, APT-07
+
+**UI-04**
+- **Exakt deklarerad titel:** METAR runway suggestion can be applied to takeoff and landing
+- **Krav som hänvisar hit:** APT-04, METAR-11
+
+**UI-05**
+- **Exakt deklarerad titel:** custom-airport validation rejects invalid form values and duplicate runways update in place
+- **Krav som hänvisar hit:** SAVE-01, SAVE-02, SAVE-03
+
+**UI-06**
+- **Exakt deklarerad titel:** runway status cards, climb and wind cards, and chart markers render their states
+- **Krav som hänvisar hit:** CALC-02, CALC-04, CALC-12, C56-05, APT-04, UIREQ-01, UIREQ-02, UIREQ-05
+
+**UI-07**
+- **Exakt deklarerad titel:** an unsupported registration gives a recoverable error without switching engines
+- **Krav som hänvisar hit:** INIT-04
+
+**UI-08**
+- **Exakt deklarerad titel:** ${item.registration}: landing mass warning follows its design limit
+- **Krav som hänvisar hit:** UIREQ-04
+
+**UI-09**
+- **Exakt deklarerad titel:** ${item.registration}: supported setup and representative inputs persist across reload
+- **Krav som hänvisar hit:** INIT-05, INIT-07, CALC-08, C56-02, SAVE-04
+
 
 ### MET – [metar.spec.js](tests/metar.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| MET-01 | MPS METAR leaves takeoff and landing weather fields unchanged | METAR-02 |
-| MET-02 | KT METAR continues to fill available takeoff and landing weather fields | METAR-01, METAR-07 |
-| MET-03 | shared METAR parser normalizes wind once and keeps MPS out of calculator values | CALC-05, METAR-01, METAR-02, METAR-03 |
-| MET-04 | METAR validation rejects station mismatch, stale observations and invalid timestamps | METAR-04, METAR-05 |
-| MET-05 | runway suggestions handle variable, calm, pure crosswind and reciprocal runway wind | METAR-03, METAR-10 |
-| MET-06 | an invalid fetched METAR leaves manually entered weather unchanged | METAR-04, METAR-07, METAR-09 |
+**MET-01**
+- **Exakt deklarerad titel:** MPS METAR leaves takeoff and landing weather fields unchanged
+- **Krav som hänvisar hit:** METAR-02
+
+**MET-02**
+- **Exakt deklarerad titel:** KT METAR continues to fill available takeoff and landing weather fields
+- **Krav som hänvisar hit:** METAR-01, METAR-07
+
+**MET-03**
+- **Exakt deklarerad titel:** shared METAR parser normalizes wind once and keeps MPS out of calculator values
+- **Krav som hänvisar hit:** CALC-05, METAR-01, METAR-02, METAR-03
+
+**MET-04**
+- **Exakt deklarerad titel:** METAR validation rejects station mismatch, stale observations and invalid timestamps
+- **Krav som hänvisar hit:** METAR-04, METAR-05
+
+**MET-05**
+- **Exakt deklarerad titel:** runway suggestions handle variable, calm, pure crosswind and reciprocal runway wind
+- **Krav som hänvisar hit:** METAR-03, METAR-10
+
+**MET-06**
+- **Exakt deklarerad titel:** an invalid fetched METAR leaves manually entered weather unchanged
+- **Krav som hänvisar hit:** METAR-04, METAR-07, METAR-09
+
 
 ### REG – [recent-code-regressions.spec.js](tests/recent-code-regressions.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| REG-01 | Live Server detection is limited to its development port | OFF-08 |
-| REG-02 | METAR display color follows observation age after render | METAR-06 |
-| REG-03 | transient empty registration restores the saved supported aircraft | INIT-04 |
-| REG-04 | ${registration}: OEI warning follows the selected takeoff runway and clears with the selection | APT-06 |
+**REG-01**
+- **Exakt deklarerad titel:** Live Server detection is limited to its development port
+- **Krav som hänvisar hit:** OFF-08
+
+**REG-02**
+- **Exakt deklarerad titel:** METAR display color follows observation age after render
+- **Krav som hänvisar hit:** METAR-06
+
+**REG-03**
+- **Exakt deklarerad titel:** transient empty registration restores the saved supported aircraft
+- **Krav som hänvisar hit:** INIT-04
+
+**REG-04**
+- **Exakt deklarerad titel:** ${registration}: OEI warning follows the selected takeoff runway and clears with the selection
+- **Krav som hänvisar hit:** APT-06
+
 
 ### STRESS – [stress.spec.js](tests/stress.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| STRESS-01 | malformed saved inputs and METAR do not prevent startup or later input | SAVE-05, METAR-09 |
-| STRESS-02 | rapid tab changes and malformed/extreme numeric input leave the calculator responsive | INIT-09 |
-| STRESS-03 | a corrupt workbook shows a recoverable initialization error and reload succeeds | INIT-06 |
-| STRESS-04 | a late METAR response for the previous airport is ignored | METAR-08 |
-| STRESS-05 | negative wind speeds are rejected on both tabs without changing calculator inputs | INIT-08 |
+**STRESS-01**
+- **Exakt deklarerad titel:** malformed saved inputs and METAR do not prevent startup or later input
+- **Krav som hänvisar hit:** SAVE-05, METAR-09
+
+**STRESS-02**
+- **Exakt deklarerad titel:** rapid tab changes and malformed/extreme numeric input leave the calculator responsive
+- **Krav som hänvisar hit:** INIT-09
+
+**STRESS-03**
+- **Exakt deklarerad titel:** a corrupt workbook shows a recoverable initialization error and reload succeeds
+- **Krav som hänvisar hit:** INIT-06
+
+**STRESS-04**
+- **Exakt deklarerad titel:** a late METAR response for the previous airport is ignored
+- **Krav som hänvisar hit:** METAR-08
+
+**STRESS-05**
+- **Exakt deklarerad titel:** negative wind speeds are rejected on both tabs without changing calculator inputs
+- **Krav som hänvisar hit:** INIT-08
+
 
 ### PWA – [pwa.spec.js](tests/pwa.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| PWA-01 | offline asset installation downloads the complete current release | OFF-01 |
-| PWA-02 | failed workbook download reports failure, enables retry and recovers after reconnecting | OFF-02, OFF-10 |
-| PWA-03 | installed app starts offline and reconnects for update checks | OFF-01, OFF-03 |
-| PWA-04 | service worker update can be detected, installed and activated | OFF-04 |
-| PWA-05 | version.js selects a new cache while the old app shell remains active until update | APT-12, OFF-04 |
-| PWA-06 | a forced update moves other open tabs to the same versioned release | OFF-05 |
-| PWA-07 | a failed update retains the previously usable offline snapshot | OFF-06, OFF-10 |
-| PWA-08 | offline repair downloads a missing file into the selected release cache | OFF-07, OFF-10 |
-| PWA-09 | a missing cached file can be repaired from the current server release | OFF-07 |
+**PWA-01**
+- **Exakt deklarerad titel:** offline asset installation downloads the complete current release
+- **Krav som hänvisar hit:** OFF-01
+
+**PWA-02**
+- **Exakt deklarerad titel:** failed workbook download reports failure, enables retry and recovers after reconnecting
+- **Krav som hänvisar hit:** OFF-02, OFF-10
+
+**PWA-03**
+- **Exakt deklarerad titel:** installed app starts offline and reconnects for update checks
+- **Krav som hänvisar hit:** OFF-01, OFF-03
+
+**PWA-04**
+- **Exakt deklarerad titel:** service worker update can be detected, installed and activated
+- **Krav som hänvisar hit:** OFF-04
+
+**PWA-05**
+- **Exakt deklarerad titel:** version.js selects a new cache while the old app shell remains active until update
+- **Krav som hänvisar hit:** APT-12, OFF-04
+
+**PWA-06**
+- **Exakt deklarerad titel:** a forced update moves other open tabs to the same versioned release
+- **Krav som hänvisar hit:** OFF-05
+
+**PWA-07**
+- **Exakt deklarerad titel:** a failed update retains the previously usable offline snapshot
+- **Krav som hänvisar hit:** OFF-06, OFF-10
+
+**PWA-08**
+- **Exakt deklarerad titel:** offline repair downloads a missing file into the selected release cache
+- **Krav som hänvisar hit:** OFF-07, OFF-10
+
+**PWA-09**
+- **Exakt deklarerad titel:** a missing cached file can be repaired from the current server release
+- **Krav som hänvisar hit:** OFF-07
+
 
 ### IPAD – [ipad-mini.spec.js](tests/ipad-mini.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| IPAD-01 | ${registration}: iPad mini A17 Pro portrait touch and layout | UIREQ-08 |
+**IPAD-01**
+- **Exakt deklarerad titel:** ${registration}: iPad mini A17 Pro portrait touch and layout
+- **Krav som hänvisar hit:** UIREQ-08
+
 
 ### LIMIT – [performance-limits.spec.js](tests/node/performance-limits.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| LIMIT-01 | missing, non-finite and workbook error values cannot become valid numbers | INIT-08, CALC-01 |
-| LIMIT-02 | distance ${distance} against limit 100 uses full precision | CALC-02 |
-| LIMIT-03 | missing actual distance or available distance produces an unknown decision | CALC-02 |
-| LIMIT-04 | wind status: ${label} | CALC-04 |
+**LIMIT-01**
+- **Exakt deklarerad titel:** missing, non-finite and workbook error values cannot become valid numbers
+- **Krav som hänvisar hit:** INIT-08, CALC-01
+
+**LIMIT-02**
+- **Exakt deklarerad titel:** distance ${distance} against limit 100 uses full precision
+- **Krav som hänvisar hit:** CALC-02
+
+**LIMIT-03**
+- **Exakt deklarerad titel:** missing actual distance or available distance produces an unknown decision
+- **Krav som hänvisar hit:** CALC-02
+
+**LIMIT-04**
+- **Exakt deklarerad titel:** wind status: ${label}
+- **Krav som hänvisar hit:** CALC-04
+
 
 ### DATA – [airport-data-validation.spec.js](tests/node/airport-data-validation.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| DATA-01 | airports.json is valid and every runway follows the airport data standard | APT-03, APT-08, APT-11 |
+**DATA-01**
+- **Exakt deklarerad titel:** airports.json is valid and every runway follows the airport data standard
+- **Krav som hänvisar hit:** APT-03, APT-08, APT-11
+
 
 ### SRC – [source-integrity.spec.js](tests/node/source-integrity.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| SRC-01 | offline asset checkout attributes preserve identical bytes across platforms | APT-12, QA-04 |
-| SRC-02 | app modules and their imports are included in the offline asset list | APT-12, OFF-01, QA-04 |
+**SRC-01**
+- **Exakt deklarerad titel:** offline asset checkout attributes preserve identical bytes across platforms
+- **Krav som hänvisar hit:** APT-12, QA-04
+
+**SRC-02**
+- **Exakt deklarerad titel:** app modules and their imports are included in the offline asset list
+- **Krav som hänvisar hit:** APT-12, OFF-01, QA-04
+
 
 ### ACTION – [ui-contract.spec.js](tests/ui-contract.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| ACTION-01 | all declared UI action names resolve to registered handlers | UIREQ-06 |
+**ACTION-01**
+- **Exakt deklarerad titel:** all declared UI action names resolve to registered handlers
+- **Krav som hänvisar hit:** UIREQ-06
+
 
 ### COV – [coverage-report.spec.js](tests/node/coverage-report.spec.js)
 
-| Test-ID | Exakt deklarerad titel | Krav som hänvisar hit |
-| --- | --- | --- |
-| COV-01 | coverage scope includes new app modules and excludes other origins and data | QA-03 |
-| COV-02 | unloaded files report zero coverage and separate observations merge | QA-03 |
+**COV-01**
+- **Exakt deklarerad titel:** coverage scope includes new app modules and excludes other origins and data
+- **Krav som hänvisar hit:** QA-03
+
+**COV-02**
+- **Exakt deklarerad titel:** unloaded files report zero coverage and separate observations merge
+- **Krav som hänvisar hit:** QA-03
+
+
