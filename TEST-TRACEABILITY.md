@@ -91,7 +91,7 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Innehåll och avgränsning:** Körmiljö, rapporter, täckning och begränsningar.
 
 **[AFM: 12 punkter](tests/references/c56x-afm-figure-4-44.json)**
-- **Innehåll och avgränsning:** 56XFM-13, Configuration AA, Figure 4-44, sidor 4-494/495/500/507. Avläst PDF finns inte i repot. Status `VERIFIED`. Exakt jämförelse av distans/VREF/VAPP vid tabellpunkter.
+- **Innehåll och avgränsning:** 56XFM-13, Configuration AA, Figure 4-44, sidor 4-494/495/500/507. Status `VERIFIED`. Exakt jämförelse av distans/VREF/VAPP vid tabellpunkter.
 
 **[Manuellt verifierad tabell](tools/afm-audit/review/landing-distance-level-0ft-20000.verified.json)**
 - **Innehåll och avgränsning:** Märkt `MANUALLY_VERIFIED`: 0 ft, 20 000 lb, plan bana. Testet använder 16 temperaturer × 5 vindar = 80 distansvärden. Metadata `verifiedCellCount: 96` är inte antalet distansassertioner; omfattningen behöver dokumenteras.
@@ -775,12 +775,6 @@ Användaren bekräftar att det uppladdade kravunderlaget är godkänt. Punkterna
 - **Observation:** Guiden kallar vindriktningen magnetisk; parsern för vidare rapportens grader utan synlig konvertering.
 - **Beslut/bevis som behövs:** Fastställ vindens och banheadingens referenssystem samt avsedd behandling av variation. Underlaget här räcker inte för ett operativt korrekt numeriskt facit. Spåras i [issue #17](https://github.com/uppenberg/Beechcraft-Performance-EFB/issues/17).
 - **Berörda krav:** METAR-12, CALC-05
-
-**Q-08**
-- **Observation:** PWA-09 accepterar HTTP 200 och cachelagring även efter att testservern bytt release; den jämför inte filinnehållets release med cachen.
-- **Beslut/bevis som behövs:** Fail-closed beslut: cache-repair får inte blanda releaseversioner. Verifiera att publicerad releaseversion matchar den aktiva cacheversionen före reparation; vid mismatch ska appen visa att uppdatering krävs i stället för att cachelagra bytes. Inget hashkrav återinförs.
-- **Berörda krav:** OFF-07
-
 
 ## Stängda punkter
 

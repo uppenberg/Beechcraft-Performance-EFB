@@ -849,28 +849,28 @@
                         
 <!-- Wind Direction (C6) -->
 <tr style="border-bottom: 1px solid #21262d;">
-    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">Wind Direction:</td>
+    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="to-wind-dir">Wind Direction (°):</label></td>
     <td style="padding: 8px 0;">
         <input type="number" required min="0" max="360" step="any" inputmode="numeric" class="form-control" id="to-wind-dir" data-action-focus="selectText:$element" data-action-input="handleManualWeatherInput:takeoff:windDir:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;">
     </td>
 </tr>
 <!-- Wind Speed (C7) -->
 <tr style="border-bottom: 1px solid #21262d;">
-    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">Wind Spd:</td>
+    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="to-wind-spd">Wind Speed (kt):</label></td>
     <td style="padding: 8px 0;">
         <input type="number" min="0" inputmode="numeric" class="form-control" id="to-wind-spd" data-action-focus="selectText:$element" data-action-input="handleManualWeatherInput:takeoff:windSpeed:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;">
     </td>
 </tr>
 <!-- OAT (C8) -->
 <tr style="border-bottom: 1px solid #21262d;">
-    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">OAT °C:</td>
+    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="to-oat">OAT (°C):</label></td>
     <td style="padding: 8px 0;">
         <input type="number" inputmode="decimal" class="form-control" id="to-oat" data-action-focus="selectText:$element" data-action-input="handleManualWeatherInput:takeoff:oat:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;">
     </td>
 </tr>
 <!-- QNH (C9) -->
 <tr>
-    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">QNH:</td>
+    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="to-qnh">QNH (hPa):</label></td>
     <td style="padding: 8px 0;">
         <input type="number" inputmode="numeric" class="form-control" id="to-qnh" data-action-focus="selectText:$element" data-action-input="handleManualWeatherInput:takeoff:qnh:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;">
     </td>
@@ -1147,19 +1147,19 @@
                         </tr>
                         
                         <tr style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">Wind Direction:</td>
+                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-wind-dir">Wind Direction (°):</label></td>
                             <td style="padding: 8px 0;"><input type="number" required min="0" max="360" step="any" inputmode="numeric" class="form-control" id="ldg-wind-dir" data-action-input="handleManualWeatherInput:landing:windDir:$element" data-action-focus="selectText:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;"></td>
                         </tr>
                         <tr style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">Wind Spd:</td>
+                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-wind-spd">Wind Speed (kt):</label></td>
                             <td style="padding: 8px 0;"><input type="number" min="0" inputmode="numeric" class="form-control" id="ldg-wind-spd" data-action-input="handleManualWeatherInput:landing:windSpeed:$element" data-action-focus="selectText:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;"></td>
                         </tr>
                         <tr style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">OAT °C:</td>
+                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-oat">OAT (°C):</label></td>
                             <td style="padding: 8px 0;"><input type="number" inputmode="decimal" class="form-control" id="ldg-oat" data-action-input="handleManualWeatherInput:landing:oat:$element" data-action-focus="selectText:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;"></td>
                         </tr>
                         <tr>
-                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">QNH:</td>
+                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-qnh">QNH (hPa):</label></td>
                             <td style="padding: 8px 0;"><input type="number" inputmode="numeric" class="form-control" id="ldg-qnh" data-action-input="handleManualWeatherInput:landing:qnh:$element" data-action-focus="selectText:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;"></td>
                         </tr>
                     </table>

@@ -307,17 +307,6 @@ Example:
 The review summary records: latest branch/commit baseline and Yes/No merge-readiness verdict; inventory and traceability disposition; automated and virtual iPad/tablet commands/projects with pass/fail/skip counts; exact AFM/source checks verified and missing; the ranked top five UI risks; build/dependency/security/release-integrity findings relevant to the source commit; open issue drafts awaiting user decision; accepted residual risks with owner/approval; and checks not performed. A named CI/CD artifact and physical-device run are not prerequisites when the pipeline will build the artifact and virtual UI review is complete. “Complete” means every inventory row has evidence or a justified, explicitly unresolved/not-applicable disposition—not that every row passed.
 ### Scenario Matrix
 
-For each relevant behavior, consider the following and explain why a category is not applicable when that affects the risk assessment:
-
-| Area | Questions and examples |
-| --- | --- |
-| Main flow | Does the intended use case work with realistic inputs and an observable result? |
-| Boundaries and inputs | What happens at relevant limits, just below/at/above a threshold, and with empty, zero, invalid, or missing values? Consider units, precision, and rounding where they affect decisions. |
-| Failure and recovery | What happens on relevant dependency failures, timeouts, invalid states, or interrupted operations? Can the user recover, and is previously valid data preserved? |
-| State and ordering | Does the system preserve its invariants through repeated actions, reloads, changed ordering, concurrent responses, or partial failures where relevant? Require idempotency only where the contract specifies it. |
-| Integration and environment | Are checks needed for the UI, storage, aircraft changes, offline/update behavior, accessibility, or a physical iPad? Select the affected environments and aircraft types. |
-| Regression and reference | Does the test protect against a concrete failure? Is the expected result derived from an independent requirement or known source, or only from previous app behavior? |
-
 For performance calculations, state the source, version/page, units, and any tolerance when available. A reviewed output baseline detects changes in app behavior; it is not itself independent AFM verification or operational approval. For user-designated externally verified workbooks, use their fixed final-result expectations as the source oracle and cover each distinct workbook/configuration, especially landing-distance/factor outputs. For C56X, the source-to-copy visual reconciliation and its exact scope are documented in the [AFM verification report](reports/AFM-C56X-VERIFICATION-2026-12-03.md); node/interpolation tests protect calculation behavior but are not themselves transcription evidence. Do not change reference values solely to make a test pass; follow the source and review procedures in this guide.
 
 ### Human Factors Review
@@ -387,18 +376,8 @@ Rätta och verifiera resultat när indata saknas
 - **Klart när:** riktade regressioner bevisar neutralt tillstånd före beräkning, korrekt
   beräkning efter giltig indata och korrekt uppdatering efter ändring/rensning; inga råa
   beräkningsfel visas i gränssnittet.
-
-Dependency-uppdatering — verifierad
-
-- `npm audit` och `npm audit --omit=dev` gav noll fynd. På branch `dispatch_feature`, HEAD
-  `e78a4c4`, passerade katalogsynkronisering, lint, JSDoc/TypeScript, 52 Node-tester,
-  171 Chromium-tester och 165 iPad-mini/WebKit-tester; 9 Chromium-specifika PWA-fall
-  hoppades avsiktligt över i WebKit. Se [full-suite review](reports/FULL-SUITE-REVIEW-2026-12-06.md).
-
-P1 – Gör weather-kontrollerna tillgängliga
-
-- Koppla synliga etiketter och enheter programmatiskt till Wind Direction, Wind Speed,
-  OAT och QNH i Take-off och Landing.
-- **Klart när:** automatiserade tester hittar varje kontroll via sitt tillgängliga namn
-  och enhet, samt manuell tangentbords-/fokusgranskning bekräftar begriplig ordning och
-  återkoppling.
+  
+**Q-08**
+- **Observation:** PWA-09 accepterar HTTP 200 och cachelagring även efter att testservern bytt release; den jämför inte filinnehållets release med cachen.
+- **Beslut/bevis som behövs:** Fail-closed beslut: cache-repair får inte blanda releaseversioner. Verifiera att publicerad releaseversion matchar den aktiva cacheversionen före reparation; vid mismatch ska appen visa att uppdatering krävs i stället för att cachelagra bytes. Inget hashkrav återinförs.
+- **Berörda krav:** OFF-07
