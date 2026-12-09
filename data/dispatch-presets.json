@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "presets": [
+    {
+  "name": "JON11/13",
+  "departure": "ESUP",
+  "destination": "ESPA",
+  "alternate1": "ESNU",
+  "alternate2": "ESNS",
+  "etd": "04:30",
+  "destinationTriptime": "00:35",
+  "alternate1Triptime": "00:30",
+  "alternate2Triptime": "00:30"
+},
+    {
+  "name": "JON12/14",
+  "departure": "ESPA",
+  "destination": "ESUP",
+  "alternate1": "ESNU",
+  "alternate2": "ESNS",
+  "etd": "05:25",
+  "destinationTriptime": "00:35",
+  "alternate1Triptime": "01:00",
+  "alternate2Triptime": "01:00"
+},
+    {
+  "name": "JON201/203",
+  "departure": "ESNU",
+  "destination": "ESNZ",
+  "alternate1": "ESPA",
+  "alternate2": "",
+  "etd": "05:30",
+  "destinationTriptime": "00:50",
+  "alternate1Triptime": "01:20",
+  "alternate2Triptime": "01:00"
+},
+    {
+  "name": "JON202/204",
+  "departure": "ESNZ",
+  "destination": "ESNU",
+  "alternate1": "ESPA",
+  "alternate2": "",
+  "etd": "07:40",
+  "destinationTriptime": "00:50",
+  "alternate1Triptime": "00:30",
+  "alternate2Triptime": "01:00"
+},
+    {
+  "name": "JON31/33/37 - 1",
+  "departure": "ESND",
+  "destination": "ESKM",
+  "alternate1": "ESSA",
+  "alternate2": "ESSB",
+  "etd": "05:55",
+  "destinationTriptime": "00:20",
+  "alternate1Triptime": "01:00",
+  "alternate2Triptime": "01:00"
+},
+    {
+  "name": "JON31/33/37 - 2",
+  "departure": "ESKM",
+  "destination": "ESSA",
+  "alternate1": "ESKN",
+  "alternate2": "ESSB",
+  "etd": "05:55",
+  "destinationTriptime": "00:40",
+  "alternate1Triptime": "00:30",
+  "alternate2Triptime": "00:20"
+},
+    {
+  "name": "JON32/34/38 - 1",
+  "departure": "ESSA",
+  "destination": "ESKM",
+  "alternate1": "ESSA",
+  "alternate2": "ESSB",
+  "etd": "05:45",
+  "destinationTriptime": "00:40",
+  "alternate1Triptime": "01:00",
+  "alternate2Triptime": "01:00"
+},
+    {
+  "name": "JON32/34/38 - 2",
+  "departure": "ESKM",
+  "destination": "ESND",
+  "alternate1": "ESSA",
+  "alternate2": "ESSB",
+  "etd": "07:55",
+  "destinationTriptime": "00:40",
+  "alternate1Triptime": "01:00",
+  "alternate2Triptime": "01:00"
+}
+]
+}

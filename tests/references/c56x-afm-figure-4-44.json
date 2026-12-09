@@ -1,11 +1,11 @@
 {
-  "reviewStatus": "TRANSCRIBED_FROM_SUPPLIED_PDF_PENDING_USER_REVIEW",
+  "reviewStatus": "SOURCE_VERIFIED_PER_AFM_VERIFICATION_REPORT",
   "source": {
     "file": "LD f35_zero.pdf",
     "sha256": "9ad019f3cec5b37a72ee79ce36b5a3fa38bbfa4950df51c957e165ea95c8ff44",
     "document": "56XFM-13, Model 560XL, U.S. Configuration AA",
     "figure": "4-44",
-    "method": "Selected cells and speed headings read visually from the supplied PDF; expected values are not generated from app output. PDF is not bundled."
+    "method": "Selected cells and speed headings reconciled to the supplied PDF as part of the complete runtime dataset verification documented in reports/AFM-C56X-VERIFICATION-2026-12-03.md; expected values are not generated from app output. PDF is not bundled. Developer maintains source currency and intended-configuration applicability."
   },
   "conditions": {
     "flapsDeg": 35,

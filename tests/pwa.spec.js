@@ -80,6 +80,7 @@ test('installed app starts offline and reconnects for update checks', async ({ p
   await page.reload();
   await waitForAppInitialization(page);
   await expect(page.locator('#global-registration')).toHaveValue('SE-RIJ');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await expect(page.locator('#c56x-takeoff-performance')).toBeVisible();
   await expect(page.locator('#c56x-tora-status')).toContainText('Not available');
 

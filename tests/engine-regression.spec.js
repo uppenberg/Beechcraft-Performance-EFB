@@ -15,15 +15,22 @@ function checkOutputs(actual, expected) {
   }
 }
 
-// Exercise every distinct workbook via the normal registration and input controls.
+// Exercise every distinct performance workbook via the normal registration and
+// input controls, and compare the final formula results (including both landing
+// distance outputs) rather than asserting only that the workbook bytes load.
 for (const [registration, massLb, flaps] of [
   ['SE-LTL', 11500, 'APP'], ['SE-KVL', 11500, 'APP'], ['SE-MJU', 11500, 'APP'],
   ['SE-MHU', 15000, 'TAKE'],
 ]) {
-  test(`${registration} workbook matches pre-update engine results`, {
-    annotation: { type: 'catalog-engine', description: registration },
+  test(`${registration} workbook final results, including landing distances, match the reviewed regression baseline`, {
+    annotation: [
+      { type: 'catalog-input', description: `${registration} workbook; EFHK 22R, 11,500/15,000 lb, 200/12 kt, OAT 10 C, QNH 1005, RCC 5, representative phase/flap settings.` },
+      { type: 'catalog-pass', description: 'Every asserted takeoff and landing formula output matches the fixed reviewed regression values, including ldgDistUp and ldgDistDown.' },
+      { type: 'catalog-purpose', description: 'Catch code/import changes that alter calculated workbook results; source-byte identity alone cannot provide this assurance.' },
+    ],
   }, async ({ page }) => {
     await openApp(page, registration);
+    await page.getByRole('button', { name: 'Take-off', exact: true }).click();
     for (const phase of ['to', 'ldg']) {
       if (phase === 'ldg') await page.locator('#landing-tab-button').click();
       await chooseAirport(page, phase, 'EFHK', '22R');
@@ -47,6 +54,8 @@ for (const [registration, massLb, flaps] of [
         .map(key => [key, workbookEngine.getOutputVal(landing.sheetName, landing.outputs[key], false)]);
       return Object.fromEntries([...takeoff, ...arrival]);
     });
+    expect(Object.keys(reference[registration])).toContain('ldgDistUp');
+    expect(Object.keys(reference[registration])).toContain('ldgDistDown');
     checkOutputs(actual, reference[registration]);
   });
 }

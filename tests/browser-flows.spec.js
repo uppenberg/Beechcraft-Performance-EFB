@@ -1,5 +1,11 @@
 const { test, expect } = require('./support/coverage-test');
 test.use({ serviceWorkers: 'block' });
+const dispatchCatalog = (input, pass, purpose, id) => ({ annotation: [
+  { type: 'catalog-input', description: input },
+  { type: 'catalog-pass', description: pass },
+  { type: 'catalog-purpose', description: purpose },
+  ...(id ? [{ type: 'catalog-id', description: id }] : []),
+] });
 const regressionBaseline = require('./references/app-update-regression.json');
 const startupSyncChanges = require('./references/startup-sync-changes.json');
 const regressionReferences = Object.fromEntries(
@@ -51,6 +57,7 @@ test('UI actions are externalized and delegated without inline event handlers', 
 
 test('takeoff runway availability checks restore serialized workbook input cells', async ({ page }) => {
   await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await chooseAirport(page, 'to', 'ESSA', '01L');
   await fillWeather(page, 'to', { direction: '020', speed: '8', oat: '15', qnh: '1013' });
 
@@ -86,9 +93,96 @@ test('takeoff runway availability checks restore serialized workbook input cells
   expect(result.after).toEqual(result.before);
 });
 
+test('independent workbook calculations leave the live workbook unchanged', dispatchCatalog('An active BE20 workbook and a copied workbook with a changed mass.', 'The copy initially matches while changes leave the live workbook unchanged.', 'Verify workbook isolation.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+  await chooseAirport(page, 'to', 'ESSA', '01L');
+  await fillWeather(page, 'to', { direction: '020', speed: '8', oat: '15', qnh: '1013' });
+  const result = await page.evaluate(async () => {
+    const { createIndependentWorkbook } = await import('/js/dispatch-ui.js');
+    const source = BeechcraftApp.state.AppState.hfInstance;
+    const sheet = source.getSheetId('Take-off');
+    const address = { sheet, col: 2, row: 13 };
+    const before = source.getCellSerialized(address);
+    const copy = createIndependentWorkbook(source, HyperFormula);
+    try {
+      const originalValue = copy.getValue('Take-off', 'C14');
+      const originalOutput = copy.getValue('Take-off', 'C35');
+      copy.setValues('Take-off', { C14: 10000 });
+      return {
+        before, originalValue, originalOutput,
+        changed: copy.getValue('Take-off', 'C14'),
+        after: source.getCellSerialized(address),
+        liveOutput: source.getCellValue({ sheet, col: 2, row: 34 }),
+      };
+    } finally { copy.destroy(); }
+  });
+  expect(result.originalValue).toBe(result.before);
+  expect(result.originalOutput).toBe(result.liveOutput);
+  expect(result.changed).toBe(10000);
+  expect(result.after).toBe(result.before);
+});
+
+test('Dispatch displays takeoff runway-distance checks from entered inputs', dispatchCatalog('BE20 Dispatch departure at ESSA with manual runway, weather and take-off setup.', 'The expanded departure result shows takeoff distance checks and does not change Take-off inputs.', 'Verify the pilot-visible Dispatch runway assessment.', 'T-F05B75F4'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+  await chooseAirport(page, 'to', 'ESSA', '01L');
+  await fillWeather(page, 'to', { direction: '020', speed: '8', oat: '15', qnh: '1013' });
+  const liveTor = await readFiniteOutput(page, 'check-tor-val');
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  const departure = page.locator('.dispatch-card').nth(0);
+  await departure.locator('[data-field="icao"]').fill('ESSA');
+  await departure.locator('[data-field="rwcc"]').selectOption('6');
+  await departure.locator('[data-field="mass"]').fill('12500');
+  await departure.locator('[data-field="useManual"]').check();
+  for (const [field, value] of Object.entries({ windDir: '020', windSpeed: '8', oat: '15', qnh: '1013' })) {
+    await departure.locator(`[data-field="${field}"]`).fill(value);
+  }
+  await page.locator('#dispatch-update').click();
+  const summary = page.locator('.dispatch-result-summary').first();
+  await expect(summary).toContainText('Pass');
+  await summary.click();
+  const result = page.locator('.dispatch-result').first();
+  const takeoffDistance = result.locator('.runway-exceedance-card').filter({ hasText: 'Takeoff distance' });
+  await expect(takeoffDistance).toHaveCount(1);
+  await expect(takeoffDistance).toHaveAttribute('data-status', 'green');
+  await expect(takeoffDistance.locator('strong')).toContainText('TOR');
+  await expect(takeoffDistance.locator('strong')).toContainText('TOD');
+  await expect(takeoffDistance.locator('strong')).toContainText('ASD');
+  const dispatchTor = Number((await takeoffDistance.locator('strong').textContent()).match(/TOR ([\d,]+)/)[1].replaceAll(',', ''));
+  expect(dispatchTor).toBeCloseTo(liveTor, 0);
+  await expect(page.locator('#to-airport-icao')).toHaveValue('ESSA');
+});
+
+test('C56X runway evaluation accepts separate inputs without changing the live page', dispatchCatalog('C56X runway and explicit valid and invalid input snapshots.', 'The valid snapshot agrees with the live check and the invalid one fails without page changes.', 'Verify explicit C56X runway inputs.'), async ({ page }) => {
+  await openApp(page, 'SE-RIJ');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+  await chooseAirport(page, 'to', 'EFHK', '22R');
+  await fillWeather(page, 'to', { direction: '220', speed: '8', oat: '10', qnh: '1013' });
+  const result = await page.evaluate(() => {
+    const app = BeechcraftApp;
+    const airport = app.airports.getSelectedAirportRecord('to');
+    const read = (field) => document.getElementById(`to-${field}`).value;
+    const inputs = {
+      windDir: read('wind-dir'), windSpeed: read('wind-spd'), oat: read('oat'), qnh: read('qnh'),
+      mass: read('mass'), flaps: read('flaps'), antiIce: read('anti-ice'), rwcc: read('rwcc'),
+      reversers: read('reversers'), deice: read('deice'),
+    };
+    const live = app.airports.evaluateTakeoffRunwayAvailability(airport);
+    const separate = app.airports.evaluateC56xTakeoffRunwayAvailability(airport, inputs);
+    const invalid = app.airports.evaluateC56xTakeoffRunwayAvailability(airport, { ...inputs, qnh: '' });
+    return { live, separate, invalid, qnhAfter: read('qnh'), selection: app.state.AppState.airportSelection.to.icao };
+  });
+  expect(result.separate).toEqual(result.live);
+  expect(result.invalid.available).toBe(false);
+  expect(result.qnhAfter).toBe('1013');
+  expect(result.selection).toBe('EFHK');
+});
+
 for (const aircraft of aircraftCases) {
   test(`${aircraft.model}: emergency return uses full-runway LDA and validates wind direction`, async ({ page }) => {
     await openApp(page, aircraft.registration);
+    await page.getByRole('button', { name: 'Take-off', exact: true }).click();
     await chooseAirport(page, 'to', 'EFHK', '22R');
     await fillWeather(page, 'to', { direction: '220', speed: '8', oat: '10', qnh: '1013' });
     const status = page.locator('#emergency-return-status');
@@ -178,6 +272,7 @@ for (const aircraft of aircraftCases) {
     await openApp(page, aircraft.registration);
     await expect(page.locator('#airport-selection-error')).not.toContainText('Could not initialize');
 
+    await page.getByRole('button', { name: 'Take-off', exact: true }).click();
     await chooseAirport(page, 'to', inputs.airport, inputs.runway);
     await fillWeather(page, 'to', {
       direction: String(inputs.windDirectionDeg).padStart(3, '0'),
@@ -384,7 +479,7 @@ test('BE20 takeoff and landing inputs and selected airport persist through reloa
 
   await page.reload();
   await waitForAppInitialization(page);
-  await expect(page.locator('#page-landing')).toBeVisible();
+  await expect(page.locator('#page-dispatch')).toBeVisible();
   await expect(page.locator('#to-airport-icao')).toHaveValue('ESSA');
   await expect(page.locator('#to-airport-rwy')).toHaveValue('01L');
   await expect(page.locator('#to-wind-dir')).toHaveValue('20');
@@ -418,6 +513,7 @@ test('BE20 to B190 and C56X model changes require confirmation and load the sele
   await page.locator('.aircraft-change-confirm').click();
   await expect(registration).toHaveValue('SE-MHU');
   await expect(page.locator('#to-mass')).toHaveAttribute('max', '16600');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await expect(page.locator('#to-technique-row')).toBeVisible();
 
   await registration.selectOption('SE-RIJ');
@@ -430,6 +526,7 @@ test('BE20 to B190 and C56X model changes require confirmation and load the sele
   await expect(registration).toHaveValue('SE-RIJ');
   await expect(page.locator('#to-mass')).toHaveAttribute('max', '20000');
   await expect(page.locator('#to-flaps option')).toHaveText(['Flaps 7°', 'Flaps 15°']);
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await expect(page.locator('#c56x-takeoff-performance')).toBeVisible();
 });
 
@@ -482,7 +579,7 @@ test('custom airports can be created, selected, reused after reload, edited and 
   await expect.poll(async () => page.evaluate(() =>
     JSON.parse(localStorage.getItem('custom_airports') || '[]')[0]?.['TORA [m] (C6)']
   )).toBe('600');
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.locator('#custom-airport-list')).toContainText('No custom runways saved yet');
 });
 

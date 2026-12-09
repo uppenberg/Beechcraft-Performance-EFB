@@ -283,7 +283,7 @@ function finishInitialization() {
 }
 
 // 1. Huvudfunktion som kör igång allt i rätt ordning
-export async function init() {
+export async function init({ onWorkbookReady } = {}) {
   try {
     const warningDialog = document.getElementById('aircraft-change-dialog');
     warningDialog?.addEventListener('cancel', cancelAircraftTypeChange);
@@ -349,7 +349,7 @@ export async function init() {
       updateMaxTakeoffMass();
       updateC56xTakeoffFieldLength();
       updateC56xLanding();
-      if (localStorage.getItem('selected_tab') === 'landing') switchTab('landing');
+      if (['dispatch', 'landing'].includes(localStorage.getItem('selected_tab'))) switchTab(localStorage.getItem('selected_tab'));
       ['to', 'ldg'].forEach((prefix) => {
         if (getAirportRows(AppState.airportSelection[prefix].icao).length) {
           fetchMetarForAirport(prefix);
@@ -374,6 +374,7 @@ export async function init() {
 
     // Ladda in Excel och skapa HyperFormula-instansen
     await loadData(selectedRegistration);
+    onWorkbookReady?.(AppState.hfInstance);
     configureTakeoffTechnique(selectedRegistration, true);
     initializeWorkbookInputs(selectedRegistration);
     AppState.globalData.airports = await loadAirportDatabase();
@@ -383,7 +384,7 @@ export async function init() {
     setupEventListeners();
     restorePersistedFormState();
     const savedTab = localStorage.getItem('selected_tab');
-    switchTab(savedTab === 'landing' ? 'landing' : 'takeoff');
+    switchTab(['dispatch', 'landing'].includes(savedTab) ? savedTab : 'takeoff');
     ['to', 'ldg'].forEach((prefix) => {
       if (getAirportRows(AppState.airportSelection[prefix].icao).length) {
         fetchMetarForAirport(prefix);

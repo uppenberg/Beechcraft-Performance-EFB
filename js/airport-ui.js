@@ -12,7 +12,7 @@ import { getRunwayWindComponents, hasRequiredTakeoffInputs, readPerformanceInput
 // Airport selection and runway interaction
 
 export function switchTab(tabName, event) {
-  if (tabName !== 'takeoff' && tabName !== 'landing') return;
+  if (!['dispatch', 'takeoff', 'landing'].includes(tabName)) return;
   localStorage.setItem('selected_tab', tabName);
 
   document.querySelectorAll('.page').forEach(page => {
@@ -56,7 +56,7 @@ export function switchTab(tabName, event) {
   }
 
   const activeButton = event?.currentTarget ||
-    document.querySelectorAll('.tab-btn')[tabName === 'takeoff' ? 0 : 1];
+    document.querySelector(`.tab-btn[data-action-click^="switchTab:${tabName}:"]`);
   if (activeButton) {
     activeButton.classList.add('active');
     activeButton.style.background = '#21262d';
@@ -426,7 +426,12 @@ export function showAirportIcaoSuggestions(value, inputId) {
     option.addEventListener('mousedown', (event) => event.preventDefault());
     option.addEventListener('click', () => {
       hideAirportIcaoSuggestions(inputId);
-      handleAirportIcaoInput(icao, inputId.startsWith('ldg-') ? 'ldg' : 'to');
+      if (inputId.startsWith('dispatch-')) {
+        input.value = icao;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      } else {
+        handleAirportIcaoInput(icao, inputId.startsWith('ldg-') ? 'ldg' : 'to');
+      }
       input.focus();
     });
     suggestions.appendChild(option);
@@ -529,7 +534,7 @@ export function updateTakeoffAirportElevation(airport) {
   return elevation;
 }
 
-function evaluateC56xTakeoffRunwayAvailability(airport) {
+export function evaluateC56xTakeoffRunwayAvailability(airport, inputs) {
   const reasons = [];
   const requiredFields = Object.keys(CELL_MAPPING.airport.inputs).filter((field) =>
     !OPTIONAL_AIRPORT_DATA_FIELDS.includes(field)
@@ -538,7 +543,6 @@ function evaluateC56xTakeoffRunwayAvailability(airport) {
     return { available: false, reasons: ['Airport data incomplete'] };
   }
 
-  const inputs = readPerformanceInputs(document).takeoff;
   const fieldElevationFt = airportCellValue(airport['RWY Elev [ft] (B6)']);
   const runwayHeadingDeg = getRunwayHeading(airport);
   const runwaySlopePercent = airportCellValue(airport['Slope [%](G6)']);
@@ -701,7 +705,7 @@ function readWorkbookRunwayAvailability() {
 }
 
 export function evaluateTakeoffRunwayAvailability(airport) {
-  if (isC56xSelected()) return evaluateC56xTakeoffRunwayAvailability(airport);
+  if (isC56xSelected()) return evaluateC56xTakeoffRunwayAvailability(airport, readPerformanceInputs(document).takeoff);
   if (!AppState.hfInstance) {
     return { available: false, reasons: ['Performance calculator unavailable'] };
   }

@@ -3,7 +3,7 @@ export { exceedsDistanceLimit } from './performance-limits.js';
 import { getAirportRows, suggestRunwayFromMetar, updateRunwaySuggestion } from './airport-ui.js';
 import { AppState, CELL_MAPPING, isC56xSelected } from './app-state.js';
 import { MetarWeather } from './metar-weather.js';
-import { persistFormState, saveMetar } from './workbook-data.js';
+import { metarStorageKey, persistFormState, saveMetar } from './workbook-data.js';
 import { getTakeoffOutput, parseCellRef } from './workbook-adapter.js';
 import { refreshOutputs, updateEngineCellValues } from './workbook-engine.js';
 
@@ -14,6 +14,27 @@ function metarAgeColor(ageMinutes) {
   return ageMinutes >= 60 ? '#f85149'
     : ageMinutes >= 35 ? '#d29922'
       : '#3fb950';
+}
+
+const metarRequestRevision = { to: 0, ldg: 0 };
+
+// A verified transfer must not be overwritten by an earlier asynchronous fetch.
+export function setTransferredMetar(prefix, weather, icao) {
+  metarRequestRevision[prefix] += 1;
+  clearAirportMetar(prefix);
+  const display = document.getElementById(`${prefix}-metar-display`);
+  if (!display) return;
+  delete display.dataset.metarObservedAt;
+  if (weather.metar && Number.isFinite(weather.observedAt)) {
+    display.textContent = weather.metar;
+    display.dataset.metarObservedAt = String(weather.observedAt);
+    const ageMinutes = (Date.now() - weather.observedAt) / 60000;
+    display.style.color = metarAgeColor(ageMinutes);
+    saveMetar(prefix, icao, { text: weather.metar, ageMinutes });
+  } else {
+    localStorage.removeItem(metarStorageKey(prefix, icao));
+  }
+  updateRunwaySuggestion(prefix, '');
 }
 
 function updateMetarColors() {
@@ -240,6 +261,34 @@ export function validateLatestMetar(metarText, expectedIcao) {
   return latestMetar;
 }
 
+// Fetching a report is separate from applying it to either live page.
+export async function fetchMetarForIcao(icaoCode) {
+  if (!/^[A-Z0-9]{4}$/.test(icaoCode)) throw new Error('Invalid ICAO code');
+  const encoded = encodeURIComponent(icaoCode);
+  const sources = [
+    { url: `https://api.met.no/weatherapi/tafmetar/1.0/metar.txt?icao=${encoded}`, name: 'MET Norway', multipleReports: true },
+    { url: `https://metar-proxy.uppenberg1.workers.dev/?icao=${encoded}`, name: 'Cloudflare Worker' },
+    { url: `/api/reports/metar?ids=${encoded}&format=raw`, name: 'Netlify Proxy' },
+  ];
+  const fetchSource = async (source) => {
+    const text = await fetchMetarText(source.url, source.name);
+    const metar = source.multipleReports
+      ? validateLatestMetar(text, icaoCode)
+      : validateMetar(text, icaoCode);
+    return { ...metar, sourceName: source.name };
+  };
+  let lastError;
+  for (const source of sources) {
+    try {
+      return await fetchSource(source);
+    } catch (error) {
+      lastError = error;
+      console.warn(`${source.name} failed:`, error);
+    }
+  }
+  throw lastError;
+}
+
 export function setMetarWeatherStatus(prefix, message) {
   const status = document.getElementById(`${prefix}-metar-weather-status`);
   if (!status) return;
@@ -257,6 +306,7 @@ export function clearAirportMetar(prefix) {
 }
 
 export async function fetchMetarForAirport(prefix, populateWeather = true) {
+  const revision = ++metarRequestRevision[prefix];
   const icaoCode = AppState.airportSelection[prefix].icao;
   const displaySpan = document.getElementById(`${prefix}-metar-display`);
   setMetarWeatherStatus(prefix, '');
@@ -273,35 +323,10 @@ export async function fetchMetarForAirport(prefix, populateWeather = true) {
       displaySpan.style.color = "#8b949e";
     }
 
-    const metNorwayUrl = `https://api.met.no/weatherapi/tafmetar/1.0/metar.txt?icao=${encodeURIComponent(icaoCode)}`;
-    const noaaUrl = `/api/reports/metar?ids=${encodeURIComponent(icaoCode)}&format=raw`;
-    const workerUrl = `https://metar-proxy.uppenberg1.workers.dev/?icao=${encodeURIComponent(icaoCode)}`;
+    const validatedMetar = await fetchMetarForIcao(icaoCode);
+    const { sourceName } = validatedMetar;
 
-    const metarSources = [
-      { url: metNorwayUrl, name: 'MET Norway', multipleReports: true },
-      { url: workerUrl, name: 'Cloudflare Worker' },
-      { url: noaaUrl, name: 'Netlify Proxy' },
-    ];
-    let validatedMetar;
-    let sourceName;
-    let lastError;
-
-    for (const source of metarSources) {
-      try {
-        const metarText = await fetchMetarText(source.url, source.name);
-        validatedMetar = source.multipleReports
-          ? validateLatestMetar(metarText, icaoCode)
-          : validateMetar(metarText, icaoCode);
-        sourceName = source.name;
-        break;
-      } catch (sourceError) {
-        lastError = sourceError;
-        console.warn(`${source.name} failed:`, sourceError);
-      }
-    }
-    if (!validatedMetar) throw lastError;
-
-    if (AppState.airportSelection[prefix].icao !== icaoCode) return;
+    if (revision !== metarRequestRevision[prefix] || AppState.airportSelection[prefix].icao !== icaoCode) return;
     console.info(`METAR hämtad från ${sourceName}.`);
 
     if (displaySpan) {
@@ -316,7 +341,7 @@ export async function fetchMetarForAirport(prefix, populateWeather = true) {
     suggestRunwayFromMetar(validatedMetar.text, prefix);
   } catch (error) {
     console.error("Fel vid hämtning av METAR:", error);
-    if (AppState.airportSelection[prefix].icao !== icaoCode) return;
+    if (revision !== metarRequestRevision[prefix] || AppState.airportSelection[prefix].icao !== icaoCode) return;
     updateRunwaySuggestion(prefix, 'No runway suggestion: METAR could not be retrieved.');
     if (displaySpan && (!displaySpan.textContent || displaySpan.textContent === '-' ||
         displaySpan.textContent === 'Downloading METAR...')) {

@@ -1,0 +1,71 @@
+const { test, expect } = require('@playwright/test');
+const catalog = (input, pass, purpose) => ({ annotation: [
+  { type: 'catalog-input', description: input },
+  { type: 'catalog-pass', description: pass },
+  { type: 'catalog-purpose', description: purpose },
+] });
+
+const now = new Date('2026-01-31T22:00:00Z');
+const taf = 'TAF ESSA 312100Z 3121/0112 18010KT 9999 BKN020 FM010100 27015G25KT 9999 BKN025 TEMPO 0102/0104 32020KT BECMG 0104/0106 25008KT';
+
+test('explicit dispatch dates preserve rollover and reject invalid calendar dates', catalog(
+  'Explicit UTC dates with overnight, year-end and leap-day trip times.',
+  'Arrival dates roll correctly; invalid dates and durations are rejected.',
+  'Prevent clock-only inference of the forecast date.'), async () => {
+  const { resolveDispatchForecastTime, addDispatchDateTime } = await import('../../js/dispatch-core.js');
+  expect(resolveDispatchForecastTime('00:30', '2026-12-03').toISOString()).toBe('2026-12-03T00:30:00.000Z');
+  expect(resolveDispatchForecastTime('08:00', '2026-12-02').toISOString()).toBe('2026-12-02T08:00:00.000Z');
+  expect(resolveDispatchForecastTime('08:00', '2026-02-30')).toBeNull();
+  expect(resolveDispatchForecastTime('08:00', '')).toBeNull();
+  expect(addDispatchDateTime('2026-12-31', '23:30', '01:00')).toEqual({ date: '2027-01-01', time: '00:30' });
+  expect(addDispatchDateTime('2028-02-28', '23:30', '01:00')).toEqual({ date: '2028-02-29', time: '00:30' });
+  expect(addDispatchDateTime('2026-12-02', '23:30', 'bad')).toBeNull();
+});
+
+test('TAF selects prevailing and overlapping change winds across a month boundary', catalog('TAF with FM, TEMPO and BECMG across January and February.', 'The applicable prevailing and temporary winds change at their UTC boundaries.', 'Verify forecast period selection.'), async () => {
+  const { parseTafAtTime } = await import('../../js/dispatch-core.js');
+  const windsAt = (time) => parseTafAtTime(taf, 'ESSA', new Date(time), now).winds.map((wind) => `${wind.source}:${wind.direction}:${wind.speed}:${wind.gust}`);
+  expect(windsAt('2026-02-01T00:30:00Z')).toEqual(['BASE:180:10:10']);
+  expect(windsAt('2026-02-01T01:00:00Z')).toEqual(['FM:270:15:25']);
+  expect(windsAt('2026-02-01T02:30:00Z')).toEqual(['FM:270:15:25', 'TEMPO:320:20:20']);
+  expect(windsAt('2026-02-01T04:30:00Z')).toEqual(['FM:270:15:25', 'BECMG:250:8:8']);
+  expect(windsAt('2026-02-01T06:00:00Z')).toEqual(['BECMG:250:8:8']);
+});
+
+test('TAF includes probability winds and rejects unavailable or unsupported forecasts', catalog('Probability groups, a variable wind, wrong stations, expired periods and MPS winds.', 'Applicable alternatives are retained and unsupported or invalid forecasts do not produce usable weather.', 'Prevent incomplete TAF data being treated as a valid forecast.'), async () => {
+  const { parseTafAtTime } = await import('../../js/dispatch-core.js');
+  const raw = 'TAF ESSA 312100Z 3121/0106 VRB03KT 9999 PROB30 TEMPO 0100/0102 22020G30KT';
+  const result = parseTafAtTime(raw, 'ESSA', new Date('2026-02-01T01:00:00Z'), now);
+  expect(result.winds.map((wind) => wind.source)).toEqual(['BASE', 'PROB']);
+  expect(result.winds[0].variable).toBe(true);
+  expect(() => parseTafAtTime(raw, 'ESGG', new Date('2026-02-01T01:00:00Z'), now)).toThrow('station');
+  expect(() => parseTafAtTime(raw, 'ESSA', new Date('2026-02-01T06:00:00Z'), now)).toThrow('does not cover');
+  expect(() => parseTafAtTime(raw.replace('VRB03KT', '18003MPS'), 'ESSA', new Date('2026-02-01T01:00:00Z'), now)).toThrow('not in knots');
+  expect(() => parseTafAtTime(raw.replace('PROB30 TEMPO', 'INTER'), 'ESSA', new Date('2026-02-01T01:00:00Z'), now)).toThrow('unsupported');
+  expect(() => parseTafAtTime(raw.replace('PROB30 TEMPO', 'PROB50 TEMPO'), 'ESSA', new Date('2026-02-01T01:00:00Z'), now)).toThrow('unsupported');
+});
+
+test('flight times resolve independently on the current UTC day', catalog('ETA times around UTC midnight.', 'Each ETA resolves to today in UTC, including times earlier than the current time.', 'Verify independent forecast-time selection.'), async () => {
+  const { resolveDispatchForecastTime } = await import('../../js/dispatch-core.js');
+  expect(resolveDispatchForecastTime('00:30', now).toISOString()).toBe('2026-01-31T00:30:00.000Z');
+  expect(resolveDispatchForecastTime('23:00', now).toISOString()).toBe('2026-01-31T23:00:00.000Z');
+  expect(resolveDispatchForecastTime('bad', now)).toBeNull();
+});
+
+test('a same-day ETA uses the actual short TAF validity', catalog('At 08:22 UTC on 2 December, select 10:00 for a TAF valid 08:00–15:00.', '10:00 matches the forecast; a time outside its actual period is rejected with the requested time and validity.', 'Prevent valid same-day forecasts being rejected or short forecasts being extended.'), async () => {
+  const { parseTafAtTime, resolveDispatchForecastTime } = await import('../../js/dispatch-core.js');
+  const current = new Date('2026-12-02T08:22:00Z');
+  const target = resolveDispatchForecastTime('10:00', current);
+  expect(target.toISOString()).toBe('2026-12-02T10:00:00.000Z');
+  expect(parseTafAtTime('AMD ESPA 020800Z 0208/0215 18012G25KT 1200 BR BKN002', 'ESPA', target, current).winds[0].direction).toBe(180);
+  expect(() => parseTafAtTime('AMD ESPA 020800Z 0208/0215 18012G25KT 1200 BR BKN002', 'ESPA', resolveDispatchForecastTime('16:00', current), current)).toThrow('2026-12-02 16:00 UTC. Valid 2026-12-02 08:00 UTC to 2026-12-02 15:00 UTC');
+});
+
+test('the most recently issued TAF is used even if an older forecast covers the flight', catalog('Multiple TAF reports for one airport including a later cancellation.', 'The newest issued report is selected and cancellation is rejected.', 'Prevent using a superseded forecast.'), async () => {
+  const { latestTafReport, parseTafAtTime } = await import('../../js/dispatch-core.js');
+  const current = new Date('2026-02-01T10:00:00Z');
+  const reports = 'TAF ESSA 010800Z 0108/0120 02005KT\nTAF ESSA 010900Z 0109/0120 CNL';
+  const newest = latestTafReport(reports, 'ESSA', current);
+  expect(newest).toContain('010900Z');
+  expect(() => parseTafAtTime(newest, 'ESSA', new Date('2026-02-01T12:00:00Z'), current)).toThrow();
+});

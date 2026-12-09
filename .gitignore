@@ -8,11 +8,12 @@
 /reference-drafts/
 /coverage-raw/
 /coverage-report/
-/referencefiles/Citation 560 Excel.pdf
-/referencefiles/Section 7 - Advisory Information.pdf
+/referencefiles/
 /test-results-node/
+/reports/
 GLOSSARY.md
 .gitignore
 outputs/ESNU-C56X-fallback-utkast.pdf
 outputs/esnu-capture.json
 outputs/ESNU-C56X-fallback-utkast.html
+.tmp

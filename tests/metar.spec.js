@@ -1,5 +1,10 @@
 const { test, expect } = require('./support/coverage-test');
 test.use({ serviceWorkers: 'block' });
+const dispatchCatalog = (input, pass, purpose) => ({ annotation: [
+  { type: 'catalog-input', description: input },
+  { type: 'catalog-pass', description: pass },
+  { type: 'catalog-purpose', description: purpose },
+] });
 
 const {
   blockExternalRequests,
@@ -41,6 +46,36 @@ async function stubMetar(page, wind) {
 test.beforeEach(async ({ context, request }) => {
   await setServerMode(request, 'normal');
   await blockExternalRequests(context);
+});
+
+test('fetching a report by ICAO does not change either live page', dispatchCatalog('A valid ESSA report and independent live-page weather.', 'The report is returned without changing live airport or weather fields.', 'Verify METAR retrieval isolation.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await fillWeather(page, 'to', { direction: '090', speed: '7', oat: '3', qnh: '1009' });
+  await page.locator('#landing-tab-button').click();
+  await fillWeather(page, 'ldg', { direction: '180', speed: '6', oat: '4', qnh: '1008' });
+  await stubMetar(page, '02008KT');
+  const result = await page.evaluate(() => BeechcraftApp.results.fetchMetarForIcao('ESSA'));
+  expect(result.text).toContain('ESSA');
+  expect(result.sourceName).toBe('Netlify Proxy');
+  for (const [prefix, values] of [
+    ['to', ['90', '7', '3', '1009']],
+    ['ldg', ['180', '6', '4', '1008']],
+  ]) {
+    for (const [field, value] of ['wind-dir', 'wind-spd', 'oat', 'qnh'].map((field, index) => [field, values[index]])) {
+      await expect(page.locator(`#${prefix}-${field}`)).toHaveValue(value);
+    }
+    await expect(page.locator(`#${prefix}-airport-icao`)).toHaveValue('');
+  }
+});
+
+test('shared METAR lookup uses the same source priority for all pages', dispatchCatalog('Three valid reports with different observation times.', 'The first available source supplies its latest report.', 'Keep Dispatch and flight-page METAR source selection consistent.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.route('https://api.met.no/**', (route) => route.fulfill({ status: 200, body: makeTafmetarReport('ESSA', 25, '02008KT') }));
+  await page.route('https://metar-proxy.uppenberg1.workers.dev/**', (route) => route.fulfill({ status: 200, body: makeTafmetarReport('ESSA', 15, '03008KT') }));
+  await page.route('**/api/reports/metar**', (route) => route.fulfill({ status: 200, body: makeTafmetarReport('ESSA', 5, '04008KT') }));
+  const report = await page.evaluate(() => BeechcraftApp.results.fetchMetarForIcao('ESSA'));
+  expect(report.sourceName).toBe('MET Norway');
+  expect(report.text).toContain('02008KT');
 });
 
 test('MPS METAR leaves takeoff and landing weather fields unchanged', async ({ page }) => {
@@ -161,6 +196,7 @@ test('shared METAR parser normalizes wind once and keeps MPS out of calculator v
 });
 
 test('METAR validation rejects station mismatch, stale observations and invalid timestamps', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
   await openApp(page, 'SE-LTL');
   const result = await page.evaluate(() => {
     const validate = BeechcraftApp.results.validateMetar;
@@ -179,14 +215,16 @@ test('METAR validation rejects station mismatch, stale observations and invalid 
     };
     return {
       fresh: validate(age(10), 'ESSA').text,
+      atLimit: validate(age(60), 'ESSA').text,
       mismatch: capture(() => validate(age(10).replace('ESSA', 'EFHK'), 'ESSA')),
-      stale: capture(() => validate(age(70), 'ESSA')),
+      justOverLimit: capture(() => validate(age(61), 'ESSA')),
       invalidTime: capture(() => validate('METAR ESSA 012460Z 02008KT 15/10 Q1013', 'ESSA')),
     };
   });
   expect(result.fresh).toContain('02008KT');
+  expect(result.atLimit).toContain('02008KT');
   expect(result.mismatch).toContain('does not match ESSA');
-  expect(result.stale).toContain('too old');
+  expect(result.justOverLimit).toContain('too old');
   expect(result.invalidTime).toContain('invalid observation time');
 });
 
@@ -319,6 +357,7 @@ test('stale MET Norway data and an invalid Worker report fall through to Netlify
 
 test('runway suggestions handle variable, calm, pure crosswind and reciprocal runway wind', async ({ page }) => {
   await openApp(page, 'SE-RIJ');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await page.locator('#to-airport-icao').fill('EETN');
   const states = await page.evaluate(() => {
     const suggest = BeechcraftApp.airports.suggestRunwayFromMetar;
@@ -340,6 +379,7 @@ test('runway suggestions handle variable, calm, pure crosswind and reciprocal ru
 
 test('an invalid fetched METAR leaves manually entered weather unchanged', async ({ page }) => {
   await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await page.route('**/api/reports/metar**', (route) => route.fulfill({
     status: 200,
     contentType: 'text/plain',

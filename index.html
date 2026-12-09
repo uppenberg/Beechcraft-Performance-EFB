@@ -191,7 +191,7 @@
                     <button id="open-help-button" class="check-updates-button" type="button" style="margin-top: 8px;">User Guide</button>
                     <label class="custom-airport-toggle" for="custom-airport-checkbox">
                         <input type="checkbox" id="custom-airport-checkbox">
-                        <span>Custom Airport (overrides airport database)</span>
+                        <span>Custom Airport (add to database)</span>
                     </label>
                     <button id="edit-custom-airports-button" class="check-updates-button" type="button" style="margin-top: 8px;" hidden>Edit custom airports</button>
                 </div>
@@ -201,7 +201,7 @@
     <dialog id="custom-airport-dialog" class="custom-airport-dialog" aria-labelledby="custom-airport-title">
         <form id="custom-airport-form" class="custom-airport-form" autocomplete="off">
             <h2 id="custom-airport-title">Custom airports</h2>
-            <p class="custom-airport-hint">While Custom Airport is checked, only the airports below are used. Uncheck it in Settings to return to airport database.</p>
+            <p class="custom-airport-hint">While Custom Airport is checked, saved custom airports are added to the database. Database ICAO codes cannot be used for custom airports.</p>
             <div class="custom-airport-grid">
                 <label>ICAO<input id="ca-icao" maxlength="4" autocapitalize="characters" required pattern="[A-Za-z0-9]{4}"></label>
                 <label>RWY<input id="ca-rwy" maxlength="4" autocapitalize="characters" required></label>
@@ -271,6 +271,7 @@
                 <a href="#help-overview">Overview</a>
                 <a href="#help-reg">Aircraft Registration</a>
                 <a href="#help-settings">Settings &amp; Custom Airports</a>
+                <a href="#help-dispatch">Dispatch</a>
                 <a href="#help-foreflight">ForeFlight Button</a>
                 <a href="#help-takeoff">Take-off Tab</a>
                 <a href="#help-landing">Landing Tab</a>
@@ -287,23 +288,23 @@
 
                 <section id="help-overview">
                     <h3>Overview</h3>
-                    <p>The Jonair Performance EFB is a digital performance tool for <strong>King Air 200 (BE20)</strong>, <strong>Beechcraft 1900C (B190)</strong> and <strong>Cessna Citation 560XL (C56X)</strong>. All calculations are performed locally on the unit using the aircraft's verified performance engine — no data is sent to any server.</p>
-                    <p>The app operates fully offline once installed as a PWA (Progressive Web App). Performance data is based on EASA Performance Class A regulations.</p>
+                    <p>The Jonair Performance EFB is a digital performance tool for <strong>King Air 200 (BE20)</strong>, <strong>Beechcraft 1900C (B190)</strong> and <strong>Cessna Citation 560XL (C56X)</strong>. Performance calculations run locally on the device. When requested, the app contacts weather services for METAR/TAF reports and may download shared Dispatch presets; it does not upload your performance calculations.</p>
+                    <p>After the app and performance data have been cached, calculations can be made offline as long as required airport and runway data is available locally. Live METAR/TAF and shared preset downloads require internet. Performance data is based on EASA Performance Class A regulations.</p>
                     <div class="help-note help-note--warn">
-                        <strong>Before relying on offline calculations:</strong> Open Settings while online and use <em>Check / download offline files</em>. Wait until the status confirms the files are ready, then confirm the app can initialize and calculate. If prompted, use <em>Reload app to retry initialization</em>. METAR and update checks still need internet.
+                        <strong>Before relying on offline calculations:</strong> Open Settings while online and use <em>Check / download offline files</em>. Wait until the status confirms the files are ready, then confirm the app can initialize and calculate. If prompted, use <em>Reload app to retry initialization</em>. Live METAR/TAF and update checks still need internet.
                     </div>
                     <div class="help-note help-note--warn">
                         <strong>How to read results:</strong> When all displayed performance checks are complete and none is red, the app indicates that the selected aircraft and entered conditions meet its calculated performance limits. Make sure the correct aircraft is selected and all required results and inputs are present before relying on the indication.
                     </div>
-                    <p>Your last-used tab, form inputs, airport selections and most recently fetched METARs are saved locally and restored on your next visit.</p>
+                    <p>Your last-used tab, form inputs, airport selections, Dispatch plan and most recently fetched METARs are saved locally and restored on your next visit.</p>
                     <div class="help-note help-note--info">
-                        <strong>&#128225; Internet required for:</strong> Fetching live METAR data and checking for app updates. All performance calculations work without an internet connection.
+                        <strong>&#128225; Internet required for:</strong> Fetching live METAR/TAF data, loading shared Dispatch presets and checking for app updates. Performance calculations work without an internet connection when the required data is available locally.
                     </div>
                 </section>
 
                 <section id="help-reg">
                     <h3>Aircraft Registration</h3>
-                    <p>Located in the top header, the <strong>Reg</strong> dropdown selects which aircraft's performance data is loaded. Each registration has its own performance data except for the B190 and C56X which shares same performance data on all tail numbers.</p>
+                    <p>Located in the top header, the <strong>Reg</strong> dropdown selects which aircraft's performance data is loaded. Each registration has its own performance data except for the B190 and C56X, which share the same performance data across their listed registrations.</p>
                     <table class="help-table">
                         <thead><tr><th>Registration</th><th>Type</th><th>Workbook</th></tr></thead>
                         <tbody>
@@ -329,7 +330,7 @@
                     <ul>
                         <li><strong>Check for app updates</strong> — checks for a new app version. If one is ready, the APP UPDATE section is highlighted. Updates are also checked when the app starts.</li>
                         <li><strong>User Guide</strong> — opens this guide.</li>
-                        <li><strong>Custom Airport</strong> — a checkbox that replaces the built-in airport database with your own runways.</li>
+                        <li><strong>Custom Airport</strong> — adds your saved custom runways alongside the built-in airport database.</li>
                     </ul>
 
                     <h4>Custom Airport</h4>
@@ -338,22 +339,54 @@
                         </div>
                     <dl class="help-dl">
                         <dt>Turning it on</dt>
-                        <dd>Tick <strong>Custom Airport (overrides airport database)</strong>. While it is ticked <strong>only your own runways are used</strong> and the built-in database is ignored. Untick it to return to the built-in database. Your custom runways are kept when you untick it.</dd>
+                        <dd>Tick <strong>Custom Airport</strong> in Settings. Saved custom airports are added to the built-in database, so both types can be used in the same Dispatch plan and on the Take-off and Landing tabs. Untick it to hide custom airports; your saved custom runways are kept.</dd>
 
                         <dt>Edit custom airports</dt>
-                        <dd>The button appears under the checkbox when Custom Airport is on. It opens a form with these fields, which you enter manually: ICAO, RWY, RWY Elev [ft], TORA, TODA, ASDA and LDA [m], Slope [%], RWY HDG [°] and Min climb gradient OEI [%]. The checkbox <strong>Engine out climb path: Turning</strong> sets the climb path to Turning; unticked means Straight. Press <strong>Save runway</strong> to store it. Saving an ICAO + RWY that already exists replaces that runway. Saved runways are listed below the form: <strong>Edit</strong> loads a runway into the form (change it and save again) and <strong>Delete</strong> removes it. The form does not open by itself — press <strong>Edit custom airports</strong>, which appears under the toggle when it is on. One runway is one entry, so enter each runway direction you need separately. Custom airports are used on both the Take-off and Landing tabs.</dd>
+                        <dd>The button appears under the checkbox when Custom Airport is on. Enter ICAO, RWY, RWY Elev [ft], TORA, TODA, ASDA and LDA [m], Slope [%], RWY HDG [°] and Min climb gradient OEI [%]. <strong>Engine out climb path: Turning</strong> sets the path to Turning; unticked means Straight. Press <strong>Save runway</strong>. Each runway is a separate entry, so add each runway direction you need. Saving the same custom ICAO + RWY replaces that runway; another runway for the same custom ICAO is allowed. <strong>An ICAO already present in the built-in database is not allowed:</strong> saving it shows an error and does not save the runway. <strong>Edit</strong> loads a saved runway into the form; <strong>Delete</strong> removes it.</dd>
 
                         <dt>METAR</dt>
-                        <dd>METAR fetching works for custom airports too, as long as the ICAO code is correct (a real 4-letter code that has a METAR). With an invented or wrong code the METAR turns red — enter the weather manually.</dd>
+                        <dd>Custom runway data does not provide weather reports. METAR/TAF is requested by ICAO from the configured weather services, so reports are available only when those services recognize and return data for the code. If a report is unavailable, use the manual weather option where offered and verify weather independently.</dd>
 
                         <dt>How you know it is active</dt>
-                        <dd>A <span style="color:#d29922">CUSTOM</span> badge is shown in the ICAO field on both the Take-off and Landing tabs whenever a custom airport is in use. Always check for it before relying on the numbers.</dd>
+                        <dd>A <span style="color:#d29922">CUSTOM</span> badge appears only beside an ICAO that uses saved custom runway data. Dispatch also labels the corresponding location <strong>Custom airport</strong>. Database airports remain untagged. Check the source label and verify custom runway data before relying on results.</dd>
 
                         <dt>Where the data is stored</dt>
                         <dd>Custom runways and the checkbox state are stored only on this device, in the browser or PWA storage. They are not sent anywhere and are not shared between devices. Installing an app update does not remove them. They are lost if you clear the site data, delete the PWA, or reset Safari website data.</dd>
                     </dl>
                     <div class="help-note help-note--warn">
                         <strong>&#9888;&#65039; Verify custom data:</strong> The performance calculations trust the values you enter. Double-check elevation, slope, runway heading and declared distances against the current AIP.
+                    </div>
+                </section>
+
+                <section id="help-dispatch">
+                    <h3>Dispatch</h3>
+                    <p>Use Dispatch to calculate and review performance for a departure, destination and up to two optional alternates in one plan. It uses the selected aircraft and the available airport/runway data. Dispatch does not replace operational planning, current weather/runway information, or the applicable aircraft manual and procedures.</p>
+
+                    <h4>Build a plan</h4>
+                    <dl class="help-dl">
+                        <dt>Locations and runways</dt>
+                        <dd>Enter an ICAO for Departure, Destination and any alternate. Select a runway, or leave <strong>Auto-select</strong> to let Dispatch choose from the runway data available for that location. When Custom Airport is enabled, database and custom airports can be mixed in one plan. A <strong>Custom airport</strong> label identifies each field using saved custom runway data. Custom airports with an ICAO already in the database cannot be saved.</dd>
+
+                        <dt>UTC schedule</dt>
+                        <dd>Enter the departure date and ETD in UTC. Arrival dates and ETAs are calculated from the schedule and trip time by default; review the calculated values, especially across midnight. An ETA can be entered manually. Confirm every date/time and any schedule warnings before calculating.</dd>
+
+                        <dt>Weather</dt>
+                        <dd>Departure and Destination can use <strong>METAR</strong>, <strong>TAF</strong> or <strong>Manual</strong> weather. Alternate locations use TAF. TAF wind is selected for that location's scheduled time; temperature and QNH come from the latest METAR. Use the weather update buttons to request reports. If a report or required value is unavailable, switch to Manual where available and enter verified values. Live weather requires internet.</dd>
+
+                        <dt>Aircraft setup and mass</dt>
+                        <dd>For each location, review mass, RCC, flap setting and any aircraft-specific anti-ice, reverser, deice-fluid or take-off-technique controls shown. Arrival masses are calculated from the departure mass and schedule by default; verify them against the actual plan. Input limits depend on the selected aircraft.</dd>
+
+                        <dt>Calculate and review</dt>
+                        <dd>Press <strong>Update Dispatch calculations</strong>. Review the status and every location result, including runway selection, weather source, probable-wind and no-wind cases where shown, distances and applicable limits. A passing indication means only that the displayed checks passed for the entered data; it does not validate custom data or replace independent verification.</dd>
+
+                        <dt>Verify and transfer</dt>
+                        <dd><strong>Dispatch Calculations Verified</strong> is available only when required locations pass. Press it to transfer the departure to Take-off and the selected landing location to Landing. Dispatch inputs and preset controls are locked after verification. Press the verified button again to unlock and revise the plan. If more than one landing location is available, choose the intended location in the Landing tab before using its values.</dd>
+
+                        <dt>Presets</dt>
+                        <dd>Search and select a preset to load its locations and schedule. <strong>LOCAL</strong> presets are stored on this device and can be edited or deleted. <strong>CENTRAL</strong> presets are shared and read-only. Saving or loading shared presets requires the central preset source to be available. Clear Preset resets the current plan; review all fields before calculating.</dd>
+                    </dl>
+                    <div class="help-note help-note--warn">
+                        <strong>&#9888;&#65039; Before transfer:</strong> Confirm aircraft registration, each ICAO and runway, UTC dates/times, weather source and values, masses, RCC and configuration. Dispatch uses the runway data in the selected source; a Custom airport label means that data was entered manually and must be independently checked.
                     </div>
                 </section>
 
@@ -374,7 +407,7 @@
                     <h4>Airport &amp; Weather Card</h4>
                     <dl class="help-dl">
                         <dt>ICAO</dt>
-                        <dd>Type the 4-letter ICAO code of the departure airport. An autocomplete list appears — only airports in the built-in database are available. Press Enter or tap a suggestion to confirm.</dd>
+                        <dd>Type the 4-character ICAO code of the departure airport. An autocomplete list appears for available airports. When Custom Airport is enabled, saved custom airports are available alongside the built-in database. Press Enter or tap a suggestion to confirm.</dd>
 
                         <dt>RWY</dt>
                         <dd>Select the intended take-off runway from the dropdown. Only runways with performance data for the selected airport are shown.</dd>
@@ -389,8 +422,8 @@
                         <dd>Displays the most recently fetched METAR. Colour coding:
                             <ul>
                                 <li><span style="color:#3fb950">Green</span> — less than 35 minutes old</li>
-                                <li><span style="color:#d29922">Amber</span> — 35–60 minutes old (use with caution)</li>
-                                <li><span style="color:#f85149">Red</span> — unavailable or older than 60 minutes</li>
+                                <li><span style="color:#d29922">Amber</span> — 35 minutes up to (but not including) 60 minutes old (use with caution)</li>
+                                <li><span style="color:#f85149">Red</span> — unavailable or 60 minutes old and beyond</li>
                             </ul>
                             When a valid METAR with wind in kt loads, Wind Direction, Wind Spd, OAT and QNH are filled automatically. If wind is reported in m/s, the weather fields are left unchanged; enter wind manually in kt. Press <strong>Update</strong> to manually re-fetch.
                         </dd>
@@ -456,7 +489,7 @@
                         <dd><span style="color:#3fb950">Within limits</span> — all of TOR, TOD and ASD fit within the runway. <span style="color:#f85149">Exceeded</span> — at least one limit is breached. Take-off must not proceed. For C56X the text shows how the distance is built, e.g. <em>TKOF 1,633 m (1.11 perf × 1.11 RWCC × 1.00 fluid = 1.23) · Within limits</em>: dry-chart distance × performance factor × RWCC factor × deice-fluid factor.</dd>
 
                         <dt>Climb gradient OEI / Req</dt>
-                        <dd>Calculated OEI climb gradient vs. minimum required (from obstacle / SID data in the airport database). For C56X, the AFM correction for turning climb up to 15° bank is applied only for turning climbs (airport column Engine out climb path = Turning, or missing, shown in amber): take-off mass is multiplied by 1.035 at or below 19,323 lbs; above that, 1.2 percentage points are subtracted from the gradient. Straight-out departures use the chart value unchanged. The card shows which climb path was used. If actual &lt; required, the card turns red — take-off cannot legally proceed. The "Req" field is taken from the airport database (min climb gradient OEI).</dd>
+                        <dd>Calculated OEI climb gradient vs. minimum required (from the selected airport data). For C56X, the AFM correction for turning climb up to 15° bank is applied only for turning climbs (airport column Engine out climb path = Turning, or missing, shown in amber): take-off mass is multiplied by 1.035 at or below 19,323 lbs; above that, 1.2 percentage points are subtracted from the gradient. Straight-out departures use the chart value unchanged. The card shows which climb path was used. If actual &lt; required, the card turns red — take-off cannot legally proceed. The "Req" field is taken from the selected airport data (min climb gradient OEI).</dd>
 
                         <dt>WIND | XW (XWLimit)</dt>
                         <dd>Headwind (+) / tailwind (−), crosswind, and crosswind limit. Red indicates that the crosswind limit is exceeded, tailwind exceeds 10 kt, or the displayed METAR reports wind or gusts above 45 kt. <span style="color:#d29922">Amber</span> indicates tailwind of 10 kt or less. Check the resulting distances.</dd>
@@ -482,7 +515,7 @@
                     <p>Calculates required landing distances under EASA CAT rules.</p>
 
                     <h4>Airport &amp; Weather Card</h4>
-                    <p>Identical fields to the Take-off tab, but for the destination airport and arrival conditions. The landing airport, runway and weather are stored independently from the take-off values. METAR auto-fetch or pressing <strong>Update</strong> overwrites manually entered weather fields; re-enter any manual corrections afterwards.</p>
+                    <p>Identical fields to the Take-off tab, but for the destination airport and arrival conditions. The landing airport, runway and weather are stored independently from the take-off values. The airport search can use database airports and, when enabled, saved custom airports. A METAR with wind in kt fills supported weather fields and replaces earlier manual values; for wind reported in m/s the weather fields are left unchanged, so enter wind manually in kt. Re-enter manual corrections after a successful kt METAR import.</p>
                     <p>After a METAR is fetched, the runway suggestion may show runways ordered by headwind component. Select <strong>Use RWY</strong> to load a suggested runway, then verify it against the actual wind and operational conditions. It is a wind-based aid, not a substitute for runway selection by the pilot.</p>
 
                     <h4>Setup &amp; Mass Card</h4>
@@ -537,14 +570,14 @@
 
                 <section id="help-metar">
                     <h3>METAR &amp; Weather Input</h3>
-                    <p>METARs are fetched automatically when a new airport is selected, and on demand via the <strong>Update</strong> button. </p>
+                    <p>On the Take-off and Landing tabs, METARs are fetched automatically when a new airport is selected and on demand via <strong>Update</strong>. Dispatch also supports TAF forecasts for scheduled arrivals and alternates; see <a href="#help-dispatch">Dispatch</a>. A custom runway entry does not guarantee that weather services provide a report for its ICAO.</p>
                     <div class="help-note help-note--warn">
-                        <strong>&#9888;&#65039; Manual override:</strong> Manually edited weather fields (Wind Direction, Wind Spd, OAT, QNH) will be overwritten by the next METAR fetch. Re-enter them afterwards if needed.
+                        <strong>&#9888;&#65039; Manual override:</strong> A METAR with wind in kt overwrites supported weather fields, including prior manual entries. A report in m/s leaves all weather fields unchanged; enter its wind manually in kt. Check the displayed units and values before relying on them.
                     </div>
                     <ul>
                         <li><strong>Gusts:</strong> Only mean wind speed is extracted. Enter the gust speed manually for a conservative crosswind check.</li>
                         <li><strong>VRB winds:</strong> Treated as 0° direction — assess crosswind manually.</li>
-                        <li><strong>Age limit:</strong> METARs older than 60 minutes are rejected. For actual operations always verify with the latest ATIS/D-ATIS.</li>
+                        <li><strong>Age limit:</strong> METARs older than 60 minutes are rejected. At exactly 60 minutes a report may still populate the fields, but is shown red. For actual operations always verify with the latest ATIS/D-ATIS.</li>
                     </ul>
                     <div class="help-note help-note--warn">
                         <strong>&#9888;&#65039; METAR not working?</strong> Check that the iPad has an internet connection, and that <strong>date and time are correct</strong> (Settings &#x2192; General &#x2192; Date &amp; Time &#x2192; Set Automatically). The METAR age is calculated from the device clock, so a wrong date or time makes a fresh METAR look old and it is rejected.
@@ -558,7 +591,7 @@
                         <li>The <strong>coloured bar</strong> inside the runway shows the worst-case calculated distance as a proportion of the available runway (TORA / LDA).</li>
                         <li><strong>Markers</strong> (take-off only) indicate TOR, TOD and ASD distances to scale. The value is shown in the marker label.</li>
                         <li>The bar turns <span style="color:#f85149">red</span> when any distance exceeds the limit.</li>
-                        <li>Landing shows two markers: amber (flaps UP distance) and green (flaps DOWN distance). For C56X a single marker shows the required (factored) landing distance.</li>
+                        <li>Landing shows the marker for the selected flap setting. For C56X a single marker shows the required (factored) landing distance.</li>
                     </ul>
                     <div class="help-note help-note--info">
                         The visualization is a schematic aid only. Always use the numerical values for operational decisions.
@@ -570,7 +603,8 @@
                     <h3>Saved Data</h3>
                     <p>The app stores your inputs on this device so they are there when you reopen it:</p>
                     <ul>
-                        <li><strong>Airport &amp; Weather</strong> and <strong>Setup &amp; Mass</strong> cards on <em>both</em> the Take-off and Landing tabs: airport, runway, intersection, wind, OAT, QNH, mass, flaps, anti-ice, RWCC, reversers and deice are saved separately for take-off and landing and per aircraft type. A new METAR fetch overwrites manually entered wind, OAT and QNH.</li>
+                        <li><strong>Airport &amp; Weather</strong> and <strong>Setup &amp; Mass</strong> cards on <em>both</em> the Take-off and Landing tabs: airport, runway, intersection, wind, OAT, QNH, mass, flaps, anti-ice, RWCC, reversers and deice are saved separately for take-off and landing and per aircraft type. A METAR with wind in kt overwrites supported manually entered weather fields; an MPS report leaves them unchanged and requires manual wind entry in kt.</li>
+                        <li>Dispatch inputs and verification/lock state are saved locally for the selected aircraft. Local Dispatch presets are stored on this device; central presets are shared and read-only.</li>
                         <li>The last METAR for each airport is kept, and its age is recalculated on restore (so it turns amber/red as time passes).</li>
                         <li>Selected registration, active tab, and custom airports.</li>
                     </ul>
@@ -589,9 +623,9 @@
 
                     <h4>Offline use</h4>
                     <ul>
-                        <li>The first time the app is opened with internet, all app files and performance data are stored on the device. After that <strong>the calculations work without internet</strong>.</li>
+                        <li>Open the app online and use Settings to download/check offline files. Once required performance and airport data is cached, performance calculations can run offline.</li>
                         <li>Open the app once online after installing or updating, before relying on it offline (for example before a flight).</li>
-                        <li>Offline, <strong>METAR fetching does not work</strong>. Enter wind, OAT and QNH manually. The last saved METAR for an airport is still shown with its age.</li>
+                        <li>Offline, live <strong>METAR/TAF fetching and central preset downloads do not work</strong>. Use manual weather where available and the last saved METAR as a reference only. Dispatch alternate locations require TAF, so complete those checks online.</li>
                     </ul>
 
                     <h4>Updates</h4>
@@ -622,7 +656,7 @@
                         <dd>The performance database has not loaded yet, or no valid ICAO/runway combination is selected. Ensure a valid airport and runway are set and wait for results to populate.</dd>
 
                         <dt>METAR shows red immediately</dt>
-                        <dd>Airport not found in NOAA's database, no internet, or the device date/time is wrong. Check the connection and that the iPad date and time are set automatically. Otherwise enter weather values manually.</dd>
+                        <dd>The configured weather service returned no usable report, there is no internet, or the device date/time is wrong. A custom ICAO may have runway data but no weather report. Check the connection and device time; otherwise enter weather manually where that option is available.</dd>
 
                         <dt>V1 shows "–" but other speeds appear</dt>
                         <dd>Mass or conditions may be outside the performance table range. Try reducing mass, or verify that OAT and QNH are within bounds.</dd>
@@ -634,7 +668,7 @@
                         <dd>The minimum OEI climb gradient is empty for this runway. Verify the required gradient manually from the applicable SID or obstacle clearance procedure.</dd>
 
                         <dt>Aircraft type change warning</dt>
-                        <dd>You are switching between BE20 and B190. Confirm only if intentional. The entire workbook is replaced and all previously calculated values change.</dd>
+                        <dd>You are switching between BE20, B190 and C56X. Confirm only if intentional. Aircraft-specific performance data, configuration limits and calculated values change with the selected type; verify the registration and recheck the setup before continuing.</dd>
 
                         <dt>App shows old data after an update</dt>
                         <dd>Settings &#x2192; APP UPDATE &#x2192; Install app update. On iOS, allow the app to reload automatically after updating.</dd>
@@ -651,15 +685,58 @@
 
     <!-- Fliknavigering -->
     <nav id="app-tabs" class="tabs" style="display: flex; gap: 8px; margin-bottom: 16px;">
-        <button class="tab-btn active" data-action-click="switchTab:takeoff:$targetEvent" style="flex: 1; padding: 10px; background: #21262d; color: #fff; border: 1px solid #30363d; border-radius: 6px; font-weight: 600; cursor: pointer;">Take-off</button>
+        <button id="dispatch-tab-button" class="tab-btn active" data-action-click="switchTab:dispatch:$targetEvent" style="flex: 1; padding: 10px; background: #21262d; color: #fff; border: 1px solid #30363d; border-radius: 6px; font-weight: 600; cursor: pointer;">Dispatch</button>
+        <button class="tab-btn" data-action-click="switchTab:takeoff:$targetEvent" style="flex: 1; padding: 10px; background: #161b22; color: #8b949e; border: 1px solid #30363d; border-radius: 6px; font-weight: 600; cursor: pointer;">Take-off</button>
         <button id="landing-tab-button" class="tab-btn" data-action-click="switchTab:landing:$targetEvent" style="flex: 1; padding: 10px; background: #161b22; color: #8b949e; border: 1px solid #30363d; border-radius: 6px; font-weight: 600; cursor: pointer;">Landing</button>
     </nav>
     <p id="airport-selection-error" role="alert" aria-live="assertive" hidden style="margin: 0 0 12px; padding: 8px 10px; color: #ff7b72; background: #3d1414; border: 1px solid #f85149; border-radius: 6px; font-size: 12px;"></p>
 
     <p id="initialization-status" role="status">Loading performance data…</p>
     <main hidden>
+        <section id="page-dispatch" class="page active">
+            <div class="dispatch-buttons">
+                <button type="button" id="dispatch-update">Update Dispatch calculations</button>
+                <button type="button" id="dispatch-verify" aria-pressed="false" disabled>Dispatch Calculations Verified</button>
+            </div>
+            <div class="dispatch-actions">
+                <p id="dispatch-lock-message" role="status" hidden>Dispatch is verified and locked. Press the verified button again to unlock the inputs.</p>
+                <p id="dispatch-status" role="status" aria-live="polite"></p>
+                <p>Verification will replace the current Take-off and Landing inputs with these dispatch values.</p>
+                <p id="dispatch-storage-status" role="alert" hidden></p>
+            </div>
+            <div id="dispatch-results" class="dispatch-results" aria-label="Dispatch calculation results"></div>
+            <section class="card dispatch-presets" aria-labelledby="dispatch-presets-title">
+                <h3 id="dispatch-presets-title">Saved Dispatch presets</h3>
+                <fieldset id="dispatch-preset-controls" aria-label="Dispatch presets">
+                <div class="dispatch-preset-select-row">
+                <div class="dispatch-preset-search">
+                    <input id="dispatch-preset-search" type="text" aria-label="Search presets" placeholder="Search presets" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="dispatch-preset-search-results">
+                    <div id="dispatch-preset-search-results" class="dispatch-preset-search-results" role="listbox" aria-label="Matching presets" hidden></div>
+                </div>
+                <button type="button" id="dispatch-preset-clear">Clear Preset</button>
+                <button type="button" id="dispatch-preset-new">Save Preset</button>
+                <button type="button" id="dispatch-preset-delete" disabled>Delete Preset</button>
+                </div>
+                <p class="dispatch-preset-hint">Local presets can be edited or deleted. Central presets are read-only.</p>
+                <p id="dispatch-preset-error" role="alert" hidden></p>
+                </fieldset>
+            </section>
+            <fieldset id="dispatch-location-fields" aria-label="Dispatch locations">
+                <div id="dispatch-locations" class="dispatch-locations"></div>
+            </fieldset>
+        </section>
+        <dialog id="dispatch-preset-editor" aria-labelledby="dispatch-preset-editor-title">
+            <form id="dispatch-preset-form">
+                <h3 id="dispatch-preset-editor-title">Dispatch preset</h3>
+                <label>Preset name <input id="dispatch-preset-name" name="name" type="text" required></label>
+                <div id="dispatch-preset-airports"></div>
+                <p id="dispatch-preset-editor-error" role="alert" hidden></p>
+                <button type="submit">Save preset</button>
+                <button type="button" id="dispatch-preset-cancel">Cancel</button>
+            </form>
+        </dialog>
         <!-- TAKEOFF-FLIK -->
-        <section id="page-takeoff" class="page active">
+        <section id="page-takeoff" class="page" style="display: none;">
 
             <!-- Engine Out Procedure -->
             <div id="card-engine-out" style="background: #181b22; border: 1px solid #2a2f3d; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
@@ -720,7 +797,6 @@
                 <!-- Airport & Weather Card -->
                 <div class="card" style="flex: 1; background: #181b22; border: 1px solid #2a2f3d; border-radius: 8px; padding: 12px;">
                     <div class="card-title" style="font-size: 12px; font-weight: 600; color: #8b949e; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">Airport & Weather</div>
-                    
                     <table class="sheet-table" style="width: 100%; border-collapse: collapse;">
                         <!-- Airport selection -->
                         <tr style="border-bottom: 1px solid #21262d;">
@@ -773,28 +849,28 @@
                         
 <!-- Wind Direction (C6) -->
 <tr style="border-bottom: 1px solid #21262d;">
-    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">Wind Direction:</td>
+    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="to-wind-dir">Wind Direction (°):</label></td>
     <td style="padding: 8px 0;">
         <input type="number" required min="0" max="360" step="any" inputmode="numeric" class="form-control" id="to-wind-dir" data-action-focus="selectText:$element" data-action-input="handleManualWeatherInput:takeoff:windDir:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;">
     </td>
 </tr>
 <!-- Wind Speed (C7) -->
 <tr style="border-bottom: 1px solid #21262d;">
-    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">Wind Spd:</td>
+    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="to-wind-spd">Wind Speed (kt):</label></td>
     <td style="padding: 8px 0;">
         <input type="number" min="0" inputmode="numeric" class="form-control" id="to-wind-spd" data-action-focus="selectText:$element" data-action-input="handleManualWeatherInput:takeoff:windSpeed:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;">
     </td>
 </tr>
 <!-- OAT (C8) -->
 <tr style="border-bottom: 1px solid #21262d;">
-    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">OAT °C:</td>
+    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="to-oat">OAT (°C):</label></td>
     <td style="padding: 8px 0;">
         <input type="number" inputmode="decimal" class="form-control" id="to-oat" data-action-focus="selectText:$element" data-action-input="handleManualWeatherInput:takeoff:oat:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;">
     </td>
 </tr>
 <!-- QNH (C9) -->
 <tr>
-    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">QNH:</td>
+    <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="to-qnh">QNH (hPa):</label></td>
     <td style="padding: 8px 0;">
         <input type="number" inputmode="numeric" class="form-control" id="to-qnh" data-action-focus="selectText:$element" data-action-input="handleManualWeatherInput:takeoff:qnh:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;">
     </td>
@@ -880,7 +956,7 @@
                             <td style="padding: 10px 0;">
                                 <select class="form-control" id="to-technique" data-action-change="updateEngineCellVal:takeoff:technique:$value" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="Static T/O power">Static T/O power</option>
-                                    <option value="Rolling take off">Rolling take off</option>
+                                    <option value="Rolling take off" selected>Rolling take off</option>
                                 </select>
                             </td>
                         </tr>
@@ -1027,6 +1103,9 @@
                 <!-- Airport & Weather Card (Landing) -->
                 <div class="card" style="flex: 1; background: #181b22; border: 1px solid #2a2f3d; border-radius: 8px; padding: 12px;">
                     <div class="card-title" style="font-size: 12px; font-weight: 600; color: #8b949e; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">Airport & Weather</div>
+                    <fieldset id="landing-dispatch-selection" class="landing-dispatch-selection" hidden>
+                        <div id="landing-dispatch-options"></div>
+                    </fieldset>
                     
                     <table class="sheet-table" style="width: 100%; border-collapse: collapse;">
                         <!-- Airport selection -->
@@ -1068,19 +1147,19 @@
                         </tr>
                         
                         <tr style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">Wind Direction:</td>
+                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-wind-dir">Wind Direction (°):</label></td>
                             <td style="padding: 8px 0;"><input type="number" required min="0" max="360" step="any" inputmode="numeric" class="form-control" id="ldg-wind-dir" data-action-input="handleManualWeatherInput:landing:windDir:$element" data-action-focus="selectText:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;"></td>
                         </tr>
                         <tr style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">Wind Spd:</td>
+                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-wind-spd">Wind Speed (kt):</label></td>
                             <td style="padding: 8px 0;"><input type="number" min="0" inputmode="numeric" class="form-control" id="ldg-wind-spd" data-action-input="handleManualWeatherInput:landing:windSpeed:$element" data-action-focus="selectText:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;"></td>
                         </tr>
                         <tr style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">OAT °C:</td>
+                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-oat">OAT (°C):</label></td>
                             <td style="padding: 8px 0;"><input type="number" inputmode="decimal" class="form-control" id="ldg-oat" data-action-input="handleManualWeatherInput:landing:oat:$element" data-action-focus="selectText:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;"></td>
                         </tr>
                         <tr>
-                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">QNH:</td>
+                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-qnh">QNH (hPa):</label></td>
                             <td style="padding: 8px 0;"><input type="number" inputmode="numeric" class="form-control" id="ldg-qnh" data-action-input="handleManualWeatherInput:landing:qnh:$element" data-action-focus="selectText:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;"></td>
                         </tr>
                     </table>
