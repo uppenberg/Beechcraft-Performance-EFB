@@ -128,8 +128,9 @@ document.addEventListener('focus', (event) => {
 document.addEventListener('DOMContentLoaded', () => {
   airports.switchTab('dispatch');
   const initialization = aircraft.init({ onWorkbookReady: setDispatchWorkbookTemplate });
-  const resumeDispatch = initDispatch();
   initialization.then(() => {
-    if (!state.AppState.appInitializationFailed) resumeDispatch?.();
+    if (state.AppState.appInitializationFailed) return;
+    const resumeDispatch = initDispatch();
+    resumeDispatch?.();
   });
 });

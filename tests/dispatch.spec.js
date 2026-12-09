@@ -470,16 +470,18 @@ test('variable METAR wind uses the same weather as the flight pages', catalog('E
   await expect(page.locator('#ldg-wind-spd')).toHaveValue('2');
 });
 
-test('Dispatch retains the prior value of a weather field omitted by a METAR', catalog('A complete METAR followed by one without temperature.', 'Both Dispatch and Take-off retain the prior OAT while updating wind and QNH.', 'Keep partial METAR handling consistent.'), async ({ page }) => {
+test('Dispatch rejects a METAR missing any required weather field', catalog(
+  'A complete METAR followed by reports missing temperature, QNH or wind.',
+  'Each incomplete report is rejected instead of inheriting the missing value from earlier weather.',
+  'Prevent stale weather from making an incomplete METAR usable.'), async ({ page }) => {
   await openApp(page, 'SE-LTL');
   const now = new Date();
   const time = [now.getUTCDate(), now.getUTCHours(), now.getUTCMinutes()].map((value) => String(value).padStart(2, '0')).join('');
-  let partial = false;
+  let conditions = '02008KT 9999 01/01 Q1011';
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url());
     const icao = url.searchParams.get('icao') || url.searchParams.get('ids');
     if (icao && /metar/i.test(`${url.hostname}${url.pathname}`)) {
-      const conditions = partial ? '18006KT 9999 Q1008' : '02008KT 9999 01/01 Q1011';
       return route.fulfill({ status: 200, body: `${icao} ${time}Z ${conditions}` });
     }
     return route.fallback();
@@ -493,14 +495,12 @@ test('Dispatch retains the prior value of a weather field omitted by a METAR', c
   }
   await page.locator('#dispatch-update').click();
   await expect(cards.nth(0).locator('[data-field="oat"]')).toHaveValue('1');
-  partial = true;
-  await page.evaluate(() => BeechcraftApp.results.fetchMetarForAirport('to'));
-  await page.locator('#dispatch-update').click();
-  for (const [field, value] of Object.entries({ windDir: '180', windSpeed: '6', oat: '1', qnh: '1008' })) {
-    await expect(cards.nth(0).locator(`[data-field="${field}"]`)).toHaveValue(value);
-  }
-  for (const [field, value] of Object.entries({ 'wind-dir': '180', 'wind-spd': '6', oat: '1', qnh: '1008' })) {
-    await expect(page.locator(`#to-${field}`)).toHaveValue(value);
+  for (const incomplete of ['18006KT 9999 ///// Q1008', '18006KT 9999 02/01 /////', '///// 9999 02/01 Q1008']) {
+    conditions = incomplete;
+    await page.locator('#dispatch-update').click();
+    await expect(cards.nth(0).locator('.metar-display-line')).toContainText('METAR weather incomplete');
+    await expect(page.locator('.dispatch-result').first()).toContainText('METAR weather incomplete');
+    await expect(page.locator('#dispatch-verify')).toBeDisabled();
   }
 });
 

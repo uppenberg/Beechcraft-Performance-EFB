@@ -887,15 +887,15 @@ async function update(automatic = false, forceRefreshIcao = '') {
             oat: String(parsed.values.oat), qnh: String(parsed.values.qnh), metar: report.text, observedAt: report.observedAt,
             taf: forecast.raw, tafValidUntil: forecast.validUntil, forecastTarget: target.toISOString(), winds: forecast.winds };
         }
+        const fieldsPresent = ['windDir', 'windSpeed', 'oat', 'qnh'].every((key) =>
+          Number.isFinite(parsed.values[key]));
+        if (!fieldsPresent || parsed.values.windDir < 0 || parsed.values.windDir > 360 ||
+            parsed.values.windSpeed < 0 || parsed.values.qnh <= 0) {
+          throw new Error('METAR weather incomplete. Select Manual and enter weather manually.');
+        }
         const weather = { ...previousWeather,
           ...Object.fromEntries(Object.entries(parsed.values).map(([key, value]) => [key, String(value)])) };
         if (Number.isFinite(parsed.wind?.gustKnots)) weather.windSpeed = String(parsed.wind.gustKnots);
-        const fieldsPresent = ['windDir', 'windSpeed', 'oat', 'qnh'].every((key) =>
-          weather[key]?.trim() && Number.isFinite(Number(weather[key])));
-        if (!fieldsPresent || Number(weather.windDir) < 0 || Number(weather.windDir) > 360 ||
-            Number(weather.windSpeed) < 0 || Number(weather.qnh) <= 0) {
-          throw new Error('METAR weather incomplete. Select Manual and enter weather manually.');
-        }
         return { ...weather, windGust: String(parsed.wind?.gustKnots ?? parsed.wind?.speedKnots ?? weather.windSpeed),
           metar: report.text, observedAt: report.observedAt };
       },

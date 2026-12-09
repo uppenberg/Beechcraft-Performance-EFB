@@ -108,6 +108,32 @@ test('Dispatch exposes auto and manual runway controls for each location', catal
   await expect(cards.nth(0).locator('[data-field="intersection"] option').first()).toHaveText('Full runway');
 });
 
+test('unverified Dispatch restores a selected runway and intersection after reload', catalog(
+  'Select ESSA runway 01L and intersection Y2 without verifying Dispatch, then reload the app.',
+  'The departure runway and intersection remain selected after the airport database loads.',
+  'Keep saved Dispatch runway choices available when resuming an unverified plan.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  const departure = page.locator('.dispatch-card').first();
+  await departure.locator('[data-field="icao"]').fill('ESSA');
+  const runway = departure.locator('[data-field="runway"]');
+  await expect(runway.locator('option[value="01L"]')).toHaveCount(1);
+  await runway.selectOption('01L');
+  const intersection = departure.locator('[data-field="intersection"]');
+  await expect(intersection.locator('option[value="Y2"]')).toHaveCount(1);
+  await intersection.selectOption('Y2');
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
+
+  await page.reload();
+  await expect(page.locator('#global-registration')).toBeEnabled();
+  await expect(page.locator('#page-dispatch')).toBeVisible();
+  const restoredDeparture = page.locator('.dispatch-card').first();
+  await expect(restoredDeparture.locator('[data-field="icao"]')).toHaveValue('ESSA');
+  await expect(restoredDeparture.locator('[data-field="runway"]')).toHaveValue('01L');
+  await expect(restoredDeparture.locator('[data-field="intersection"]')).toHaveValue('Y2');
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('Dispatch defaults takeoff mass and reports missing mass and RCC inputs', catalog(
   'Start a BE20 Dispatch, clear the default takeoff mass and leave RCC blank, then restore mass.',
   'Takeoff mass initially defaults to 12500 lb; clearing it identifies the missing mass, then the missing RCC.',

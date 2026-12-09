@@ -46,6 +46,9 @@ for (const [registration, takeoffMass, landingMass] of [
     await page.locator('#next-leg-confirm').click();
     await expect(page.locator('#page-dispatch')).toBeVisible();
     await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
+    for (const card of await page.locator('.dispatch-card').all()) {
+      await expect(card.locator('[data-field="runway"]')).toHaveValue('');
+    }
     await expect(page.locator('#to-airport-icao')).toHaveValue('ESSA');
     await expect(page.locator('#ldg-airport-icao')).toHaveValue('ESNU');
     await expect(page.locator('#to-airport-rwy')).toHaveValue('01L');

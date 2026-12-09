@@ -775,7 +775,7 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 **DSP-01 / P0**
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Godkända banor och manuellt val av hel bana eller intersection
-- **Identifierad testtäckning och begränsning:** [Direkta Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js) och [banval](tests/node/dispatch-runway-selection.spec.js) testar ranking, felande kandidater och att vald hel bana inte ersätts av intersection. D: inte ett oberoende prestandafacit för varje flygplan och bana.
+- **Identifierad testtäckning och begränsning:** [Direkta Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js) och [banval](tests/node/dispatch-runway-selection.spec.js) testar ranking, felande kandidater och att vald hel bana inte ersätts av intersection. [Omladdningstestet](tests/dispatch-schedule.spec.js) kontrollerar att manuellt val av bana och intersection återställs efter att flygplatsdatabasen laddats. D: inte ett oberoende prestandafacit för varje flygplan och bana.
 
 **DSP-02 / P0**
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
@@ -795,7 +795,7 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 **DSP-05 / P1**
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Uppdatera METAR efter ICAO-inmatning; misslyckad hämtning visar manuell reservväg
-- **Identifierad testtäckning och begränsning:** [Dispatch-flöden](tests/dispatch.spec.js) testar uttrycklig uppdatering, simulerat fel och automatisk omräkning. D: nätverkskällorna simuleras; verkliga tjänster och fysisk iPad omfattas inte.
+- **Identifierad testtäckning och begränsning:** [Dispatch-flöden](tests/dispatch.spec.js) testar uttrycklig uppdatering, simulerat fel och automatisk omräkning. Ett riktat test avvisar dessutom METAR utan vind, temperatur eller QNH innan fält från föregående rapport kan återanvändas. D: nätverkskällorna simuleras; verkliga tjänster och fysisk iPad omfattas inte.
 
 **DSP-06 / P0**
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
@@ -836,9 +836,9 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 ## Ytterligare aktuellt regressionstäckningsurval
 
 **LEG-01 / P0**
-- **Granskning 2026-12-08, b03f569:** Olöst. Omfattning och kvarstående luckor anges i testkopplingen nedan.
-- **Scenario:** Start next leg rensar Dispatch och behåller flygsidornas aktuella värden.
-- **Identifierad testtäckning och begränsning:** [Next-leg-flöden](tests/next-leg.spec.js) kontrollerar avbryt/bekräfta och bevarade flygplats-, ban-, mass- och RCC-värden genom omladdning för en registrering per familj. Nätverk simuleras. D: guiden beskriver i stället att data flyttas och banor rensas; den motsägelsen är olöst och kräver korrigering eller beslut om avsett beteende.
+- **Granskning 2026-12-09, arbetskopiediff:** Verifierad enligt avsedd produktregel.
+- **Scenario:** Start next leg rensar Dispatch till en ny plan med Auto-select och behåller Take-off/Landing-värden och banval.
+- **Identifierad testtäckning och begränsning:** [Next-leg-flöden](tests/next-leg.spec.js) kontrollerar avbryt/bekräfta, Auto-select i den nya planen och bevarade flygplats-, ban-, mass- och RCC-värden genom omladdning för en registrering per familj. Nätverk simuleras.
 
 **REGBASE-01 / P0**
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
@@ -1205,6 +1205,27 @@ Katalogen nedan återger testdeklarationer i den granskade arbetskopian. `${...}
 **MET-06**
 - **Exakt deklarerad titel:** an invalid fetched METAR leaves manually entered weather unchanged
 - **Krav som hänvisar hit:** METAR-04, METAR-07, METAR-09
+
+
+### DSCH – [dispatch-schedule.spec.js](tests/dispatch-schedule.spec.js)
+
+**DSCH-01**
+- **Exakt deklarerad titel:** unverified Dispatch restores a selected runway and intersection after reload
+- **Krav som hänvisar hit:** DSP-01, SAVE-04
+
+
+### DFLW – [dispatch.spec.js](tests/dispatch.spec.js)
+
+**DFLW-01**
+- **Exakt deklarerad titel:** Dispatch rejects a METAR missing any required weather field
+- **Krav som hänvisar hit:** DSP-05
+
+
+### NEXT – [next-leg.spec.js](tests/next-leg.spec.js)
+
+**NEXT-01**
+- **Exakt deklarerad titel:** start next leg clears Dispatch without changing flight pages for ${registration}
+- **Krav som hänvisar hit:** LEG-01
 
 
 ### REG – [recent-code-regressions.spec.js](tests/recent-code-regressions.spec.js)
