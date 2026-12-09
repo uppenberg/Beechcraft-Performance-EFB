@@ -1,5 +1,19 @@
 # Testspårbarhetsmatris
 
+**Radvis disposition 2026-12-08:** De 110 aktuella krav-/scenarioraderna nedan
+har en status för appkod/testbas vid `b03f569`. Statusen gäller bara det angivna
+testurvalet eller den angivna luckan; den är inte ett generellt godkännande av alla
+indatakombinationer eller ett nytt självständigt AFM-facit. Refererade assertioner,
+avgränsningar och källunderlag ska läsas tillsammans med varje status. Fördelning:
+35 verifierade inom angivet urval, 56 delvis, 9 utan riktat test, 5 olösta,
+4 manuella/återstår och 1 ej tillämpligt som automatiskt metatest.
+
+METAR-12/Q-02 och OFF-07 är av användaren accepterade för denna merge och planerade
+till nästa release. LEG-01/UIREQ-10 omfattar den bekräftade motsägelsen mellan guide
+och nästa-leg-funktion; användaren bedömer den som icke blockerande. C56-17 saknar
+fastställt oberoende facit för varningsgränsen. Delvis/saknad testtäckning innebär
+inte i sig ett påvisat beräkningsfel; se respektive rad för exakt begränsning.
+
 **Aktuell evidens 2026-12-06:** Full-suite-baslinjen är branch `dispatch_feature`, commit
 `e78a4c42e00e9ba287ab75a17c52861e5f70f1d0`, appversion 0.94. Katalog, lint, TypeScript,
 52 Node-tester, 171 Chromium-tester, 165 iPad-mini/WebKit-tester och airport-kontroll
@@ -47,7 +61,7 @@ Historisk bakgrund: den ursprungliga matrisen skapades 2026-11-13 mot commit `70
 
 Matrisen kopplar appens beteenden och användarguide till risker, verifierbara scenarier och befintliga tester. Den omfattar BE20, B190 och C56X, båda flygfaserna, data, väder, lokal lagring, offline/uppdatering och testinfrastruktur. Den ändrar inte appen eller testkörningen. Inga tester har körts för att skapa dokumentet. Täckning nedan betyder att testkod finns, inte att senaste körningen passerade.
 
-Matrisen innehåller **95 kärnkrav-/scenariorader** samt tillägg för Dispatch, regression och testinfrastruktur, **70 katalogiserade testdeklarationer** med koppling i båda riktningarna och **2 öppna preciseringar/verifieringspunkter**. Q-01, Q-03, Q-04, Q-05, Q-06 och Q-07 är stängda. Dessa frågor innebär inte att det uppladdade kravunderlaget väntar på godkännande. Parametrisering gör att antalet körda testfall är större än antalet deklarationer.
+Matrisen innehåller **90 kärnkrav-/scenariorader** samt 20 tillägg för Dispatch, regression och testinfrastruktur. Den manuella katalogen nedan är ett urval av testdeklarationer, inte hela Excel-katalogen. Q-01, Q-03, Q-04, Q-05, Q-06 och Q-07 är stängda; aktuella öppna och accepterade avvikelser framgår av dispositionen ovan. Dessa frågor innebär inte att det uppladdade kravunderlaget väntar på godkännande. Parametrisering gör att antalet körda testfall är större än antalet deklarationer.
 
 ## Läsanvisning
 
@@ -103,129 +117,150 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 1. Start, flygplansval och indata
 
 **INIT-01 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Overview; K `aircraft-ui.init`: inga användbara resultat före synkronisering.
 - **Scenario och förväntat utfall:** Fördröj workbook-laddning. Resultaten döljs tills synliga fält och motor hör ihop.
 - **Testkoppling / täckning:** INIT-01; B
 - **Föreslagen nivå:** I
 
 **INIT-02 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Registration; K AIRCRAFT_MODELS: rätt data per registrering.
 - **Scenario och förväntat utfall:** Starta SE-LTL, SE-KVL, SE-MJU, SE-MHU, SE-MJV, SE-RIJ utan egna ändringar; header, typ, motor och indata överensstämmer.
 - **Testkoppling / täckning:** INIT-03; B för start, inte oberoende verifiering av varje workbook
 - **Föreslagen nivå:** I
 
 **INIT-03 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Registration; K handleRegistrationChange: typbyte ska bekräftas.
 - **Scenario och förväntat utfall:** BE20→B190→C56X: Cancel behåller föregående val; bekräftelse laddar vald typ. Utöka med omvända byten och upprepade klick.
 - **Testkoppling / täckning:** FLOW-07; D: full bytesmatris saknas
 - **Föreslagen nivå:** E
 
 **INIT-04 / P1**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K registreringsfel; H 4d37d37.
 - **Scenario och förväntat utfall:** Okänd registrering ger begripligt återställbart fel utan motorbyte; övergående tomt val återställer sparad stödd registrering.
 - **Testkoppling / täckning:** UI-07, REG-03; B
 - **Föreslagen nivå:** I
 
 **INIT-05 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Saved Data; K initializeWorkbookInputs/restorePersistedFormState.
 - **Scenario och förväntat utfall:** Sparade väder-/setupvärden återställs till vald motor för en registrering per typ. Utöka med återgång mellan typer och BE20-registreringar.
 - **Testkoppling / täckning:** INIT-04, UI-09, FLOW-06; D
 - **Föreslagen nivå:** I/E
 
 **INIT-06 / P1**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K loadData; G Pitfalls.
 - **Scenario och förväntat utfall:** Korrupt workbook ger initieringsfel; ersätt med giltig fil och ladda om: beräkning fungerar igen.
 - **Testkoppling / täckning:** STRESS-03; B
 - **Föreslagen nivå:** E
 
 **INIT-07 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G mass/flaps; K app-state/aircraft-ui.
 - **Scenario och förväntat utfall:** Kontrollera exakta min/max/steg och flapval per typ och fas; inga gamla val från annan typ. BE20 TO 9 200–12 500, LDG 9 000–12 500; B190 10 000–16 600; C56X TO 13 500–20 000, LDG 13 000–20 000 lb.
 - **Testkoppling / täckning:** UI-09, INIT-03, FLOW-03; D: riktade ändpunktsassertioner behövs
 - **Föreslagen nivå:** U/I
 
 **INIT-08 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K readPerformanceInputs/handleManualWeatherInput; risk tomt blir noll.
 - **Scenario och förväntat utfall:** Tom sträng, blanksteg, 0, negativ vind och ogiltig text skiljs åt; ogiltig vind ändrar inte motorns tidigare indata. Testa båda faser och alla typer.
 - **Testkoppling / täckning:** LIMIT-01, STRESS-05, FLOW-09 samt [direkta indatatester](tests/node/performance-inputs.spec.js); D: urvalet omfattar inte samtliga fält och flygplanstyper
 - **Föreslagen nivå:** U/I
 
 **INIT-09 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K händelsehantering; F återhämtning.
 - **Scenario och förväntat utfall:** Snabba flikbyten/extremvärden lämnar appen responsiv utan oinsamlade fel. Följ med giltigt värde och verifiera nytt resultat.
-- **Testkoppling / täckning:** STRESS-02, FLOW-09; B för befintligt urval
+- **Testkoppling / täckning:** STRESS-02, FLOW-09; D: återställda indata och responsivitet kontrolleras, men STRESS-02 verifierar inte ett nytt beräkningsresultat.
 - **Föreslagen nivå:** E
 
 
 ## 2. Beräkningar, enheter och gränsbeslut
 
 **CALC-01 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K finiteNumber: felvärden får inte bli giltiga distanser.
 - **Scenario och förväntat utfall:** null, undefined, tomt, blanksteg, workbook-fel, NaN, Infinity, objekt, array och boolesk ger null; giltiga numeriska strängar accepteras.
 - **Testkoppling / täckning:** LIMIT-01; B
 - **Föreslagen nivå:** U
 
 **CALC-02 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G distanskort; K exceedsDistanceLimit.
 - **Scenario och förväntat utfall:** 99,99 / 100 / 100,01 mot 100: inom / inom / överskridet. Saknad distans eller gräns ger okänt, aldrig grönt godkännande.
 - **Testkoppling / täckning:** LIMIT-02/03, CAL-07, UI-06; B
 - **Föreslagen nivå:** U + I
 
 **CALC-03 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K results-ui/c56x-ui: beslut före avrundning.
 - **Scenario och förväntat utfall:** Distans strax över gränsen trots lika avrundade siffror ger rött. Kontrollera även visningens avrundningsregel per motortyp.
-- **Testkoppling / täckning:** INIT-05/07; B
+- **Testkoppling / täckning:** INIT-05/07; D: riktade precisionsfall finns, men avrundningsregeln är inte verifierad för varje motortyp.
 - **Föreslagen nivå:** I
 
 **CALC-04 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K vindkort; G WIND.
 - **Scenario och förväntat utfall:** XW vid gräns är tillåten, över gräns röd; TW 9,99/10/10,01 ger amber/amber/röd; XW-överskridande har företräde. Nollvind ska inte bli tailwind.
 - **Testkoppling / täckning:** LIMIT-04, INIT-06, UI-06; B
 - **Föreslagen nivå:** U + I
 
 **CALC-05 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G väder/enheter; K core och workbook-adapter.
 - **Scenario och förväntat utfall:** Oberoende räkneexempel för QNH→tryckhöjd, grader→vindkomponenter, ft→m, Q/A-tryck. Nollhöjd/standardtryck, 0/360°, ±90°, med-/motvind och enhetsgränser.
 - **Testkoppling / täckning:** MET-03, AFM-02, CAL-04/06 samt [vindkomponentexempel](tests/node/performance-inputs.spec.js); D: ingen samlad oberoende enhetsverifiering
 - **Föreslagen nivå:** U/I
 
 **CALC-06 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K workbook formelkonvertering.
 - **Scenario och förväntat utfall:** Stödda formler bevarar beräkning; ej stödda formler använder avsett cachat värde. Lägg till nästlade INDEX, citat, tom cache och felreferens.
 - **Testkoppling / täckning:** UI-01; D: begränsade syntaktiska exempel
 - **Föreslagen nivå:** U + I
 
 **CALC-07 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G BE20/B190; K workbooks.
 - **Scenario och förväntat utfall:** Massökning och tailwind ger väntad distansriktning; befintligt urval varierar flap, anti-ice och RWCC 1–6 på båda faser.
 - **Testkoppling / täckning:** FLOW-04; B för samband/finita resultat, inte AFM-facit
 - **Föreslagen nivå:** I
 
 **CALC-08 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G B190 technique; K handle/setup technique.
 - **Scenario och förväntat utfall:** Samma startvillkor med Static respektive Rolling ger respektive godkända referensvärden för TOR/TOD/ASD; kontroll påverkar endast B190.
 - **Testkoppling / täckning:** UI-09 återställning; D: explicit prestandafacit för tekniker saknas
 - **Föreslagen nivå:** U/I
 
 **CALC-09 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** F: source oracle för beräkningsresultat.
 - **Scenario och förväntat utfall:** BE20/B190-arbetsböckerna är externt verifierade per användarens instruktion. Utvecklaren ansvarar för att hålla arbetsböckerna uppdaterade.
 - **Testkoppling / täckning:** [Motorregression](tests/engine-regression.spec.js) täcker slutresultat för alla fyra unika arbetsböcker, inklusive landningsdistanser; B för dessa konfigurationer. Inte en uttömmande inmatningskombinationstäckning.
 - **Föreslagen nivå:** I + regressionsreferens
 
 **CALC-10 / P1**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** H appuppdateringar; K sparad baslinje.
 - **Scenario och förväntat utfall:** Samma kända indata ska reproducera godkända apputdata; avvikelse granskas före ny baslinje.
 - **Testkoppling / täckning:** CAL-02, FLOW-03; B, endast regressionsbevis
 - **Föreslagen nivå:** I
 
 **CALC-11 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G/kod: okända beräkningar.
 - **Scenario och förväntat utfall:** Ogiltig setup, vind, QNH och värden utanför datadomän ger null/definierat fel och tydligt otillgängligt UI, utan gamla gröna kort.
 - **Testkoppling / täckning:** CAL-08, FLOW-09; D: UI-kedja för varje fel och typ saknas
 - **Föreslagen nivå:** U + I
 
 **CALC-12 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G EASA Class A checklist; K checkContaminationLogic/takeoffLimitsOk.
 - **Scenario och förväntat utfall:** Isolera varje checklistvillkor: distans, V1, kontamination och OEI. Okänt eller underkänt villkor får inte bli pass; gränslikhet enligt respektive regel.
 - **Testkoppling / täckning:** FLOW-03/05, UI-06; D: separat sanningstabell saknas
@@ -235,102 +270,119 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 3. C56X prestanda och maxmassa
 
 **C56-01 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G takeoff; K getC56xTakeoffFieldLengths.
 - **Scenario och förväntat utfall:** Flaps 7/15, anti-ice ON/OFF, RWCC 1–6, massa, vind, slope och fluid. Positiva distanser samt exakt faktorprodukt; befintligt rutnät omfattar 1 296 kombinationer.
 - **Testkoppling / täckning:** CAL-03/04; B för faktorsamband, inte oberoende tabellvalidering
 - **Föreslagen nivå:** U/I
 
 **C56-02 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G deice: faktor 1,15.
 - **Scenario och förväntat utfall:** Samma indata med fluid NO/YES ger kvot 1,15; utöka med UI-värde, båda flaplägena och alla RWCC. Type I ska representeras av NO enligt guiden.
 - **Testkoppling / täckning:** CAL-03/04, UI-09; D: separat UI-resultatassertion saknas
 - **Föreslagen nivå:** U/I
 
 **C56-03 / P0**
+- **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G takeoff reversers: ingen distanskredit.
 - **Scenario och förväntat utfall:** AVAILABLE/INOP ska ge samma redovisade takeoff-distance med övriga villkor lika. Kontrollera separat påverkan på eventuell wet-mass-check.
 - **Testkoppling / täckning:** —; N: CAL-03 varierar inte takeoff reversers
 - **Föreslagen nivå:** U/I
 
 **C56-04 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G V1; K getC56xV1GradientAdjustment/getC56xTakeoffSpeeds.
 - **Scenario och förväntat utfall:** Exakt slope-steg, strax under/över steg, downhill SHADED och domängränser; jämför V1/VR/V2 med oberoende referens.
 - **Testkoppling / täckning:** CAL-02 samt [riktade V1-tester](tests/calculations.spec.js) för slope-steg, SHADED och V1-begränsning till VR; D: oberoende V1/VR/V2-facit saknas
 - **Föreslagen nivå:** U/I
 
 **C56-05 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G climb; K getC56xSecondSegmentClimbGradient.
 - **Scenario och förväntat utfall:** Straight/Turning/saknat climb path. Vid 19 323 lb och strax över verifieras vikt ×1,035 respektive minus 1,2 procentenheter; Straight oförändrat, saknat märks antaget.
 - **Testkoppling / täckning:** UI-06 testar pathklassning, inte korrigeringsvärden; D
 - **Föreslagen nivå:** U + I
 
 **C56-06 / P0**
+- **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K getC56xWetRunwayMassLimit/checklist.
 - **Scenario och förväntat utfall:** RWCC 6 respektive 1–5, tillgängliga/saknade distanser, massa vid/över gräns och beräkningsfel; pass/fail/unknown åtskilda.
 - **Testkoppling / täckning:** —; N
 - **Föreslagen nivå:** U/I
 
 **C56-07 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Landing Required distance; AFM Figure 4-44.
 - **Scenario och förväntat utfall:** 12 exakta tabellpunkter: distans ft, VREF och VAPP exakt lika referens; två punkter även från synliga UI-indata till UI-resultat.
 - **Testkoppling / täckning:** AFM-01/02; Figure 4-44 runtime-datasetet är källverifierat i [AFM-rapporten](reports/AFM-C56X-VERIFICATION-2026-12-03.md). Fixturemetadata anger denna källverifiering; AFM-revision/serienummerstillämplighet för en viss maskin ligger utanför verifieringen.
 - **Föreslagen nivå:** I/E + referensgranskning
 
 **C56-08 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** Manuellt verifierad Figure 4-44-tabell.
 - **Scenario och förväntat utfall:** Samtliga 80 lagrade distansvärden vid 0 ft/20 000 lb/plan bana ska matcha exakt. Det bevisar inte tillåten landningsmassa.
 - **Testkoppling / täckning:** CAL-01; B för denna deltabell. Hela runtime Figure 4-44-datasetet är källverifierat enligt AFM-rapporten.
 - **Föreslagen nivå:** U/I
 
 **C56-09 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G landing; K getC56xLandingPerformance.
 - **Scenario och förväntat utfall:** RWCC × reversers × anti-ice × massa × vind × downhill: 864 kombinationer med finita farter och distance × factor = required distance.
 - **Testkoppling / täckning:** CAL-05/06; B för interna samband
 - **Föreslagen nivå:** U/I
 
 **C56-10 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G reversers landing.
 - **Scenario och förväntat utfall:** INOP ger högre faktor i verifierat fall; utöka med oberoende faktortabell för varje RWCC och båda lägena.
 - **Testkoppling / täckning:** CAL-06; D: en faktorjämförelse bevisar inte hela tabellen
 - **Föreslagen nivå:** U
 
 **C56-11 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Figure 4-45/46 och interpolation.
 - **Scenario och förväntat utfall:** Plan, uphill, −1/−2 %, mellanpunkter i slope, höjd, massa, temperatur och vind; godkänt handräknat facit, hörn och utanför domänen.
 - **Testkoppling / täckning:** CAL-05/06/08; D: samband finns, oberoende mellanpunktsfacit saknas
 - **Föreslagen nivå:** U
 
 **C56-12 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G anti-ice landing; K landing-calculations.
 - **Scenario och förväntat utfall:** Max landningsmassa är mindre av climb-/brake-limit; testa vartdera som begränsande, lika, saknad tabell och anti-ice ON/OFF.
-- **Testkoppling / täckning:** CAL-05 kontrollerar egenskap, inte korrekt gränsvärde; D
+- **Testkoppling / täckning:** CAL-05 samt [AFM-literaltest](tests/node/c56x-afm-data-calculations.spec.js) kontrollerar Figure 4-43 som begränsning och lika värden med anti-ice ON; D: saknad tabell och ON/OFF-matris återstår.
 - **Föreslagen nivå:** U/I
 
 **C56-13 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G climb minima 2,5/3,2; K updateC56xLandingClimbCard.
 - **Scenario och förväntat utfall:** Approach och landing strax under/exakt/över minimum, var för sig samt null; rött om någon understiger.
 - **Testkoppling / täckning:** FLOW-03 allmänt flöde; D: riktat gränsrutnät saknas
 - **Föreslagen nivå:** U/I
 
 **C56-14 / P0**
+- **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G max take-off mass; K updateMaxTakeoffMass.
 - **Scenario och förväntat utfall:** Alla tre typer: högsta tillåtna 50-lb-steg ska klara kriterierna; nästa steg ska fallera eller ligga över max. Jämför med oberoende uttömmande sökning.
 - **Testkoppling / täckning:** —; N
 - **Föreslagen nivå:** I
 
 **C56-15 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G maxmasskort; K samma funktion.
 - **Scenario och förväntat utfall:** Inga tillåtna massor kontra saknade data ger korrekt None/Not available; marginal rätt tecken; slider, workbookceller och vanliga resultat återställs efter sökning även vid fel.
 - **Testkoppling / täckning:** [C56X-återhämtning vid saknat QNH](tests/initialization-and-limits.spec.js) kontrollerar saknade data och återställd massa/marginal; FLOW-02 gäller annan tillgänglighetskontroll. D: ingen-tillåten-massa, felvägar och workbookåterställning saknas för maxmassökningen
 - **Föreslagen nivå:** I
 
 **C56-16 / P1**
+- **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K scheduleMaxTakeoffMassUpdate; F gammalt resultat.
 - **Scenario och förväntat utfall:** Byt snabbt bana, massa och väder medan uppdatering väntar. Maxmasskortets slutresultat ska tillhöra senaste setup.
 - **Testkoppling / täckning:** —; N
 - **Föreslagen nivå:** I/E
 
 **C56-17 / P0**
+- **Granskning 2026-12-08, b03f569:** Olöst. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K updateC56xAntiIceOatWarning.
 - **Scenario och förväntat utfall:** Testa temperatur vid och på båda sidor om kodens anti-ice-varningsgräns, båda faser och ON/OFF. Fastställ referens/krav innan förväntat tal låses.
 - **Testkoppling / täckning:** —; N, öppet kravunderlag
@@ -340,72 +392,84 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 4. Flygplatser, banor och datakvalitet
 
 **APT-01 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G ICAO/RWY; K airport-ui.
 - **Scenario och förväntat utfall:** ICAO via tangentbord eller suggestion väljer rätt flygplats; runway-listan hör till flygplatsen; okänt ICAO ska inte lämna tidigare giltig bana aktiv.
 - **Testkoppling / täckning:** UI-03, FLOW-09; D: samtliga rensningsvägar behöver verifieras
 - **Föreslagen nivå:** E
 
 **APT-02 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Intersection; K getSelectedAirportRecord.
 - **Scenario och förväntat utfall:** Byt fullängd↔intersection; rätt TORA/TODA/ASDA, höjd, slope och OEI från vald rad; landning väljer avsedd LDA-rad.
 - **Testkoppling / täckning:** UI-03; D: alla fält och landningsval behöver riktade assertions
 - **Föreslagen nivå:** I/E
 
 **APT-03 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K runwayRowsForPage/runwayAvailableForPage.
 - **Scenario och förväntat utfall:** Endast LDA användbar → landning; kompletta TO-distanser → start. Tomma, noll och ogiltiga distanser ska hanteras enligt fastställt datakontrakt.
 - **Testkoppling / täckning:** DATA-01 för datastruktur; D: fasspecifikt UI-filter behöver fixtures
 - **Föreslagen nivå:** U/I
 
 **APT-04 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G runway suggestion; K evaluateTakeoffRunwayAvailability.
 - **Scenario och förväntat utfall:** Ofullständig och för kort bana blir unavailable med orsak och spärrad Use RWY. Lämplig bana går att välja.
 - **Testkoppling / täckning:** UI-04/06; D: knappspärr och varje separat avslagsorsak behöver kontrolleras
 - **Föreslagen nivå:** I/E
 
 **APT-05 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K tillfälliga workbookberäkningar.
 - **Scenario och förväntat utfall:** Jämför serialiserade inputceller före/efter tillgänglighetskontroll: identiska. Lägg till exception mitt i kontrollen.
 - **Testkoppling / täckning:** FLOW-02; D: felvägen saknas
 - **Föreslagen nivå:** I
 
 **APT-06 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G EOP/OEI; H 4d37d37.
 - **Scenario och förväntat utfall:** Vald banas OEI-varning uppdateras och rensas vid avmarkering för BE20/B190/C56X. Kontrollera separat exakt Escape Route-text inklusive tomt värde.
 - **Testkoppling / täckning:** REG-04; D: full routingtext behöver eget facit
 - **Föreslagen nivå:** I/E
 
 **APT-07 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** H 2c95d5d; K updateCustomAirportData/updateC56xLanding.
 - **Scenario och förväntat utfall:** Byt landningsflygplats/bana med annan höjd/slope/LDA utan ändrat väder. C56X-resultat ska räknas om direkt från den nya raden.
 - **Testkoppling / täckning:** UI-03, AFM-02 indirekt; D: isolerad regression rekommenderas
 - **Föreslagen nivå:** I
 
 **APT-08 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K data/airports.json; H bd3f106.
 - **Scenario och förväntat utfall:** Sheet1 icke-tom, obligatoriska kolumner, ICAO/RWY, kontrolltecken, numerik, heading och erforderliga distanser följer kontrakt.
 - **Testkoppling / täckning:** DATA-01; B för testets nuvarande kontrakt
 - **Föreslagen nivå:** Kt
 
 **APT-09 / P0**
+- **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** H formatförlust vid Excel-export; K review-airports-json.
 - **Scenario och förväntat utfall:** Strängen 8→08, numerisk 25→"25", 1L→01L; giltigt värde oförändrat. Endast RWY-format ändras, inga rader eller andra cellvärden.
 - **Testkoppling / täckning:** airports:review/fix-format finns; N för automatiserat verktygstest
 - **Föreslagen nivå:** U/Kt
 
 **APT-10 / P0**
+- **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K granskningsverktyg; F regressionsskydd.
 - **Scenario och förväntat utfall:** Fix två gånger är idempotent; BOM bevaras; trasig JSON skrivs inte över; otillåtna värden/dubbletter rapporteras och check får felkod. Testa i temporär kopia.
 - **Testkoppling / täckning:** —; N
 - **Föreslagen nivå:** Kt
 
 **APT-11 / P0**
+- **Granskning 2026-12-08, b03f569:** Manuell/återstår. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** F databaskälla kontra format.
 - **Scenario och förväntat utfall:** Granska förändrade rader mot godkänd källdata: ICAO/RWY/intersection, enheter, distanser, heading, höjd, slope, OEI/routing. Dokumentera källa/utgåva/datum och granskare.
 - **Testkoppling / täckning:** DATA-01 verifierar endast struktur; M för sakriktighet
 - **Föreslagen nivå:** Manuell datagranskning
 
 **APT-12 / P1**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** H 53e12f8/7d723e7.
 - **Scenario och förväntat utfall:** Inget återinfört källhashkrav. Modullista och cacheversion är aktuella kontrakt; referensfilers provenance-hash är metadata och ska inte förväxlas med release-gating.
 - **Testkoppling / täckning:** SRC-01/02, INIT-02, PWA-05; B för relaterade kontrakt
@@ -415,48 +479,56 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 5. Egna flygplatser och sparade data
 
 **SAVE-01 / P0**
-- **Krav, källa och risk:** G Custom overrides database; K applyAirportSource.
-- **Scenario och förväntat utfall:** Aktivering använder endast egna banor på båda flikar och visar CUSTOM. Avaktivering återgår till inbyggd databas men behåller egna rader.
-- **Testkoppling / täckning:** FLOW-08, UI-05; D: explicit isolering och badge i båda faser behövs
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
+- **Krav, källa och risk:** G Custom Airport; K applyAirportSource. Egna och inbyggda flygplatser ska kunna användas tillsammans utan ICAO-kollision.
+- **Scenario och förväntat utfall:** Aktivering lägger till egna banor bredvid databasen och märker egna val CUSTOM. Avaktivering döljer egna banor men behåller de sparade raderna.
+- **Testkoppling / täckning:** FLOW-08, UI-05 och DSP-11/12; D: badge och växling har inte verifierats för alla faser och kombinationer.
 - **Föreslagen nivå:** E
 
 **SAVE-02 / P1**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Custom CRUD; K setupCustomAirportUi.
 - **Scenario och förväntat utfall:** Skapa, välja, återöppna, redigera, radera; sparad ICAO+RWY ersätts utan dubblett.
 - **Testkoppling / täckning:** FLOW-08, UI-05; B
 - **Föreslagen nivå:** E
 
 **SAVE-03 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G custom fields; K formvalidering.
 - **Scenario och förväntat utfall:** Ogiltiga värden nekas; numeriska enheter och Turning/Straight sparas korrekt. Lägg till alla fältens ändpunkter och text med markup ska förbli text.
 - **Testkoppling / täckning:** UI-05; D
 - **Föreslagen nivå:** U/I
 
 **SAVE-04 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Saved Data; K persistFormState.
 - **Scenario och förväntat utfall:** Separat TO/LDG-state per typ, aktiv flik, registrering, intersection och setup återkommer efter reload utan sammanblandning.
 - **Testkoppling / täckning:** FLOW-06, UI-09, INIT-04; D: systematiskt cross-type/cross-phase-test saknas
 - **Föreslagen nivå:** E
 
 **SAVE-05 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K lagringsläsning; F korruption.
 - **Scenario och förväntat utfall:** Trasig JSON/sparad METAR hindrar inte start eller nya indata. Lägg till gammal schemaversion och delvis giltigt objekt.
 - **Testkoppling / täckning:** STRESS-01; D
 - **Föreslagen nivå:** I/E
 
 **SAVE-06 / P1**
+- **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G lokalt lagrat; F lagringsfel.
 - **Scenario och förväntat utfall:** localStorage quota/åtkomstfel ger hanterat resultat; rensad data ger definierad nystart. Förväntad återkoppling behöver beslutas.
 - **Testkoppling / täckning:** —; N
 - **Föreslagen nivå:** I/Enhet
 
 **SAVE-07 / P0**
+- **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G updates retain data.
 - **Scenario och förväntat utfall:** Spara egna banor och olika TO/LDG-värden; installera ny release och verifiera allt efter omstart.
 - **Testkoppling / täckning:** PWA-tester verifierar release, FLOW-08 vanlig reload; N för kombinationen
 - **Föreslagen nivå:** E/Enhet
 
 **SAVE-08 / P1**
+- **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Overview/Saved Data: lokala beräkningar/data.
 - **Scenario och förväntat utfall:** Med kontrollerat nätverk: beräkning skickar inga indata/custom-rader externt. Separera förväntade METAR-/update-anrop.
 - **Testkoppling / täckning:** Externa anrop blockeras i många tester men sekretess påvisas inte; N
@@ -466,72 +538,84 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 6. METAR och banförslag
 
 **METAR-01 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G METAR; K parser/populateWeather.
 - **Scenario och förväntat utfall:** KT fyller tillgängliga fält i båda faser; medelvind används, gust bevaras separat; negativ temperatur och A/Q-tryck parsas korrekt.
 - **Testkoppling / täckning:** MET-02/03; B för befintliga exempel
 - **Föreslagen nivå:** U + I
 
 **METAR-02 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K explicit MPS-regel.
 - **Scenario och förväntat utfall:** MPS normaliseras för vindanalys men ändrar inget väderfält i kalkylatorn, inklusive OAT/QNH. Varning ska visas.
 - **Testkoppling / täckning:** MET-01/03; B
 - **Föreslagen nivå:** U + I
 
 **METAR-03 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G VRB/calm; K parseWeather/suggestRunwayFromMetar.
 - **Scenario och förväntat utfall:** VRB representeras med okänd riktning i parsern; kalkylatorns avsedda fallback och råd verifieras separat. Calm ger nollvind och inget banförslag.
 - **Testkoppling / täckning:** MET-03/05; D: explicit VRB-UI-fallback behövs
 - **Föreslagen nivå:** U/I
 
 **METAR-04 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G åldersgräns; K validateMetar.
 - **Scenario och förväntat utfall:** Fel station, gammal rapport, saknad/ogiltig tid nekas; färsk rätt station accepteras.
 - **Testkoppling / täckning:** MET-04/06; B för testade fall
 - **Föreslagen nivå:** U/I
 
 **METAR-05 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K UTC-datumbestämning; F tidsgränser.
 - **Scenario och förväntat utfall:** Fryst klocka: 59:59, 60:00, 60:01; månad/årsskifte, skottdag, framtid och ogiltigt datum. Exakt 60 minuter accepteras; äldre än 60 minuter avvisas.
-- **Testkoppling / täckning:** MET-04 använder 10/70 minuter; D
+- **Testkoppling / täckning:** MET-04 använder fryst klocka och 10/60/61 minuter; D: sekundgränser och kalenderfall saknas.
 - **Föreslagen nivå:** U/I
 
 **METAR-06 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G färgkodning; K metarAgeColor; H tidigare färgfix.
 - **Scenario och förväntat utfall:** Grönt före 35 min, amber från 35, rött från 60 enligt kod; färg åldras även utan fetch och efter restore.
 - **Testkoppling / täckning:** REG-02; D: samtliga exakta gränser och restoreväg behövs
 - **Föreslagen nivå:** I
 
 **METAR-07 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G manuell override; K fetchMetarForAirport.
 - **Scenario och förväntat utfall:** Felaktig rapport bevarar manuell väderinmatning; giltig ny rapport skriver över tillgängliga fält enligt guide.
 - **Testkoppling / täckning:** MET-02/06; B för befintliga vägar
 - **Föreslagen nivå:** I/E
 
 **METAR-08 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K stale-request guard; H METAR-härdning.
 - **Scenario och förväntat utfall:** Långsamt svar för flygplats A får inte ändra flygplats B efter byte. Utöka med två svar för samma flygplats i omvänd ordning.
 - **Testkoppling / täckning:** STRESS-04; D: samma-station-race saknas
 - **Föreslagen nivå:** I
 
 **METAR-09 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G offline/manual weather; K fetchMetarText.
 - **Scenario och förväntat utfall:** Timeout, offline, serverfel och fallback-källans fel ger hanterad status och fortsatt manuell beräkning. Custom ICAO följer samma flöde.
 - **Testkoppling / täckning:** MET-06/STRESS-01 samt [METAR-källtester](tests/metar.spec.js) för källordning, gammal rapport och ogiltig reservrapport; D: separat felmatris och verkliga tjänster saknas
 - **Föreslagen nivå:** I/E
 
 **METAR-10 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G runway suggestion; K suggestRunwayFromMetar.
 - **Scenario och förväntat utfall:** Störst motvind föreslås; VRB, calm, ren sidvind/ingen motvind och nästan lika kandidater ger inget entydigt förslag.
 - **Testkoppling / täckning:** MET-05; D: nästan lika headwind saknas
 - **Föreslagen nivå:** U/I
 
 **METAR-11 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Use RWY; K applySuggestedRunway.
 - **Scenario och förväntat utfall:** Knappen väljer korrekt bana/intersection för rätt fas och uppdaterar resultat; inget automatiskt byte utan användarhandling.
 - **Testkoppling / täckning:** UI-04; D: explicit inget-självbyte behöver assertion
 - **Föreslagen nivå:** E
 
 **METAR-12 / P0**
+- **Granskning 2026-12-08, b03f569:** Olöst. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G magnetic direction; K direkt användning av METAR-riktning.
 - **Scenario och förväntat utfall:** Fastställ avsedd sann/magnetisk referens för vind och runway heading. Lägg oberoende exempel där variationen inte är noll innan algoritmkravet godkänns.
 - **Testkoppling / täckning:** —; N, kravfråga Q-02
@@ -541,60 +625,70 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 7. Resultatpresentation och användbarhet
 
 **UIREQ-01 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G takeoff/landing cards; K updateRunwayExceedanceCard.
 - **Scenario och förväntat utfall:** En enda överskriden distans räcker för rött; korrekt begränsning namnges. Okänt ger Awaiting performance.
 - **Testkoppling / täckning:** UI-06, FLOW-03/05, INIT-07; B
 - **Föreslagen nivå:** I/E
 
 **UIREQ-02 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G climb; K updateClimbCheckCard/updateMissedClimbCard.
 - **Scenario och förväntat utfall:** OEI vid/under/över erforderligt värde; saknat Req ger okänt. BE20/B190 missed climb vid 2,5 % och runt gränsen.
 - **Testkoppling / täckning:** UI-06 täcker ett avrundningsfall; D
 - **Föreslagen nivå:** U/I
 
 **UIREQ-03 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G emergency return.
 - **Scenario och förväntat utfall:** BE20/B190 VREF och distans för UP/DOWN kommer från korrekt cell och använder vald avgångsbanas LDA. Kontrollera om guiden förutsätter jämförelse som UI faktiskt utför.
 - **Testkoppling / täckning:** FLOW-03 och [nödreturtester](tests/browser-flows.spec.js) testar bland annat helbanans LDA vid intersection samt varningar; D: oberoende cell-/prestandafacit behövs
 - **Föreslagen nivå:** I
 
 **UIREQ-04 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G overweight warning; K updateLandingOverweightWarning.
 - **Scenario och förväntat utfall:** B190 över 16 100 och C56X över 18 700 visar emergency-use-only; vid exakt gräns ingen överviktsvarning.
 - **Testkoppling / täckning:** UI-08 testar under/över; D: exakt gräns saknas
 - **Föreslagen nivå:** I
 
 **UIREQ-05 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Runway Visualization; K render*Chart.
 - **Scenario och förväntat utfall:** Landningsdiagrammet visar endast markören för vald flapsinställning; baren visar worst case. Nödreturkortet jämför UP/DOWN separat. C56X visar en markör. Null/0/överskridande och olik TORA/TODA/ASDA ska ge begriplig skala.
 - **Testkoppling / täckning:** UI-06 bekräftar vald markör för UP respektive DOWN; D: full geometri och visuell review
 - **Föreslagen nivå:** I + visuell review
 
 **UIREQ-06 / P1**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Settings/Guide; K delegated actions.
 - **Scenario och förväntat utfall:** Settings, guideavsnitt, stängning och update notice nås via kontroller; deklarerade actionnamn har handlers och inga inline handlers.
 - **Testkoppling / täckning:** UI-02, FLOW-01, ACTION-01; B
 - **Föreslagen nivå:** Kt/E
 
 **UIREQ-07 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G ForeFlight.
 - **Scenario och förväntat utfall:** Länken `foreflightmobile://` startar ForeFlight och kan öppnas från fysisk iPad med installerad ForeFlight; inget installerat program ska inte blockera appen.
 - **Testkoppling / täckning:** UI-02 kontrollerar länk; D, faktisk överlämning M
 - **Föreslagen nivå:** E/Enhet
 
 **UIREQ-08 / P1**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** TESTING: iPad mini A17 Pro portrait.
 - **Scenario och förväntat utfall:** 744×1133, touch/fokus, återläst ICAO, kontroller inom viewport och ingen horisontell overflow för tre typer.
 - **Testkoppling / täckning:** IPAD-01; B för emulering, inte fysisk iPad
 - **Föreslagen nivå:** E
 
 **UIREQ-09 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** F fysisk användning/tillgänglighet.
 - **Scenario och förväntat utfall:** Verklig iPad: tangentbord täcker inte viktiga fält, native select fungerar, zoom/VoiceOver/fokus i dialoger, text utöver färg för fel.
-- **Testkoppling / täckning:** —; M; acceptansmått behöver beslutas
+- **Testkoppling / täckning:** [Väderfältens tillgängliga namn](tests/ui-contract.spec.js) kontrollerar namn och enheter i båda faser; D/M: övriga kontrollnamn, fysisk enhet och VoiceOver återstår.
 - **Föreslagen nivå:** Enhet
 
 **UIREQ-10 / P2**
+- **Granskning 2026-12-08, b03f569:** Olöst. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G och kod hålls samstämmiga.
 - **Scenario och förväntat utfall:** Gå igenom alla guideavsnitt mot aktuella labels, regler och synliga funktioner; lös den öppna wind-reference-punkten Q-02. Rotationsbeteende kontrolleras utan att utöka porträttstödet.
 - **Testkoppling / täckning:** UI-02 testar navigation, inte innehåll; M
@@ -604,60 +698,70 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 8. Offline, release och återhämtning
 
 **OFF-01 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G Offline readiness; K sw asset list.
 - **Scenario och förväntat utfall:** Alla filer för aktuell release installeras, inte bara HTML. Importer och C56X-loaderfiler ingår i offline-listan.
 - **Testkoppling / täckning:** PWA-01/03, SRC-02; B
 - **Föreslagen nivå:** Kt + E
 
 **OFF-02 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G retry; K offline status.
 - **Scenario och förväntat utfall:** Workbook-download misslyckas → ej ready; retry efter återanslutning hämtar data och initiering fungerar.
 - **Testkoppling / täckning:** PWA-02; B
 - **Föreslagen nivå:** E
 
 **OFF-03 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G offline calculations.
 - **Scenario och förväntat utfall:** Installerad app startar offline och återansluter för update check. Utöka med varje unik workbook, båda faser, custom-data och väder manuellt.
 - **Testkoppling / täckning:** PWA-03; D: full motor-/fasmatris saknas
 - **Föreslagen nivå:** E/Enhet
 
 **OFF-04 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K version.js/release-cache; H 7d723e7/cdf6a3f.
 - **Scenario och förväntat utfall:** Ny release upptäcks/installas/aktiveras; gammalt shell aktivt tills bytet; version marker blockerar inte kalkylatorstart.
 - **Testkoppling / täckning:** PWA-04/05, INIT-02; B
 - **Föreslagen nivå:** E
 
 **OFF-05 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K multi-tab activation; H 725dc72.
 - **Scenario och förväntat utfall:** Tvångsuppdatering flyttar alla öppna flikar till samma release; vänta på faktisk reload före assertion.
 - **Testkoppling / täckning:** PWA-06; B
 - **Föreslagen nivå:** E
 
 **OFF-06 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K atomisk installation.
 - **Scenario och förväntat utfall:** Avbruten/misslyckad ny release lämnar föregående fungerande offline-snapshot användbar.
 - **Testkoppling / täckning:** PWA-07; B för injicerat fel
 - **Föreslagen nivå:** E
 
 **OFF-07 / P0**
+- **Granskning 2026-12-08, b03f569:** Olöst. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K cache repair.
 - **Scenario och förväntat utfall:** Saknad fil repareras endast när publicerad releaseversion matchar worker-/cacheversionen; vid mismatch krävs appuppdatering och inga nya bytes skrivs i den gamla cachen.
-- **Testkoppling / täckning:** PWA-08/09; releaseguard uppdaterad
+- **Testkoppling / täckning:** PWA-08/09; D: PWA-09 accepterar hämtning efter releasebyte och verifierar inte releaseidentitet. Felet är accepterat av användaren för denna review och planerat till nästa release.
 - **Föreslagen nivå:** E
 
 **OFF-08 / P1**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K isLocalDevelopmentHost; H 2c95d5d.
 - **Scenario och förväntat utfall:** Endast avsedd utvecklingsport identifieras som Live Server; normal server behåller offline/uppdateringsbeteende.
 - **Testkoppling / täckning:** REG-01; B
 - **Föreslagen nivå:** U/I
 
 **OFF-09 / P0**
+- **Granskning 2026-12-08, b03f569:** Manuell/återstår. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** G install iPad; F verklig lagring/livscykel.
 - **Scenario och förväntat utfall:** Safari→Add to Home Screen, full stängning, flygplansläge, kallstart, uppdatering och ny kallstart på fysisk iPad mini. Anteckna iPadOS/version och datarelease.
 - **Testkoppling / täckning:** —; M; Chromium-SW-test ersätter inte detta
 - **Föreslagen nivå:** Enhet
 
 **OFF-10 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K persistent storage UI; F eviction.
 - **Scenario och förväntat utfall:** Nekad persistens, quota, cache raderad delvis och avbruten installation ger korrekt beredskapsstatus/återhämtning.
 - **Testkoppling / täckning:** PWA-02/07/08 delvis; D
@@ -669,50 +773,62 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 Följande är en avgränsad granskning av aktuella tester och deras assertioner, inte en fullständig kravmatris eller oberoende prestandaverifiering. B/D/N/M använder samma definitioner som ovan; B gäller bara det uttryckligen angivna urvalet. Testernas namn finns i respektive fil och i Excel-katalogen.
 
 **DSP-01 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Godkända banor och manuellt val av hel bana eller intersection
 - **Identifierad testtäckning och begränsning:** [Direkta Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js) och [banval](tests/node/dispatch-runway-selection.spec.js) testar ranking, felande kandidater och att vald hel bana inte ersätts av intersection. D: inte ett oberoende prestandafacit för varje flygplan och bana.
 
 **DSP-02 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Båda landningsfall, prognosvindar och vindbyar
 - **Identifierad testtäckning och begränsning:** [Direkta Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js), [Dispatch-flöden](tests/dispatch.spec.js) testar separata vindfall, vindbyar och exempel för olika flygplan. D: inte alla kombinationer eller oberoende AFM-verifiering.
 
 **DSP-03 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Ogiltiga indata, obligatoriska destinationer och valfritt Alternate 2
 - **Identifierad testtäckning och begränsning:** [Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js), [mass-/RCC-fall](tests/dispatch-schedule.spec.js) och [massgränser](tests/dispatch.spec.js). D: inte alla ogiltiga värden eller flygplan × fält.
 
 **DSP-04 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Endast verifierade värden förs över; äldre svar får inte skriva över dem
 - **Identifierad testtäckning och begränsning:** [Dispatch-flöden](tests/dispatch.spec.js) testar överföring för tre registreringar, låsning, återställning och fördröjt METAR-svar. D: inte alla samtidighetsordningar eller registreringar.
 
 **DSP-05 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Uppdatera METAR efter ICAO-inmatning; misslyckad hämtning visar manuell reservväg
 - **Identifierad testtäckning och begränsning:** [Dispatch-flöden](tests/dispatch.spec.js) testar uttrycklig uppdatering, simulerat fel och automatisk omräkning. D: nätverkskällorna simuleras; verkliga tjänster och fysisk iPad omfattas inte.
 
 **DSP-06 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** UTC-datum, ETA, tidszonsskifte och TAF-giltighet
 - **Identifierad testtäckning och begränsning:** [Datum- och TAF-tester](tests/node/dispatch-taf.spec.js), [schematester](tests/dispatch-schedule.spec.js) och [ETA-/TAF-flöden](tests/dispatch.spec.js). D: utvalda datum och prognosformat, inte alla TAF-varianter.
 
 **DSP-07 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Manuellt ändrad ETA behåller värde och manuell markering efter omladdning
 - **Identifierad testtäckning och begränsning:** [ETA-flödet](tests/dispatch.spec.js) kontrollerar värde, färg, bakgrund, ram och status efter omladdning; en automatisk ETA behåller status. D: inte alla historiska lagringsformat.
 
 **DSP-08 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Clear och presets
 - **Identifierad testtäckning och begränsning:** [Clear och schema](tests/dispatch-schedule.spec.js), [presetlogik](tests/node/dispatch-presets.spec.js) och [presetflöden](tests/dispatch.spec.js) testar återställning, sparande, inläsning och fel vid lagring. D: inte alla sekvenser och migreringsvarianter.
 
 **DSP-09 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Pågående och överlappande uppdateringar
 - **Identifierad testtäckning och begränsning:** [Revision och uppdateringsorkestrering](tests/node/dispatch-calculations.spec.js) testar att inaktuella resultat inte publiceras; [Dispatch-flöden](tests/dispatch.spec.js) testar vissa sena svar och flygplansbyten. D: inte uttömmande samtidighet.
 
 **DSP-10 / P1**
+- **Granskning 2026-12-08, b03f569:** Manuell/återstår. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Fysisk iPad och human factors i Dispatch
 - **Identifierad testtäckning och begränsning:** M: emulering och automatiserade kontroller ersätter inte granskning av fokus, tangentbord, klick/tryck, läsbarhet och arbetsflöde på en verklig enhet.
 
 **DSP-11 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Databas- och custom-flygplatser blandas i samma Dispatch-plan; custom-källan är tydligt märkt och väder importeras per ICAO
 - **Identifierad testtäckning och begränsning:** [Custom-airport Dispatch-flöde](tests/custom-airport-dispatch.spec.js): EDDN saknas i databasen, ESSA används från databasen, custom-destinationen märks och stubbad METAR/TAF importeras. B för detta scenario; inte live-provider- eller fysisk-iPad-verifiering.
 
 **DSP-12 / P0**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Custom-flygplats får inte återanvända ICAO som redan finns i databasen
 - **Identifierad testtäckning och begränsning:** [Dubblett-ICAO-test](tests/custom-airport-dispatch.spec.js): ESSA avvisas, fel visas och localStorage förblir oförändrat. B för databas-kollision; normalization/case-varianter är inte separat verifierade.
 
@@ -720,10 +836,12 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 ## Ytterligare aktuellt regressionstäckningsurval
 
 **LEG-01 / P0**
-- **Scenario:** Start next leg flyttar indata utan att behålla gamla banval
-- **Identifierad testtäckning och begränsning:** [Next-leg-flöden](tests/next-leg.spec.js) kontrollerar bekräfta/avbryt, massor, RCC, banor, METAR och omladdning för en registrering per flygplansfamilj; samma flygplats samt ogiltiga värden testas separat. D: nätverk simuleras och inte alla inmatningskombinationer omfattas.
+- **Granskning 2026-12-08, b03f569:** Olöst. Omfattning och kvarstående luckor anges i testkopplingen nedan.
+- **Scenario:** Start next leg rensar Dispatch och behåller flygsidornas aktuella värden.
+- **Identifierad testtäckning och begränsning:** [Next-leg-flöden](tests/next-leg.spec.js) kontrollerar avbryt/bekräfta och bevarade flygplats-, ban-, mass- och RCC-värden genom omladdning för en registrering per familj. Nätverk simuleras. D: guiden beskriver i stället att data flyttas och banor rensas; den motsägelsen är olöst och kräver korrigering eller beslut om avsett beteende.
 
 **REGBASE-01 / P0**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Scenario:** Oförändrade beräkningar ger kända tidigare motorutdata
 - **Identifierad testtäckning och begränsning:** [Motorregression](tests/engine-regression.spec.js) jämför ett urval för fyra workbook-registreringar och C56X med [motorbaslinjen](tests/references/engine-regression.json). D: en appbaslinje är regressionsbevis, inte ett oberoende AFM-facit eller en fullständig domänverifiering.
 
@@ -731,36 +849,42 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 ## 9. Test- och rapportkontrakt
 
 **QA-01 / P1**
+- **Granskning 2026-12-08, b03f569:** Ej tillämpligt för automatiskt metatest. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K package/config: testlager.
 - **Scenario och förväntat utfall:** Node-test kör utan HTTP-server/browser; browserprojekt inkluderar inte tests/node. Lint/typecheck och båda sviter är tydligt separerade i CI.
 - **Testkoppling / täckning:** Konfigurationsgranskning och testdiscovery; N för automatiserat metatest, normalt inget sådant nödvändigt
 - **Föreslagen nivå:** CI-review
 
 **QA-02 / P1**
+- **Granskning 2026-12-08, b03f569:** Manuell/återstår. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K reporters; TESTING.
 - **Scenario och förväntat utfall:** Rapport visar projekt, fall, fel, skip och bilagor. Avbruten körning får inte beskrivas som full pass. Kontrollera även artifact-upload vid failure.
 - **Testkoppling / täckning:** Reporter-/workflowkonfiguration; M vid CI-verifiering
 - **Föreslagen nivå:** CI-review
 
 **QA-03 / P1**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K coverage scope/report.
 - **Scenario och förväntat utfall:** Nya appmoduler inkluderas; ej laddade filer ger noll; observationer slås ihop. Node, SW, sekundära sidor, workbook och statiska C56X-tabeller ingår inte i Chromium-siffran.
 - **Testkoppling / täckning:** COV-01/02; B för helperkontrakt
 - **Föreslagen nivå:** U/Kt
 
 **QA-04 / P1**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** H radslut/assetproblem.
 - **Scenario och förväntat utfall:** Checkout-attribut definierar LF för text och binary/-text där tillämpligt; assetlistans filer finns. Inget återinfört SHA-manifest.
 - **Testkoppling / täckning:** SRC-01/02; B
 - **Föreslagen nivå:** Kt
 
 **QA-05 / P1**
+- **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** F reproducerbart bevis.
 - **Scenario och förväntat utfall:** Varje körning registrerar commit + dirty diff, appversion, projekt, miljö, urval och run-id. Separata körningar får inte kombineras till påstådd helsvitspass.
 - **Testkoppling / täckning:** [Full-suite review 2026-12-06](reports/FULL-SUITE-REVIEW-2026-12-06.md) registrerar HEAD, appversion, miljö, kompletta projektresultat, miljögränser och status. Ingen automatisk krav-ID-rollup; D
 - **Föreslagen nivå:** Rapportprocess
 
 **QA-06 / P1**
+- **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Krav, källa och risk:** K npm dependency audit; säkerhetsunderhåll av utvecklingsverktyg.
 - **Scenario och förväntat utfall:** `npm audit` körs mot aktuell lockfil; sårbara transitive paket uppdateras till patchad, kompatibel version. `npm audit --omit=dev` redovisas separat.
 - **Testkoppling / täckning:** 2026-12-06 vid HEAD `e78a4c4`: full audit och `--omit=dev` gav 0 fynd. Installerade ESLint 10.16.0, minimatch 11.0.10 och cross-spawn 7.1.2. Katalog, lint, TypeScript, 52 Node, 171 Chromium och 165 iPad-mini/WebKit passerade; 9 avsiktliga WebKit-skip.
@@ -1213,6 +1337,10 @@ Katalogen nedan återger testdeklarationer i den granskade arbetskopian. `${...}
 **ACTION-01**
 - **Exakt deklarerad titel:** all declared UI action names resolve to registered handlers
 - **Krav som hänvisar hit:** UIREQ-06
+
+**ACTION-02**
+- **Exakt deklarerad titel:** flight weather inputs expose accessible names and units in both phases
+- **Krav som hänvisar hit:** UIREQ-09; kontrollerar endast de fyra väderfälten per fas.
 
 
 ### COV – [coverage-report.spec.js](tests/node/coverage-report.spec.js)

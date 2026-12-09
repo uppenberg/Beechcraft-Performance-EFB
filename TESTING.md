@@ -172,10 +172,10 @@ complete visual second read; other tables were divided across reviewers rather t
 independently reread cell by cell.
 
 The 12-point [Figure 4-44 regression fixture](tests/references/c56x-afm-figure-4-44.json)
-is a selected calculation fixture and carries its own pending-user-review metadata. That
-metadata is not evidence that the full runtime Figure 4-44 dataset remains unverified;
-the dataset-level visual reconciliation is documented in the AFM report. Keep fixture
-approval/provenance distinct from the separate dataset audit disposition.
+is a selected calculation fixture marked `SOURCE_VERIFIED_PER_AFM_VERIFICATION_REPORT`.
+Its provenance refers to the dataset-level visual reconciliation documented in the AFM
+report. Keep the fixture's selected calculation coverage distinct from the broader
+dataset audit and from aircraft-specific applicability.
 
 The [C56X landing data test](tests/afm-landing.spec.js) exercises 80 cells against the
 manually verified Figure 4-44 record in
@@ -269,6 +269,22 @@ For an all-inclusive review of the production product and its evidence—not onl
 ### Full-Suite Review
 
 Use this all-inclusive review after material UI or feature changes, periodically during active development, and before merging a production-ready change into CI/CD. It covers the whole current product and its verification evidence—not just the automated test suite. Its conclusion is bounded by the evidence; it is not certification or proof that every possible input was tested. Review the latest commit on the checked-out branch and report a direct **Ready for production merge to CI/CD: Yes/No** verdict, branch, commit hash, app version, uncommitted changes, environment, requirements and controlled references. A named post-merge release candidate or deployed artifact is not a prerequisite for this pre-merge decision; the CI/CD pipeline owns building and verifying that artifact. Do not claim that local review proves a later artifact is identical.
+
+**Complete the requested work before closing the review.** Continue with outstanding
+inventory, traceability, human-factors and verification tasks that can be performed;
+do not end a review with a No verdict merely because those tasks remain unfinished.
+Investigate failures and complete independent work even when a potential blocker is
+found. If a task genuinely cannot be completed without an external change or user
+input, record the exact blocker, evidence, work completed and remaining, and report a
+bounded No rather than claiming completion. Never change a verdict, weaken evidence,
+or conceal an unresolved failure merely to finish the review.
+
+Concrete merge blockers include confirmed performance-engine calculation errors,
+application crashes, and nonfunctioning METAR or TAF integrations. This list is not
+exhaustive: evaluate other demonstrated safety-relevant defects and failed required
+checks against their actual impact. Distinguish such findings from unconfirmed risks,
+coverage gaps, test-environment artifacts and issues the user has explicitly accepted
+as nonblocking; record those limitations without presenting them as confirmed defects.
 
 1. **Inventory product and suite.** Discover every current screen, mode, setting, workflow, aircraft/configuration, input, output, warning, persistence path, integration, recovery path, offline/update behavior and externally sourced dataset. Discover configured Node/browser projects, test declarations and parameterized cases, skips, fixtures, catalog entries, reports, and relevant manual/device checks. Compare with requirements, user documentation and the previous review/release; identify added, changed, renamed, deprecated and removed features. Account for each product and test inventory item or explicitly report the unreviewed remainder. Test names, catalog counts and code coverage do not establish completeness.
 2. **Establish baseline, requirements and release integrity.** Record intended aircraft/configuration and supported platforms. The baseline is the checked-out branch HEAD, not a named release or post-merge artifact. The application developer is responsible for maintaining the externally verified BE20/B190 workbooks and applicable C56X AFM source/data; inability of the reviewer to independently establish AFM revision currency or serial-number effectivity is not by itself a merge blocker. Record any known source conflict or stale data as a finding. For every performance-critical output and decision, identify the governing requirement and independent AFM/source evidence, revision/page/table, units, tolerances, tested domain and approval status. A workbook explicitly designated by the user as externally verified may be treated as the independent source; still test app **final calculated outputs** for each distinct workbook/configuration against fixed reviewed regression values, including landing-distance/factor (LDF) paths and other safety-relevant outputs. A source-file hash or unchanged workbook bytes do not establish that imported formulas or app results remain correct. For C56X, use the scope and source reconciliation in the [AFM verification report](reports/AFM-C56X-VERIFICATION-2026-12-03.md) and identify any table/value outside its declared runtime scope. Test changed calculations at relevant table nodes and representative/intermediate points. Review transformations, limits, rounding, configuration selection and failure behavior. Review runtime/development dependencies and lockfile, CI workflows/actions, configuration, offline asset/version manifests, and applicable security/privacy controls at the source-commit level. Review how CI/CD builds and verifies the post-merge artifact, but do not require or compare a named artifact for this pre-merge verdict. Verify tests ran against branch HEAD; record vulnerabilities, unsupported components, unexplained configuration differences and checks not performed. Artifact contents are assessed by CI/CD after merge.
