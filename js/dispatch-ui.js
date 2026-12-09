@@ -1282,6 +1282,7 @@ export function initDispatch() {
     if (event.target.closest('[data-use-now]')) {
       const time = root.querySelector('.dispatch-card[data-index="0"] [data-field="time"]');
       const now = new Date();
+      root.querySelector('.dispatch-card[data-index="0"] [data-field="date"]').value = now.toISOString().slice(0, 10);
       time.value = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}`;
       time.dispatchEvent(new Event('input', { bubbles: true }));
       return;

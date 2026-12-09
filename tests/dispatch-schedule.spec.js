@@ -7,6 +7,24 @@ const catalog = (input, pass, purpose) => ({ annotation: [
   { type: 'catalog-purpose', description: purpose },
 ] });
 
+test('Now updates the departure UTC date and time and recalculates arrivals', catalog(
+  'A saved departure date differs from the current UTC date near midnight.',
+  'Now sets the current UTC date and time, and automatic arrivals roll over to the next date.',
+  'Keep the flight schedule aligned with the current instant.'), async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T23:30:00Z'));
+  await openApp(page, 'SE-LTL');
+  const cards = page.locator('.dispatch-card');
+  await cards.nth(0).locator('[data-field="date"]').fill('2026-11-01');
+  await cards.nth(0).locator('[data-field="time"]').fill('10:15');
+  await cards.nth(0).getByRole('button', { name: 'Now' }).click();
+  await expect(cards.nth(0).locator('[data-field="date"]')).toHaveValue('2026-12-02');
+  await expect(cards.nth(0).locator('[data-field="time"]')).toHaveValue('23:30');
+  await expect(cards.nth(1).locator('[data-field="date"]')).toHaveValue('2026-12-03');
+  await expect(cards.nth(1).locator('[data-field="time"]')).toHaveValue('00:30');
+  await page.reload();
+  await expect(cards.nth(0).locator('[data-field="date"]')).toHaveValue('2026-12-02');
+});
+
 test('Clear starts a new Dispatch plan at the current UTC time and retains presets', catalog(
   'A saved verified landing, local preset and edited Dispatch inputs at 23:30 UTC.',
   'Clear restores default inputs and current date/time, rolls arrival dates over midnight, removes the verified choice and retains the preset across reload.',
