@@ -63,10 +63,28 @@ export async function calculateDispatchLocation(location, runways, evaluate) {
     const candidates = await Promise.all(winds.map((wind) => evaluateCandidate({ ...location,
       weather: { ...location.weather, windDir: String(wind.direction ?? 0), windSpeed: String(wind.speed), windGust: String(wind.gust) },
     }, runway)));
-    return { ...candidates[0],
-      headwind: candidates.every((item) => Number.isFinite(item.headwind)) ? Math.min(...candidates.map((item) => item.headwind)) : null,
-      distance: candidates.every((item) => Number.isFinite(item.distance)) ? Math.max(...candidates.map((item) => item.distance)) : null,
-      checks: candidates.flatMap((item, index) => item.checks.map((entry) => ({ ...entry, label: `${winds[index].source} ${entry.label}` }))),
+    const baseIndex = winds.findIndex((wind) => wind.source === 'BASE');
+    const becomingIndex = winds.findIndex((wind) => wind.source === 'BECMG');
+    const activeBecoming = location.kind === 'landing' && baseIndex >= 0 && becomingIndex >= 0;
+    let applicableIndexes = winds.map((_, index) => index);
+    if (activeBecoming) {
+      const base = candidates[baseIndex];
+      const becoming = candidates[becomingIndex];
+      // During BECMG, use a deterioration immediately. Defer an improvement
+      // until the BECMG interval has completed (after which BASE is absent).
+      const useBecoming = Number.isFinite(base.distance) && Number.isFinite(becoming.distance)
+        ? becoming.distance > base.distance : true;
+      const selectedSource = useBecoming ? 'BECMG' : 'BASE';
+      applicableIndexes = applicableIndexes.filter((index) =>
+        !['BASE', 'BECMG'].some((source) => winds[index].source === source || winds[index].source === `${source} gust`) ||
+        winds[index].source === selectedSource || winds[index].source === `${selectedSource} gust`
+      );
+    }
+    const applicable = applicableIndexes.map((index) => candidates[index]);
+    return { ...applicable[0],
+      headwind: applicable.every((item) => Number.isFinite(item.headwind)) ? Math.min(...applicable.map((item) => item.headwind)) : null,
+      distance: applicable.every((item) => Number.isFinite(item.distance)) ? Math.max(...applicable.map((item) => item.distance)) : null,
+      checks: applicableIndexes.flatMap((index) => candidates[index].checks.map((entry) => ({ ...entry, label: `${winds[index].source} ${entry.label}` }))),
     };
   };
   if (location.kind === 'departure') {

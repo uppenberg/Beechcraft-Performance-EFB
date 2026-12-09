@@ -241,8 +241,8 @@
         <h2 id="next-leg-title">Start next leg?</h2>
         <p>Review the new leg before continuing:</p>
         <dl id="next-leg-summary"></dl>
-        <p>Review both masses for the new flight, including fuel and load changes. The landing default is not a fuel-burn calculation.</p>
-        <p>Runway and intersection selections will be cleared. Review both carried-forward RWCC values for the selected runways and current conditions. METARs will refresh on both pages. Other conditions and aircraft settings remain unchanged; review them before use. If a METAR is unavailable, weather inputs may retain previous values.</p>
+        <p>Confirming unlocks Dispatch if necessary and clears its current plan and results. Saved Dispatch presets are not deleted.</p>
+        <p>Take-off and Landing remain unchanged: airports, runways, masses, RWCC, weather and aircraft settings are not swapped, cleared or refreshed. Review and update them manually for the next leg. Fuel burn is not calculated.</p>
         <p id="next-leg-error" class="next-leg-error" role="alert" hidden></p>
         <div class="aircraft-change-actions">
             <button type="button" class="next-leg-cancel" data-action-click="cancelNextLeg">No</button>
@@ -530,7 +530,7 @@
                         <dd>Same GRF code applied to the landing runway. A lower code significantly increases required landing distance.</dd>
 
                         <dt>Start next leg</dt>
-                        <dd>Review and confirm a return leg: the current landing airport becomes the departure, the previous departure becomes the destination, landing mass carries forward to take-off, and landing mass resets to the aircraft default. RWCC values follow their respective airports to the other page. Runways are cleared and both METARs refresh. Review masses, weather, runway conditions and configuration for the new flight; no fuel burn is calculated.</dd>
+                        <dd>Confirming unlocks Dispatch if necessary and clears its current plan and results; saved Dispatch presets are kept. Take-off and Landing remain unchanged: airports, runways, masses, RWCC, weather and aircraft settings are not swapped, cleared or refreshed. Review and update those values manually for the next leg. Fuel burn is not calculated.</dd>
                     </dl>
 
                     <h4>Landing Result Cards</h4>
@@ -810,7 +810,7 @@
                             </td>
                         </tr>
                         <tr style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">RWY:</td>
+                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="to-airport-rwy">Runway (RWY)</label></td>
                             <td style="padding: 8px 0;">
                                 <select class="form-control" id="to-airport-rwy" data-action-change="handleAirportRunwayChange:$value:to" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="">Enter an ICAO code first</option>
@@ -818,7 +818,7 @@
                             </td>
                         </tr>
                         <tr id="to-intersection-row" style="border-bottom: 1px solid #21262d;" hidden>
-                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">Intersection:</td>
+                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="to-airport-intersection">Runway intersection</label></td>
                             <td style="padding: 8px 0;">
                                 <select class="form-control" id="to-airport-intersection" data-action-change="handleAirportIntersectionChange:$value:to" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;"></select>
                             </td>
@@ -885,7 +885,7 @@
                     <table class="sheet-table" style="width: 100%; border-collapse: collapse;">
                         <tr style="border-bottom: 1px solid #21262d;">
                             <td colspan="2" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;">
-                                Take-off Mass: <span id="to-mass-val" style="color: var(--accent, #00d2ff); font-weight: 600;">12500</span> lbs
+                                <label for="to-mass">Take-off mass (lbs)</label>: <span id="to-mass-val" style="color: var(--accent, #00d2ff); font-weight: 600;">12500</span> lbs
                             </td>
                         </tr>
                         <tr style="border-bottom: 1px solid #21262d;">
@@ -903,7 +903,7 @@
                             </td>
                         </tr>
                         <tr style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;">Flaps setting</td>
+                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="to-flaps">Take-off flaps setting</label></td>
                             <td style="padding: 10px 0;">
                                 <select class="form-control" id="to-flaps" data-action-change="handleTakeoffFlaps:$value" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="UP">Flaps Up</option>
@@ -912,7 +912,7 @@
                             </td>
                         </tr>
                         <tr id="to-anti-ice-row" style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;">Engine Anti-Ice</td>
+                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="to-anti-ice">Engine anti-ice</label></td>
                             <td style="padding: 10px 0;">
                                 <select class="form-control" id="to-anti-ice" data-action-change="handleTakeoffAntiIce:$value" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="OFF" selected>OFF</option>
@@ -921,7 +921,7 @@
                             </td>
                         </tr>
                         <tr id="to-reversers-row" hidden style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;">Reversers</td>
+                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="to-reversers">Thrust reversers</label></td>
                             <td style="padding: 10px 0;">
                                 <select class="form-control" id="to-reversers" data-action-change="handleTakeoffReversers:$value" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="AVAILABLE" selected>Available</option>
@@ -930,7 +930,7 @@
                             </td>
                         </tr>
                         <tr id="to-rwcc-row" style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;">Runway Condition Code</td>
+                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="to-rwcc">Runway Condition Code (RWCC)</label></td>
                             <td style="padding: 10px 0;">
                                 <select class="form-control" id="to-rwcc" data-action-change="handleTakeoffRwcc:$value" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="1">1</option>
@@ -943,7 +943,7 @@
                             </td>
                         </tr>
                         <tr id="to-deice-row" hidden style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;">Type II/III/IV Deice Fluid applied</td>
+                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="to-deice">Type II/III/IV deice fluid applied</label></td>
                             <td style="padding: 10px 0;">
                                 <select class="form-control" id="to-deice" data-action-change="handleTakeoffDeice" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="NO" selected>NO</option>
@@ -952,7 +952,7 @@
                             </td>
                         </tr>
                         <tr id="to-technique-row" hidden style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;">Take-off technique</td>
+                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="to-technique">Take-off technique</label></td>
                             <td style="padding: 10px 0;">
                                 <select class="form-control" id="to-technique" data-action-change="updateEngineCellVal:takeoff:technique:$value" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="Static T/O power">Static T/O power</option>
@@ -1120,7 +1120,7 @@
                             </td>
                         </tr>
                         <tr style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;">RWY:</td>
+                            <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-airport-rwy">Runway (RWY)</label></td>
                             <td style="padding: 8px 0;">
                                 <select class="form-control" id="ldg-airport-rwy" data-action-change="handleLandingAirportRunwayChange:$value:ldg" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="">Enter an ICAO code first</option>
@@ -1172,7 +1172,7 @@
                     <table class="sheet-table" style="width: 100%; border-collapse: collapse;">
                         <tr style="border-bottom: 1px solid #21262d;">
                             <td colspan="2" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;">
-                                Landing Mass: <span id="ldg-mass-val" style="color: var(--accent, #00d2ff); font-weight: 600;">12500</span> lbs
+                                <label for="ldg-mass">Landing mass (lbs)</label>: <span id="ldg-mass-val" style="color: var(--accent, #00d2ff); font-weight: 600;">12500</span> lbs
                             </td>
                         </tr>
                         <tr style="border-bottom: 1px solid #21262d;">
@@ -1181,7 +1181,7 @@
                             </td>
                         </tr>
                         <tr id="ldg-flaps-row" style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;">Flaps setting</td>
+                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-flaps">Landing flaps setting</label></td>
                             <td style="padding: 10px 0;">
                                 <select class="form-control" id="ldg-flaps" data-action-change="handleLandingFlaps" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="UP">UP</option>
@@ -1190,7 +1190,7 @@
                             </td>
                         </tr>
                         <tr id="ldg-anti-ice-row" style="border-bottom: 1px solid #21262d;" hidden>
-                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;">Anti-ice</td>
+                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-anti-ice">Engine anti-ice</label></td>
                             <td style="padding: 10px 0;">
                                 <select class="form-control" id="ldg-anti-ice" data-action-change="handleLandingAntiIce" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="OFF" selected>OFF</option>
@@ -1199,7 +1199,7 @@
                             </td>
                         </tr>
                         <tr id="ldg-reversers-row" style="border-bottom: 1px solid #21262d;" hidden>
-                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;">Reversers</td>
+                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-reversers">Thrust reversers</label></td>
                             <td style="padding: 10px 0;">
                                 <select class="form-control" id="ldg-reversers" data-action-change="handleLandingReversers" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="AVAILABLE" selected>Available</option>
@@ -1208,7 +1208,7 @@
                             </td>
                         </tr>
                                 <tr style="border-bottom: 1px solid #21262d;">
-                                    <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;">Runway Condition Code</td>
+                                    <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-rwcc">Runway Condition Code (RWCC)</label></td>
                                     <td style="padding: 10px 0;">
                                         <select class="form-control" id="ldg-rwcc" data-action-change="handleLandingRwcc:$value" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; cursor: pointer;">
                                             <option value="6" selected>6</option>

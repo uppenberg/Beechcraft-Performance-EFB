@@ -20,13 +20,26 @@ export function getRunwayWindComponents(inputs, runwayHeadingDeg) {
   return { headwindKnots: speed * Math.cos(angle), crosswindKnots: Math.abs(speed * Math.sin(angle)) };
 }
 
+/** @param {ReturnType<typeof readPerformanceInputs>['takeoff'] | ReturnType<typeof readPerformanceInputs>['landing']} inputs */
+export function getPerformanceInputIssue(inputs) {
+  if (!isValidWindDirection(inputs.windDir)) return 'Enter wind direction from 0° to 360°.';
+  if (inputs.windSpeed.trim() === '' || !Number.isFinite(Number(inputs.windSpeed)) || Number(inputs.windSpeed) < 0) {
+    return 'Enter wind speed in knots.';
+  }
+  if (inputs.oat.trim() === '' || !Number.isFinite(Number(inputs.oat))) return 'Enter a valid OAT.';
+  if (!Number.isFinite(Number(inputs.qnh)) || Number(inputs.qnh) <= 0) return 'Enter a valid QNH.';
+  if (!Number.isFinite(Number(inputs.mass)) || Number(inputs.mass) <= 0) return 'Enter a valid aircraft mass.';
+  if (inputs.flaps === '') return 'Select a flap setting.';
+  if (inputs.antiIce === '') return 'Select an anti-ice setting.';
+  if (inputs.rwcc === '') return 'Select a runway condition code.';
+  return null;
+}
+
 /** @param {ReturnType<typeof readPerformanceInputs>['takeoff']} inputs */
 export function hasRequiredTakeoffInputs(inputs) {
-  return hasValidWind(inputs) && inputs.oat.trim() !== '' && Number.isFinite(Number(inputs.oat)) &&
-    Number.isFinite(Number(inputs.qnh)) && Number(inputs.qnh) > 0 &&
-    Number.isFinite(Number(inputs.mass)) && Number(inputs.mass) > 0 &&
-    inputs.flaps !== '' && inputs.antiIce !== '' && inputs.rwcc !== '';
+  return getPerformanceInputIssue(inputs) === null;
 }
+
 
 // The same form snapshot is passed to either performance engine. Keeping raw
 // input strings preserves the difference between an empty field and zero.

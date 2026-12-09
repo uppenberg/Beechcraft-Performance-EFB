@@ -116,6 +116,8 @@ for (const [registration, mass] of [['SE-LTL', '11500'], ['SE-MHU', '15000'], ['
 
 test('precision decisions and displayed rounding agree at runway limits', async ({ page }) => {
   await openApp(page, 'SE-LTL');
+  await chooseAirport(page, 'to', 'ESSA', '01L');
+  await fillWeather(page, 'to', { direction: '020', speed: '8', oat: '0', qnh: '1013' });
   const result = await page.evaluate(() => {
     const app = BeechcraftApp;
     const hf = app.state.AppState.hfInstance;
@@ -177,6 +179,23 @@ for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
       { wind: '-10', crosswind: '0', color: 'rgb(248, 81, 73)' },
     ]);
   });
+}
+
+for (const registration of ['SE-LTL', 'SE-RIJ']) {
+  for (const phase of ['to', 'ldg']) {
+    test(`${registration} ${phase}: missing temperature does not hide a crosswind warning`, async ({ page }) => {
+      await openApp(page, registration);
+      await chooseAirport(page, phase, 'ESSA', '01L');
+      await fillWeather(page, phase, { direction: '110', speed: '40', oat: '0', qnh: '1013' });
+      const card = page.locator(`#card-wind-check${phase === 'ldg' ? '-ldg' : ''}`);
+      await expect(card).toHaveCSS('border-top-color', 'rgb(248, 81, 73)');
+      await page.locator(`#${phase}-oat`).fill('');
+      await expect(card).toHaveCSS('border-top-color', 'rgb(248, 81, 73)');
+      await expect(page.locator(`#res-${phase}-xw${phase === 'ldg' ? '-kpi' : ''}`)).not.toHaveText('-');
+      await page.locator(`#${phase}-wind-spd`).fill('');
+      await expect(page.locator(`#res-${phase}-xw${phase === 'ldg' ? '-kpi' : ''}`)).toHaveText('-');
+    });
+  }
 }
 
 test('C56X compares actual takeoff and landing distances before rounding their display', async ({ page }) => {
