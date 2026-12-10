@@ -63,23 +63,7 @@ export async function calculateDispatchLocation(location, runways, evaluate) {
     const candidates = await Promise.all(winds.map((wind) => evaluateCandidate({ ...location,
       weather: { ...location.weather, windDir: String(wind.direction ?? 0), windSpeed: String(wind.speed), windGust: String(wind.gust) },
     }, runway)));
-    const baseIndex = winds.findIndex((wind) => wind.source === 'BASE');
-    const becomingIndex = winds.findIndex((wind) => wind.source === 'BECMG');
-    const activeBecoming = location.kind === 'landing' && baseIndex >= 0 && becomingIndex >= 0;
-    let applicableIndexes = winds.map((_, index) => index);
-    if (activeBecoming) {
-      const base = candidates[baseIndex];
-      const becoming = candidates[becomingIndex];
-      // During BECMG, use a deterioration immediately. Defer an improvement
-      // until the BECMG interval has completed (after which BASE is absent).
-      const useBecoming = Number.isFinite(base.distance) && Number.isFinite(becoming.distance)
-        ? becoming.distance > base.distance : true;
-      const selectedSource = useBecoming ? 'BECMG' : 'BASE';
-      applicableIndexes = applicableIndexes.filter((index) =>
-        !['BASE', 'BECMG'].some((source) => winds[index].source === source || winds[index].source === `${source} gust`) ||
-        winds[index].source === selectedSource || winds[index].source === `${selectedSource} gust`
-      );
-    }
+    const applicableIndexes = winds.map((_, index) => index);
     const applicable = applicableIndexes.map((index) => candidates[index]);
     return { ...applicable[0],
       headwind: applicable.every((item) => Number.isFinite(item.headwind)) ? Math.min(...applicable.map((item) => item.headwind)) : null,
