@@ -136,17 +136,10 @@ export function configureMassSliders(registration) {
   updateLandingOverweightWarning();
 }
 
-export function configureTakeoffTechnique(registration, syncFromWorkbook = false) {
+export function configureTakeoffTechnique(registration) {
   const row = document.getElementById('to-technique-row');
-  const select = document.getElementById('to-technique');
   const isB190 = AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190';
   if (row) row.hidden = !isB190;
-  if (!isB190 || !syncFromWorkbook || !select) return;
-
-  const workbookValue = getOutputVal(CELL_MAPPING.takeoff.sheetName, CELL_MAPPING.takeoff.inputs.technique, false);
-  if ([...select.options].some((option) => option.value === String(workbookValue))) {
-    select.value = String(workbookValue);
-  }
 }
 
 // Workbook defaults and visible controls must agree before any results are rendered.
@@ -375,7 +368,6 @@ export async function init({ onWorkbookReady } = {}) {
     // Ladda in Excel och skapa HyperFormula-instansen
     await loadData(selectedRegistration);
     onWorkbookReady?.(AppState.hfInstance);
-    configureTakeoffTechnique(selectedRegistration, true);
     initializeWorkbookInputs(selectedRegistration);
     AppState.globalData.airports = await loadAirportDatabase();
 

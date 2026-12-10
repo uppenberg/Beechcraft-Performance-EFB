@@ -48,3 +48,53 @@ test('flight weather inputs expose accessible names and units in both phases', {
     }
   }
 });
+
+test('Take-off and Landing setup controls expose accessible names', {
+  annotation: [
+    { type: 'catalog-input', description: 'Take-off and Landing setup controls across BE20, C56X and B190 registrations.' },
+    { type: 'catalog-pass', description: 'Runway, intersection, mass and setup controls have descriptive accessible names.' },
+    { type: 'catalog-purpose', description: 'Make aircraft performance setup controls usable with assistive technology.' },
+  ],
+}, async ({ page, context, request }) => {
+  await setServerMode(request, 'normal');
+  await blockExternalRequests(context);
+  for (const registration of ['SE-LTL', 'SE-KVL', 'SE-MHU']) {
+    await openApp(page, registration);
+    for (const [phase, controls] of [
+      ['Take-off', [
+        ['to-airport-rwy', 'Runway (RWY)'], ['to-airport-intersection', 'Runway intersection'],
+        ['to-mass', 'Take-off mass (lbs)'], ['to-flaps', 'Take-off flaps setting'],
+        ['to-anti-ice', 'Engine anti-ice'], ['to-reversers', 'Thrust reversers'],
+        ['to-rwcc', 'Runway Condition Code (RCC)'],
+        ['to-deice', 'Type II/III/IV deice fluid applied'], ['to-technique', 'Take-off technique'],
+      ]],
+      ['Landing', [
+        ['ldg-airport-rwy', 'Runway (RWY)'], ['ldg-mass', 'Landing mass (lbs)'],
+        ['ldg-flaps', 'Landing flaps setting'], ['ldg-anti-ice', 'Engine anti-ice'],
+        ['ldg-reversers', 'Thrust reversers'], ['ldg-rwcc', 'Runway Condition Code (RCC)'],
+      ]],
+    ]) {
+      if (phase === 'Take-off') await page.getByRole('button', { name: phase, exact: true }).click();
+      else await page.locator('#landing-tab-button').click();
+      for (const [id, name] of controls) {
+        const control = page.locator(`#${id}`);
+        if (await control.isVisible()) {
+          await expect(control).toHaveAccessibleName(name);
+        } else {
+          const label = await control.evaluate((element) => ({
+            associated: [...element.labels].some((item) => item.htmlFor === element.id),
+            text: element.labels[0]?.textContent.trim(),
+          }));
+          expect(label).toEqual({ associated: true, text: name });
+        }
+      }
+      if (phase === 'Take-off') {
+        const antiIce = page.locator('#to-anti-ice');
+        await antiIce.focus();
+        await page.keyboard.press('Home');
+        await page.keyboard.press('ArrowDown');
+        await expect(antiIce).toHaveValue('ON');
+      }
+    }
+  }
+});

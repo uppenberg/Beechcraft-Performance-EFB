@@ -107,7 +107,7 @@ function renderCard(name, index, model, time, date) {
       </div>
     </details>
     <label><span class="dispatch-label-stack"><span class="dispatch-field-label">${departure ? 'Take-off' : 'Landing'} mass (lb)<span data-mass-error class="dispatch-input-warning" role="img" hidden>!</span></span>${!departure ? '<small data-mass-status class="dispatch-calculated-badge" role="status" aria-live="polite" title="Calculated from take-off mass and ETD/ETA." hidden>Calculated</small>' : ''}</span><span class="dispatch-field-control"><input data-field="mass" type="number" min="${range.min}" max="${range.max}" step="1" value="${range.default}"></span></label>
-    <label><span class="dispatch-field-label">RCC<span data-rcc-error class="dispatch-input-warning" role="img" hidden>!</span></span><span class="dispatch-field-control"><select data-field="rwcc"><option value="">Select RCC</option>${[6, 5, 4, 3, 2, 1].map((n) => `<option>${n}</option>`).join('')}</select></span></label>
+    <label><span class="dispatch-field-label">Runway Condition Code<span data-rcc-error class="dispatch-input-warning" role="img" hidden>!</span></span><span class="dispatch-field-control"><select data-field="rwcc"><option value="">Select RCC</option>${[6, 5, 4, 3, 2, 1].map((n) => `<option>${n}</option>`).join('')}</select></span></label>
     <label>Flaps <select data-field="flaps">${flaps}</select></label>
     ${departure || c56x ? '<label>Anti-ice <select data-field="antiIce"><option>OFF</option><option>ON</option></select></label>' : ''}
     ${c56x ? '<label>Reversers <select data-field="reversers"><option value="AVAILABLE">Available</option><option>INOP</option></select></label>' : ''}

@@ -63,10 +63,12 @@ export async function calculateDispatchLocation(location, runways, evaluate) {
     const candidates = await Promise.all(winds.map((wind) => evaluateCandidate({ ...location,
       weather: { ...location.weather, windDir: String(wind.direction ?? 0), windSpeed: String(wind.speed), windGust: String(wind.gust) },
     }, runway)));
-    return { ...candidates[0],
-      headwind: candidates.every((item) => Number.isFinite(item.headwind)) ? Math.min(...candidates.map((item) => item.headwind)) : null,
-      distance: candidates.every((item) => Number.isFinite(item.distance)) ? Math.max(...candidates.map((item) => item.distance)) : null,
-      checks: candidates.flatMap((item, index) => item.checks.map((entry) => ({ ...entry, label: `${winds[index].source} ${entry.label}` }))),
+    const applicableIndexes = winds.map((_, index) => index);
+    const applicable = applicableIndexes.map((index) => candidates[index]);
+    return { ...applicable[0],
+      headwind: applicable.every((item) => Number.isFinite(item.headwind)) ? Math.min(...applicable.map((item) => item.headwind)) : null,
+      distance: applicable.every((item) => Number.isFinite(item.distance)) ? Math.max(...applicable.map((item) => item.distance)) : null,
+      checks: applicableIndexes.flatMap((index) => candidates[index].checks.map((entry) => ({ ...entry, label: `${winds[index].source} ${entry.label}` }))),
     };
   };
   if (location.kind === 'departure') {

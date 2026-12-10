@@ -211,6 +211,10 @@ npm test
 
 No generated release manifest or commit hook is used. The service worker installs files under a fresh cache based on the version, but it no longer verifies file contents against SHA-256; publish the complete release together and increment the version for every code or data change. The separate lint/type checks can be run with `npm run lint` and `npm run typecheck`. ESLint uses a pinned minimatch override for a patched development dependency; review it when upgrading ESLint.
 
+Before and after downloading missing assets, the worker checks the published version directly over the network. A mismatch or failed version check prevents those assets from being cached; existing cached files remain available. This includes individual cache misses and repair of an existing snapshot. These checks do not verify individual file contents or prevent every deployment race: publishing the complete release together remains required.
+
+Repair writes may partially succeed if storage fails. The app reports that offline files remain missing; for a quota error it asks the user to free storage and retry. A complete new release can also be installed after storage is restored. The previous snapshot remains in place until the new worker has installed and is activated. The Chromium PWA suite exercises this recovery with an injected cache-write failure; it does not simulate physical-device storage eviction or prove behavior on iPadOS.
+
 ## Code boundaries and precision
 
 `js/performance-inputs.js` captures a common form snapshot with raw strings so an empty value is not confused with zero. The workbook adapter isolates workbook cell access; C56X continues to call its own calculation functions. `js/performance-limits.js` contains shared numeric comparisons without DOM dependencies. Distances and wind components are compared at full precision and then rounded for presentation; editable input fields retain the entered precision. Existing published calculation factors and gradient displays retain their specified decimal precision.
@@ -376,7 +380,7 @@ The following can be disregarded when making a go/no go decision regarding merge
 
 - The technical row-by-row review in the [traceability matrix](../TEST-TRACEABILITY.md)
   is complete. The user confirms that the requirements in the uploaded source are approved;
-  four clarification or verification entries remain open; Q-03, Q-04, Q-06 and Q-07 are closed. No
+  historical review noted four open clarification or verification entries; current status is maintained in the matrix. Q-08 is now closed. No
   separate requirements-owner approval is pending.
 - A fresh UI inspection showed unresolved error/FAIL presentation with no usable runway
   data and unnamed weather controls in the accessibility tree. Findings that are not
@@ -393,7 +397,4 @@ Rätta och verifiera resultat när indata saknas
   beräkning efter giltig indata och korrekt uppdatering efter ändring/rensning; inga råa
   beräkningsfel visas i gränssnittet.
   
-**Q-08**
-- **Observation:** PWA-09 accepterar HTTP 200 och cachelagring även efter att testservern bytt release; den jämför inte filinnehållets release med cachen.
-- **Beslut/bevis som behövs:** Fail-closed beslut: cache-repair får inte blanda releaseversioner. Verifiera att publicerad releaseversion matchar den aktiva cacheversionen före reparation; vid mismatch ska appen visa att uppdatering krävs i stället för att cachelagra bytes. Inget hashkrav återinförs.
-- **Berörda krav:** OFF-07
+**Q-08: stängd.** Åtgärd, testbevis och kvarvarande publiceringsförutsättning redovisas under [stängda punkter](TEST-TRACEABILITY.md#stängda-punkter) i spårbarhetsmatrisen (OFF-07).

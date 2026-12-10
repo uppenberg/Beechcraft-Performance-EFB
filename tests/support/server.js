@@ -44,7 +44,7 @@ function createTestServer() {
       request.on('end', () => {
         try {
           const payload = JSON.parse(body || '{}');
-          if (!['normal', 'fail-workbook', 'offline', 'updated', 'updated-broken'].includes(payload.mode)) {
+          if (!['normal', 'fail-workbook', 'offline', 'updated', 'updated-broken', 'update-on-asset', 'update-during-body', 'cache-write-fault'].includes(payload.mode)) {
             return sendJson(response, 400, { error: 'Unknown test server mode.' });
           }
           mode = payload.mode;
@@ -73,6 +73,10 @@ function createTestServer() {
     if (mode === 'offline') {
       response.writeHead(503, { 'cache-control': 'no-store' });
       return response.end('Simulated offline network');
+    }
+    if (mode === 'update-on-asset' && pathname.endsWith('/js/performance-limits.js')) {
+      mode = 'updated';
+      updateMarker += 1;
     }
     if ((mode === 'fail-workbook' || mode === 'updated-broken') && /\/(?:se-ltl|se-kvl|se-mju|B190)\.xlsx$/i.test(pathname)) {
       response.writeHead(503, { 'cache-control': 'no-store' });
@@ -105,6 +109,22 @@ function createTestServer() {
       content = updatedIndex(content);
     } else if (mode.startsWith('updated') && pathname.endsWith('/js/app.js')) {
       content = Buffer.concat([content, Buffer.from(`\nwindow.__testRelease = ${updateMarker};\n`)]);
+    } else if (mode === 'cache-write-fault' && pathname.endsWith('/sw.js')) {
+      content = Buffer.concat([content, Buffer.from(`
+let failCacheWrite = false;
+const originalCachePut = Cache.prototype.put;
+Cache.prototype.put = function(request, response) {
+  if (failCacheWrite && String(request).endsWith('/js/performance-limits.js')) {
+    return Promise.reject(new DOMException('Simulated storage quota failure', 'QuotaExceededError'));
+  }
+  return originalCachePut.call(this, request, response);
+};
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'TEST_CACHE_WRITE_FAULT') return;
+  failCacheWrite = event.data.enabled;
+  event.ports[0].postMessage('ok');
+});
+`)]);
     }
     const headers = {
       'content-type': MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
@@ -113,6 +133,16 @@ function createTestServer() {
       'x-content-type-options': 'nosniff',
     };
     response.writeHead(200, headers);
+    if (mode === 'update-during-body' && pathname.endsWith('/js/performance-limits.js') && request.method === 'GET') {
+      const midpoint = Math.floor(content.length / 2);
+      response.write(content.subarray(0, midpoint));
+      setTimeout(() => {
+        mode = 'updated';
+        updateMarker += 1;
+        response.end(content.subarray(midpoint));
+      }, 200);
+      return;
+    }
     response.end(request.method === 'HEAD' ? undefined : content);
   });
 }

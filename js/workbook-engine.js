@@ -4,8 +4,8 @@ import { updateLandingOverweightWarning } from './aircraft-ui.js';
 import { airportCellValue, getEmergencyReturnRunway, getSelectedAirportRecord, scheduleTakeoffSuggestionRefresh, updateClimbPathLabel } from './airport-ui.js';
 import { AIRCRAFT_TYPE_BY_REGISTRATION, AIRPORT_LOOKUP_CELLS_BY_PAGE, AppState, CELL_MAPPING, isC56xSelected } from './app-state.js';
 import { renderEngineOutCard, scheduleMaxTakeoffMassUpdate, updateC56xAntiIceOatWarning, updateC56xEngineOutCard, updateC56xTakeoffFieldLength, updateMaxTakeoffMass } from './c56x-ui.js';
-import { checkContaminationLogic, exceedsDistanceLimit, renderLandingChart, renderTakeoffChart, safeSetText, safeSetValue, updateBadgeStatus, updateClimbCheckCard, updateEmergencyReturnCard, updateLandingVrefCard, updateRunwayExceedanceCard, updateTakeoffSpeedCard, updateWindCheckCard, updateWindCheckCardLdg } from './results-ui.js';
-import { getRunwayWindComponents, hasRequiredTakeoffInputs, isValidWindDirection, readPerformanceInputs } from './performance-inputs.js';
+import { checkContaminationLogic, exceedsDistanceLimit, renderLandingChart, renderNotCalculatedPhase, renderTakeoffChart, safeSetText, safeSetValue, updateBadgeStatus, updateClimbCheckCard, updateEmergencyReturnCard, updateLandingVrefCard, updateRunwayExceedanceCard, updateTakeoffSpeedCard, updateWindCheckCard, updateWindCheckCardLdg } from './results-ui.js';
+import { getPerformanceInputIssue, getRunwayWindComponents, hasRequiredTakeoffInputs, isValidWindDirection, readPerformanceInputs } from './performance-inputs.js';
 
 
 // Workbook cell access and shared calculation outputs
@@ -139,10 +139,11 @@ export function updateC56xLanding() {
   const status = document.getElementById('landing-exceedance-status');
   const distanceCard = document.getElementById('landing-exceedance-card');
   const maxWeightWarning = document.getElementById('ldg-max-weight-warning');
-  const setUnavailable = (reason) => {
-    if (status) status.textContent = reason;
+  const setUnavailable = (reason, unavailable = false) => {
+    if (status) status.textContent = `${unavailable ? 'Unavailable' : 'Not calculated'}: ${reason}`;
     if (distanceCard) {
       distanceCard.classList.remove('is-exceeded', 'is-within-limits');
+      distanceCard.classList.add('is-not-calculated');
     }
     ['res-ldg-afm-distance', 'res-ldg-required-distance', 'res-ldg-max-weight',
       'res-ldg-vref', 'res-ldg-c56x-vref', 'res-ldg-c56x-vapp', 'res-ldg-vref-vapp'].forEach((id) => setText(id, '-'));
@@ -158,7 +159,7 @@ export function updateC56xLanding() {
     return;
   }
   if (![fieldElevationFt, runwaySlopePercent, qnhHpa, oatC, weightLb].every(Number.isFinite) ||
-      qnhHpa <= 0 || headwindKnots === null) {
+      qnhHpa <= 0 || weightLb <= 0 || headwindKnots === null || getPerformanceInputIssue(inputs)) {
     setUnavailable('Enter QNH, OAT, wind and mass; runway needs elevation, heading and slope');
     return;
   }
@@ -178,10 +179,11 @@ export function updateC56xLanding() {
     });
   } catch (error) {
     console.error('C56X landing calculation failed:', error);
-    setUnavailable('Could not calculate landing performance');
+    setUnavailable('Could not calculate landing performance', true);
     return;
   }
 
+  distanceCard?.classList.remove('is-not-calculated');
   const maxLandingWeight = performance.maxLandingWeight;
   const limitingWeightLb = maxLandingWeight.limitingLb;
   setText('res-ldg-max-weight-label', antiIce === 'ON'
@@ -232,8 +234,11 @@ export function updateC56xLanding() {
         : 'Conditions are outside the AFM landing data';
     setText('res-ldg-afm-distance', '-');
     setText('res-ldg-required-distance', '-');
-    if (status) status.textContent = reason;
-    if (distanceCard) distanceCard.classList.remove('is-exceeded', 'is-within-limits');
+    if (status) status.textContent = `Unavailable: ${reason}`;
+    if (distanceCard) {
+      distanceCard.classList.remove('is-exceeded', 'is-within-limits');
+      distanceCard.classList.add('is-not-calculated');
+    }
     renderLandingChart(null, null, ldaM);
     return;
   }
@@ -340,7 +345,12 @@ export function handleManualWeatherInput(sheetType, paramKey, inputElement) {
     if (paramKey === 'windSpeed') {
       // Number inputs can temporarily report an empty value while the user types
       // a minus sign. Keep the previous calculation until the entry is complete.
-      if (inputElement.validity.badInput) return;
+      if (inputElement.validity.badInput) {
+        if (isC56xSelected()) {
+          (sheetType === 'takeoff' ? updateC56xTakeoffFieldLength : updateC56xLanding)();
+        } else renderNotCalculatedPhase(sheetType, 'Enter a valid wind speed.');
+        return;
+      }
 
       if (val.trim() !== '' && Number(val) < 0) {
         inputElement.value = inputElement.dataset.lastValidValue ?? '';
@@ -428,18 +438,7 @@ export function refreshOutputs() {
   const v1Val = getTakeoffOutput('v1');
   safeSetText('check-v1-val', v1Val);
 
-  const badgeV1 = document.getElementById('badge-v1');
-  if (badgeV1) {
-    if (v1Val !== '-' && v1Val !== null && v1Val !== undefined && !isNaN(Number(v1Val))) {
-      badgeV1.innerText = "OK";
-      badgeV1.style.background = "rgba(46, 160, 67, 0.15)";
-      badgeV1.style.color = "#3fb950";
-    } else {
-      badgeV1.innerText = "FAIL";
-      badgeV1.style.background = "rgba(248, 81, 73, 0.15)";
-      badgeV1.style.color = "#f85149";
-    }
-  }
+  updateBadgeStatus('badge-v1', v1Val, v1Val);
 
   const escapeVal = getOutputVal(to.sheetName, to.outputs.escapeRoute);
   if (isC56xSelected()) {
@@ -448,24 +447,13 @@ export function refreshOutputs() {
     renderEngineOutCard(escapeVal);
   }
 
-  const badgeMass = document.getElementById('badge-mass-limit');
-  if (badgeMass) {
-    const torVal = getTakeoffOutput('tor', false);
-    const toraVal = getOutputVal(to.sheetName, to.outputs.tora, false);
-
-    const isCheckOk = exceedsDistanceLimit(torVal, toraVal) === false && checkContaminationLogic();
-
-    if (isCheckOk) {
-      badgeMass.innerText = "OK";
-      badgeMass.style.background = "rgba(46, 160, 67, 0.15)";
-      badgeMass.style.color = "#3fb950";
-    } else {
-      badgeMass.innerText = "FAIL";
-      badgeMass.style.background = "rgba(248, 81, 73, 0.15)";
-      badgeMass.style.color = "#f85149";
-    }
-
-  }
+  const torVal = getTakeoffOutput('tor', false);
+  const toraVal = getOutputVal(to.sheetName, to.outputs.tora, false);
+  const distanceExceeded = exceedsDistanceLimit(torVal, toraVal);
+  const contaminationOk = distanceExceeded === false ? checkContaminationLogic() : null;
+  const massCheck = distanceExceeded === true || contaminationOk === false ? false
+    : distanceExceeded === false && contaminationOk === true ? true : null;
+  updateBadgeStatus('badge-mass-limit', massCheck === null ? null : (massCheck ? 0 : 1), 0);
 const hwTwValue = getOutputVal(to.sheetName, to.outputs.hwTw, false);
 const xwValue = getOutputVal(to.sheetName, to.outputs.xw, false);
 const xwLimitValue = getOutputVal(to.sheetName, to.outputs.xwLimit, false);
@@ -481,12 +469,12 @@ safeSetText('res-ldg-xw-kpi', getOutputVal(ldg.sheetName, ldg.outputs.xw));
 safeSetText('res-ldg-xwlimit-kpi', getOutputVal(ldg.sheetName, ldg.outputs.xwLimit));
 
 updateWindCheckCard(hwTwValue, xwValue, xwLimitValue);
-  safeSetValue('to-wind-dir', getOutputVal(to.sheetName, to.inputs.windDir, false));
-  safeSetValue('to-wind-spd', getOutputVal(to.sheetName, to.inputs.windSpeed, false));
+  if (document.activeElement?.id !== 'to-wind-dir') safeSetValue('to-wind-dir', getOutputVal(to.sheetName, to.inputs.windDir, false));
+  if (document.activeElement?.id !== 'to-wind-spd') safeSetValue('to-wind-spd', getOutputVal(to.sheetName, to.inputs.windSpeed, false));
   if (document.activeElement?.id !== 'to-oat') {
     safeSetValue('to-oat', getOutputVal(to.sheetName, to.inputs.oat, false));
   }
-  safeSetValue('to-qnh', getOutputVal(to.sheetName, to.inputs.qnh, false));
+  if (document.activeElement?.id !== 'to-qnh') safeSetValue('to-qnh', getOutputVal(to.sheetName, to.inputs.qnh, false));
 
   safeSetText('res-to-v1', getTakeoffOutput('v1'));
   safeSetText('res-to-vr', getTakeoffOutput('vr'));
@@ -565,6 +553,32 @@ updateWindCheckCard(hwTwValue, xwValue, xwLimitValue);
     getOutputVal(ldg.sheetName, ldg.outputs.ldgDistDown, false),
     getOutputVal(ldg.sheetName, ldg.outputs.lda, false)
   );
+  const inputs = readPerformanceInputs(document);
+  const getReadinessIssue = (prefix, phaseInputs) => {
+    const airport = getSelectedAirportRecord(prefix);
+    if (!airport) {
+      return AppState.airportSelection[prefix]?.icao
+        ? 'Select a usable runway.'
+        : 'Select an airport and runway.';
+    }
+    if (![airportCellValue(airport['RWY Elev [ft] (B6)']),
+      airportCellValue(airport['RWYHDG [°](H6)']),
+      airportCellValue(airport['Slope [%](G6)'])].every(Number.isFinite)) {
+      return 'Runway performance data is unavailable.';
+    }
+    return getPerformanceInputIssue(phaseInputs);
+  };
+  const takeoffIssue = getReadinessIssue('to', inputs.takeoff);
+  const landingIssue = getReadinessIssue('ldg', inputs.landing);
+  const windForPhase = (prefix, phaseInputs, limit) => {
+    const airport = getSelectedAirportRecord(prefix);
+    const heading = airportCellValue(airport?.['RWYHDG [°](H6)']);
+    const { headwindKnots, crosswindKnots } = getRunwayWindComponents(phaseInputs, heading);
+    return { headwind: headwindKnots, crosswind: crosswindKnots, limit: phaseInputs.rwcc ? limit : null };
+  };
+  if (takeoffIssue) renderNotCalculatedPhase('takeoff', takeoffIssue, windForPhase('to', inputs.takeoff, xwLimitValue));
+  else document.getElementById('takeoff-performance-checklist')?.removeAttribute('aria-label');
+  if (landingIssue) renderNotCalculatedPhase('landing', landingIssue, windForPhase('ldg', inputs.landing, ldgXwLimit));
   scheduleTakeoffSuggestionRefresh();
   scheduleMaxTakeoffMassUpdate();
 }

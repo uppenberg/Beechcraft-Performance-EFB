@@ -74,31 +74,46 @@ function releaseRequest(url) {
 async function downloadAsset(url) {
   const response = await fetch(releaseRequest(url));
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  // fetch resolves on headers; consume a clone before checking the release again.
+  await response.clone().arrayBuffer();
   return response;
+}
+
+async function verifyPublishedVersion() {
+  let response;
+  try {
+    response = await fetch(new Request(new URL('./version.js', SCOPE_URL), { cache: 'no-store' }));
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const source = await response.text();
+    const match = source.match(/^\s*self\.APP_VERSION\s*=\s*(['"])([^'"\r\n]+)\1\s*;?\s*$/);
+    if (!match) throw new Error('Invalid release version.');
+    if (match[2] !== self.APP_VERSION) {
+      throw new Error('A newer or different app release is available. Update the app before downloading offline files.');
+    }
+  } catch (error) {
+    if (error.message.includes('Update the app')) throw error;
+    throw new Error('Could not verify the published app version. Connect to the internet and retry.');
+  }
 }
 
 async function addAssetsAtomically(cache, entries) {
   if (!entries.length) return [];
-  const requests = entries.map(({ url }) => releaseRequest(url));
-  let batchError = null;
+  await verifyPublishedVersion();
+  let downloads;
   try {
-    await cache.addAll(requests);
+    downloads = await Promise.all(entries.map(async (entry) => ({
+      entry, response: await downloadAsset(entry.url),
+    })));
   } catch (error) {
-    batchError = error;
+    return entries.map(({ asset }) => ({ asset, reason: error.message || String(error) }));
   }
-
-  return Promise.all(entries.map(async (entry, index) => {
-    const response = await cache.match(requests[index]);
-    if (!response?.ok) {
-      return { asset: entry.asset, reason: batchError?.message || 'Download failed.' };
-    }
+  await verifyPublishedVersion();
+  return Promise.all(downloads.map(async ({ entry, response }) => {
     try {
-      // Store assets under stable URLs for normal fetches and offline checks.
       await cache.put(entry.url, response);
-      await cache.delete(requests[index]);
       return null;
     } catch (error) {
-      return { asset: entry.asset, reason: error.message || String(error) };
+      return { asset: entry.asset, reason: `${error.name || 'Error'}: ${error.message || String(error)}` };
     }
   }));
 }
@@ -112,7 +127,13 @@ self.addEventListener('install', (event) => {
     for (const entry of assetUrls.values()) {
       if (!await cache.match(entry.url)) missing.push(entry);
     }
-    const failures = (await addAssetsAtomically(cache, missing)).filter(Boolean);
+    let failures;
+    try {
+      failures = (await addAssetsAtomically(cache, missing)).filter(Boolean);
+    } catch (error) {
+      if (!cacheAlreadyExisted) await caches.delete(CACHE_NAME);
+      throw error;
+    }
     if (failures.length) {
       // A failed new release must not leave a partial snapshot. Keep an
       // existing same-version cache intact so offline repair can retry it.
@@ -205,11 +226,13 @@ self.addEventListener('fetch', (event) => {
 
     if (cached) return cached;
     try {
+      await verifyPublishedVersion();
       const response = await downloadAsset(managedAsset.url);
+      await verifyPublishedVersion();
       await cache.put(managedAsset.url, response.clone());
       return response;
     } catch {
-      return new Response('Offline app file unavailable. Reconnect and retry the offline download.', {
+      return new Response('App file unavailable. Check your connection or update the app before retrying.', {
         status: 503,
         headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
       });

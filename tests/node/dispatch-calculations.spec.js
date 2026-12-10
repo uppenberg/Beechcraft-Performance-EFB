@@ -8,10 +8,10 @@ const catalog = (input, pass, purpose) => ({ annotation: [
 test('selects only passing runways and ignores informational EM Return', catalog('Runway candidates with green, amber, red, unavailable and informational checks.', 'Only passing candidates are ranked; informational failure is ignored.', 'Verify Dispatch runway gating.'), async () => {
   const { selectDispatchDeparture, selectDispatchLanding } = await import('../../js/dispatch-core.js');
   const candidates = [
-    { runway: '01', headwind: 10, distance: 1200, checks: [{ status: 'green' }, { status: 'red', informational: true }] },
-    { runway: '02', headwind: 20, distance: 800, checks: [{ status: 'red' }] },
-    { runway: '03', headwind: 5, distance: 1000, checks: [{ status: 'amber' }] },
-    { runway: '04', headwind: 30, distance: 500, checks: [{ status: 'unavailable' }] },
+    { runway: '01', headwind: 10, distance: 1200, lda: 1500, checks: [{ status: 'green' }, { status: 'red', informational: true }] },
+    { runway: '02', headwind: 20, distance: 800, lda: 900, checks: [{ status: 'red' }] },
+    { runway: '03', headwind: 5, distance: 1000, lda: 2000, checks: [{ status: 'amber' }] },
+    { runway: '04', headwind: 30, distance: 500, lda: 800, checks: [{ status: 'unavailable' }] },
   ];
   expect(selectDispatchDeparture(candidates).runway).toBe('01');
   expect(selectDispatchLanding(candidates).runway).toBe('03');
@@ -31,10 +31,10 @@ test('runway selection handles zero and rejects invalid performance metrics', ca
     { runway: '04', headwind: Number.NaN, checks },
   ]);
   const landing = selectDispatchLanding([
-    { runway: '02', distance: 0, checks },
-    { runway: '01', distance: 0, checks },
-    { runway: '03', distance: -1, checks },
-    { runway: '04', distance: Number.POSITIVE_INFINITY, checks },
+    { runway: '02', distance: 0, lda: 1000, checks },
+    { runway: '01', distance: 0, lda: 1000, checks },
+    { runway: '03', distance: -1, lda: 500, checks },
+    { runway: '04', distance: Number.POSITIVE_INFINITY, lda: 500, checks },
   ]);
 
   expect(departure).toMatchObject({ runway: '01', intersection: 'A', headwind: 0 });
@@ -51,7 +51,8 @@ test('landing requires both wind cases and leaves original weather unchanged', c
   const evaluate = async (input, runway) => ({
     runway,
     distance: input.weather.windSpeed === '0' ? (runway === 'A' ? 1000 : 900) : (runway === 'A' ? 800 : 1100),
-    checks: [{ status: 'green' }],
+    lda: runway === 'A' ? 1000 : 1200,
+    checks: [{ status: input.weather.windSpeed === '0' && runway === 'A' ? 'red' : 'green' }],
   });
   const result = await calculateDispatchLocation(location, runways, evaluate);
   expect(result.passed).toBe(true);
@@ -97,7 +98,7 @@ test('a forecast runway must pass every applicable wind and gust', catalog('Two 
     { source: 'TEMPO', direction: 180, speed: 10, gust: 20 },
   ] } };
   const result = await calculateDispatchLocation(location, ['A', 'B'], async (input, runway) => ({
-    runway, distance: runway === 'A' ? 800 : 1000 + Number(input.weather.windSpeed),
+    runway, lda: runway === 'A' ? 1200 : 1500, distance: runway === 'A' ? 800 : 1000 + Number(input.weather.windSpeed),
     checks: [{ label: 'Wind', status: runway === 'A' && input.weather.windSpeed === '20' ? 'red' : 'green' }],
   }));
   expect(result.passed).toBe(true);
@@ -107,6 +108,31 @@ test('a forecast runway must pass every applicable wind and gust', catalog('Two 
   expect(result.noWind.runway).toBe('A');
 });
 
+test('active BECMG retains wind checks even when its distance is no worse', catalog(
+  'BASE and BECMG winds with equal or shorter BECMG distances and independently failing winds or gusts.',
+  'Every forecast check remains binding, and only the shortest required landing distance among passing runways is selected.',
+  'Prevent a shorter-distance forecast from hiding a wind limit failure.'), async () => {
+  const { calculateDispatchLocation } = await import('../../js/dispatch-core.js');
+  const location = { kind: 'landing', weather: { winds: [
+    { source: 'BASE', direction: 90, speed: 10, gust: 20 },
+    { source: 'BECMG', direction: 180, speed: 10, gust: 25 },
+  ] } };
+  const evaluate = async (input, runway) => ({
+    runway, lda: { A: 1000, B: 1100, C: 1200 }[runway],
+    distance: input.weather.windDir === '180' && runway === 'B' ? 700 : 800,
+    checks: [{ label: 'Wind', status: (runway === 'A' && input.weather.windDir === '180') ||
+      (runway === 'B' && input.weather.windSpeed === '25') ? 'red' : 'green' }],
+  });
+  const result = await calculateDispatchLocation(location, ['A', 'B', 'C'], evaluate);
+  expect(result.passed).toBe(true);
+  expect(result.probable.runway).toBe('C');
+  expect(result.noWind.runway).toBe('A');
+  expect(result.probableCandidates[0].checks).toContainEqual({ label: 'BECMG Wind', status: 'red' });
+  expect(result.probableCandidates[1].checks).toContainEqual({ label: 'BECMG gust Wind', status: 'red' });
+  const failed = await calculateDispatchLocation(location, ['A'], evaluate);
+  expect(failed.passed).toBe(false);
+});
+
 test('one unavailable runway does not hide another passing runway', catalog('One evaluator throws and another returns a passing runway.', 'The passing runway is selected and no-wind clears wind and gust.', 'Verify candidate failure isolation.'), async () => {
   const { calculateDispatchLocation } = await import('../../js/dispatch-core.js');
   const seen = [];
@@ -114,7 +140,7 @@ test('one unavailable runway does not hide another passing runway', catalog('One
     ['broken', 'valid'], async (input, runway) => {
       if (runway === 'broken') throw new Error('Data unavailable');
       seen.push(input.weather);
-      return { runway, distance: 1000, checks: [{ status: 'green' }] };
+      return { runway, distance: 1000, lda: 1200, checks: [{ status: 'green' }] };
     });
   expect(result.passed).toBe(true);
   expect(result.probable.runway).toBe('valid');
@@ -148,7 +174,7 @@ test('update fetches selected locations, allows an empty second alternate and re
   const services = {
     getRunways: () => ['01'],
     fetchWeather: async (icao) => { requested.push(icao); return { windDir: '20', windSpeed: '8' }; },
-    evaluate: async (_location, runway) => ({ runway, headwind: 2, distance: 1000, checks: [{ status: 'green' }] }),
+    evaluate: async (_location, runway) => ({ runway, headwind: 2, distance: 1000, lda: 1200, checks: [{ status: 'green' }] }),
   };
   const result = await updateDispatchCalculations(state, locations, services);
   expect(result.passed).toBe(true);
@@ -188,7 +214,7 @@ test('update normalizes ICAO values and rejects malformed or unavailable locatio
   const result = await updateDispatchCalculations(state, locations, {
     getRunways: (icao) => ['ESSA', 'ESMS'].includes(icao) ? ['09'] : [],
     fetchWeather: async (icao) => { requested.push(icao); throw new Error('weather timeout'); },
-    evaluate: async (_location, runway) => ({ runway, headwind: 0, distance: 0, checks: [{ status: 'green' }] }),
+    evaluate: async (_location, runway) => ({ runway, headwind: 0, distance: 0, lda: 1200, checks: [{ status: 'green' }] }),
   });
 
   expect(result.locations[0].icao).toBe('ESSA');

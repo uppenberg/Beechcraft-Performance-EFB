@@ -68,11 +68,15 @@ export function updateBadgeStatus(elementId, val1, val2) {
   if (!badge) return;
   const exceeded = exceedsDistanceLimit(val1, val2);
   if (exceeded === null) {
-    badge.innerText = "FAIL";
-    badge.style.background = "rgba(248, 81, 73, 0.15)";
-    badge.style.color = "#f85149";
+    badge.innerText = 'N/C';
+    badge.setAttribute('aria-label', 'Not calculated');
+    badge.title = 'Not calculated';
+    badge.style.background = 'rgba(139, 148, 158, 0.15)';
+    badge.style.color = '#8b949e';
     return;
   }
+  badge.removeAttribute('aria-label');
+  badge.removeAttribute('title');
 
   if (!exceeded) {
     badge.innerText = "OK";
@@ -87,7 +91,59 @@ export function updateBadgeStatus(elementId, val1, val2) {
 
 export function safeSetText(elementId, text) {
   const el = document.getElementById(elementId);
-  if (el) el.innerText = text;
+  if (!el) return;
+  const value = typeof text === 'string' && /^#(?:ERROR|VALUE|DIV\/0|N\/A|NAME|NUM|REF)/i.test(text.trim())
+    ? '—' : text;
+  el.innerText = value;
+  if (value === '—' && typeof text === 'string' && text.trim().startsWith('#')) {
+    el.title = 'Not calculated';
+  } else {
+    el.removeAttribute('title');
+  }
+}
+
+export function renderNotCalculatedPhase(phase, reason, wind = {}) {
+  const notCalculated = `Not calculated — ${reason}`;
+  const set = (id, value = '—') => safeSetText(id, value);
+  // Result fields declare their own reset behaviour alongside their markup.
+  document.querySelectorAll(`[data-not-calculated-phase="${phase}"]`).forEach((element) => {
+    safeSetText(element.id, '—');
+  });
+  const updateWind = phase === 'takeoff' ? updateWindCheckCard : updateWindCheckCardLdg;
+  updateWind(wind.headwind, wind.crosswind, wind.limit);
+  const setCard = (id, statusId) => {
+    const card = document.getElementById(id);
+    const status = document.getElementById(statusId);
+    if (card) {
+      card.classList.remove('is-exceeded', 'is-within-limits');
+      card.classList.add('is-not-calculated');
+    }
+    if (status) status.textContent = notCalculated;
+  };
+
+  if (phase === 'takeoff') {
+    ['badge-tor', 'badge-asd', 'badge-tod', 'badge-v1', 'badge-mass-limit']
+      .forEach((id) => updateBadgeStatus(id, null, null));
+    updateTakeoffSpeedCard(null, null, null);
+    updateClimbCheckCard(null, null);
+    updateEmergencyReturnCard([], null);
+    set('emergency-return-status', notCalculated);
+    setCard('takeoff-exceedance-card', 'takeoff-exceedance-status');
+    const checklist = document.getElementById('takeoff-performance-checklist');
+    if (checklist) checklist.setAttribute('aria-label', notCalculated);
+    renderTakeoffChart(null, null, null, null, null, null);
+    return;
+  }
+
+  set('ldg-missed-climb', '-- %');
+  const climbCard = document.getElementById('kpi-missed-climb-card');
+  if (climbCard) {
+    climbCard.style.background = '#0d1117';
+    climbCard.style.borderColor = '#30363d';
+  }
+  updateLandingVrefCard(null, null);
+  setCard('landing-exceedance-card', 'landing-exceedance-status');
+  renderLandingChart(null, null, null);
 }
 
 export function updateTakeoffSpeedCard(v1, vr, v2) {
@@ -98,7 +154,8 @@ export function updateTakeoffSpeedCard(v1, vr, v2) {
   const available = speeds.every((value) => value !== null);
   const ordered = available && decision <= rotation && rotation <= safety;
   card.classList.toggle('is-within-limits', ordered);
-  card.classList.toggle('is-exceeded', !ordered);
+  card.classList.toggle('is-exceeded', available && !ordered);
+  card.classList.toggle('is-not-calculated', !available);
 }
 
 export function updateLandingVrefCard(vref, vapp) {
@@ -106,8 +163,9 @@ export function updateLandingVrefCard(vref, vapp) {
   if (!card) return;
   const values = vapp === undefined ? [vref] : [vref, vapp];
   const available = values.every((value) => finiteNumber(value) !== null);
-  card.style.background = available ? 'rgba(46, 160, 67, 0.12)' : '#3d1414';
-  card.style.borderColor = available ? 'rgba(46, 160, 67, 0.5)' : '#f85149';
+  card.classList.toggle('is-not-calculated', !available);
+  card.style.background = available ? 'rgba(46, 160, 67, 0.12)' : '#0d1117';
+  card.style.borderColor = available ? 'rgba(46, 160, 67, 0.5)' : '#30363d';
 }
 
 export function updateEmergencyReturnCard(options, landingDistanceAvailable) {
@@ -443,7 +501,8 @@ export function checkContaminationLogic() {
   } finally {
     AppState.hfInstance.setCellContents({ sheet: sheetId, col: rccPos.col, row: rccPos.row }, currentRccVal);
   }
-  return currentTor !== null && dryTor !== null && dryTor > 0 && currentTor >= dryTor;
+  if (currentTor === null || dryTor === null || dryTor <= 0) return null;
+  return currentTor >= dryTor;
 }
 
 export const finiteDistance = finiteNumber;
@@ -462,10 +521,11 @@ export function updateRunwayExceedanceCard(cardId, statusId, checks) {
 
     card.classList.toggle('is-exceeded', exceeded.length > 0);
     card.classList.toggle('is-within-limits', exceeded.length === 0 && !hasMissingValues);
+    card.classList.toggle('is-not-calculated', exceeded.length === 0 && hasMissingValues);
     status.textContent = exceeded.length
         ? exceeded.map((check) => `${check.label} Exceeded`).join(' · ')
         : hasMissingValues
-            ? 'Awaiting performance'
+            ? 'Not calculated'
             : 'Within limits';
 }
 
@@ -543,6 +603,8 @@ export function renderLandingChart(ldgDistUp, ldgDistDown, lda) {
     const round = isC56xSelected() ? Math.ceil : Math.round;
     const upRatio = drawRunwayMarker('ldg-dist-marker', strip, up ? distance : null, reference, maxRatio, round);
     const downRatio = drawRunwayMarker('ldg-dist-down-marker', strip, up ? null : distance, reference, maxRatio, round);
+    document.getElementById('ldg-dist-marker')?.classList.toggle('near-runway-end', upRatio >= 0.9);
+    document.getElementById('ldg-dist-down-marker')?.classList.toggle('near-runway-end', downRatio >= 0.9);
     drawUsedRunway('landing-used-runway', Math.max(upRatio, downRatio),
         reference > 0 && distance !== null && distance > reference);
     const label = document.getElementById('lda-label');

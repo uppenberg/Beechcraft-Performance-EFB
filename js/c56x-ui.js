@@ -90,10 +90,10 @@ export function updateC56xTakeoffDistanceCard(
   const status = document.getElementById('takeoff-exceedance-status');
   if (!card || !status) return;
   if (!Number.isFinite(distanceM)) {
-    status.textContent = unavailableStatus;
-    const invalidConfig = unavailableStatus.includes('Invalid config');
-    card.classList.toggle('is-exceeded', invalidConfig);
-    card.classList.remove('is-within-limits');
+    const unavailable = /outside|unavailable|not available|could not calculate/i.test(unavailableStatus);
+    status.textContent = `${unavailable ? 'Unavailable' : 'Not calculated'} — ${unavailableStatus}`;
+    card.classList.remove('is-exceeded', 'is-within-limits');
+    card.classList.add('is-not-calculated');
     return;
   }
   const factorLabel = takeoffFactorBreakdown
@@ -108,6 +108,7 @@ export function updateC56xTakeoffDistanceCard(
       : limitsAvailable ? 'Within limits' : 'Some runway limits unavailable');
   card.classList.toggle('is-exceeded', failedLimits.length > 0);
   card.classList.toggle('is-within-limits', failedLimits.length === 0 && limitsAvailable);
+  card.classList.toggle('is-not-calculated', failedLimits.length === 0 && !limitsAvailable);
 }
 
 export function setC56xChecklistBadge(elementId, result) {
@@ -119,6 +120,14 @@ export function setC56xChecklistBadge(elementId, result) {
       ? { text: 'FAIL', background: 'rgba(248, 81, 73, 0.15)', color: '#f85149' }
       : { text: 'N/A', background: 'rgba(139, 148, 158, 0.15)', color: '#8b949e' };
   badge.textContent = styles.text;
+  if (result === null) {
+    badge.textContent = 'N/C';
+    badge.setAttribute('aria-label', 'Not calculated');
+    badge.title = 'Not calculated';
+  } else {
+    badge.removeAttribute('aria-label');
+    badge.removeAttribute('title');
+  }
   badge.style.background = styles.background;
   badge.style.color = styles.color;
 }
@@ -263,7 +272,7 @@ export function updateC56xTakeoffFieldLength() {
         ? '5. Dry runway: '
         : '5. Wet/Contam runway mass limit check: Dry ';
   }
-  const setUnavailable = (reason, resetPerformanceCards = true) => {
+  const setUnavailable = (reason, resetPerformanceCards = true, wind = {}) => {
     if (toraStatusElement) toraStatusElement.textContent = 'Not available';
     if (todaStatusElement) todaStatusElement.textContent = 'Not available';
     if (asdaStatusElement) asdaStatusElement.textContent = 'Not available';
@@ -275,12 +284,10 @@ export function updateC56xTakeoffFieldLength() {
     );
     setDistanceComparison(null, null, runwayConditionCode);
     updateC56xTakeoffDistanceCard(null, [], true, reason);
-    card.classList.add('is-exceeded');
-    card.classList.remove('is-within-limits');
+    card.classList.remove('is-exceeded', 'is-within-limits');
+    card.classList.add('is-not-calculated');
     renderC56xTakeoffChart(null, null, null, null);
-    if (resetPerformanceCards) {
-      updateC56xPerformanceCards();
-    }
+    if (resetPerformanceCards) updateC56xPerformanceCards(wind);
   };
 
   const airport = getSelectedAirportRecord('to');
@@ -310,10 +317,8 @@ export function updateC56xTakeoffFieldLength() {
 
   if (!hasRequiredTakeoffInputs(inputs) || headwindKnots === null ||
       !Number.isFinite(fieldElevationFt) || !Number.isFinite(runwaySlopePercent)) {
-    setUnavailable(
-      'Enter valid QNH, OAT and wind values, and select a runway with elevation, heading and slope data.',
-      false
-    );
+    setUnavailable('Enter valid QNH, OAT and wind values, and select a runway with elevation, heading and slope data.', true,
+      { headwindKnots, crosswindKnots, crosswindLimitKnots });
     return;
   }
 
@@ -365,15 +370,13 @@ export function updateC56xTakeoffFieldLength() {
   }
 
   if (!supportedSetup) {
-    setUnavailable('C56X take-off charts are available only for Flaps 7° or 15°.', false);
+    setUnavailable('C56X take-off charts are available only for Flaps 7° or 15°.', true,
+      { headwindKnots, crosswindKnots, crosswindLimitKnots });
     return;
   }
 
   if (!['1', '2', '3', '4', '5', '6'].includes(runwayConditionCode)) {
-    setUnavailable(
-      `C56X field-length charts are not available for RCC ${runwayConditionCode}.`,
-      false
-    );
+    setUnavailable(`C56X field-length charts are not available for RCC ${runwayConditionCode}.`, false);
     return;
   }
 
@@ -401,10 +404,7 @@ export function updateC56xTakeoffFieldLength() {
   }
 
   if (!result) {
-    setUnavailable(
-      'Conditions are outside the published chart ranges; no extrapolation is used.',
-      false
-    );
+    setUnavailable('Conditions are outside the published chart ranges; no extrapolation is used.', false);
     return;
   }
 
@@ -422,8 +422,8 @@ export function updateC56xTakeoffFieldLength() {
       'c56x-badge-mass-limit'].forEach(
       (id) => setC56xChecklistBadge(id, null)
     );
-    card.classList.add('is-exceeded');
-    card.classList.remove('is-within-limits');
+    card.classList.remove('is-exceeded', 'is-within-limits');
+    card.classList.add('is-not-calculated');
     updateC56xTakeoffDistanceCard(null, [], true, reason);
     renderC56xTakeoffChart(null, toraM, todaM, asdaM);
     return;
@@ -513,6 +513,7 @@ export function updateC56xTakeoffFieldLength() {
   });
   card.classList.toggle('is-exceeded', failedLimits.length > 0);
   card.classList.toggle('is-within-limits', failedLimits.length === 0 && !hasUnavailableLimit);
+  card.classList.toggle('is-not-calculated', failedLimits.length === 0 && hasUnavailableLimit);
   updateC56xTakeoffDistanceCard(
     Math.ceil(selectedDistanceM),
     failedLimits,

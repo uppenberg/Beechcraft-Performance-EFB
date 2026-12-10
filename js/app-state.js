@@ -183,8 +183,8 @@ export const AIRCRAFT_MODELS = {
       { id: 'SE-RIJ', workbook: null },
     ],
     takeoffFlaps: [
-      { value: '7', label: 'Flaps 7°' },
       { value: '15', label: 'Flaps 15°' },
+      { value: '7', label: 'Flaps 7°' },
     ],
     massRanges: {
       takeoff: { min: 13500, max: 20000, default: 20000 },

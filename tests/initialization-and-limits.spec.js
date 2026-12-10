@@ -1,5 +1,10 @@
 ﻿const { test, expect } = require('./support/coverage-test');
 const { openApp, waitForAppInitialization, blockExternalRequests, chooseAirport, fillWeather, setServerMode } = require('./support/app-helpers');
+const catalog = (input, pass, purpose) => ({ annotation: [
+  { type: 'catalog-input', description: input },
+  { type: 'catalog-pass', description: pass },
+  { type: 'catalog-purpose', description: purpose },
+] });
 
 test.use({ serviceWorkers: 'block' });
 
@@ -7,6 +12,30 @@ test.beforeEach(async ({ context, request }) => {
   await setServerMode(request, 'normal');
   await blockExternalRequests(context);
 });
+
+for (const phase of ['to', 'ldg']) {
+  test(`workbook ${phase} results recover after missing temperature`, catalog(
+    'A runway and valid weather followed by a cleared and restored temperature.',
+    'Performance values and status become not calculated, then recover.',
+    'Prevent stale performance results when input validity changes.'
+  ), async ({ page }) => {
+    await openApp(page, 'SE-LTL');
+    if (phase === 'ldg') await page.locator('#landing-tab-button').click();
+    await chooseAirport(page, phase, 'ESSA', '01L');
+    await fillWeather(page, phase, { direction: '020', speed: '8', oat: '0', qnh: '1013' });
+    const value = page.locator(phase === 'to' ? '#res-to-v1' : '#res-ldg-vref');
+    const status = page.locator(phase === 'to' ? '#takeoff-exceedance-status' : '#landing-exceedance-status');
+    await expect(value).not.toHaveText('—');
+    await expect(value).not.toHaveText('-');
+    const original = await value.innerText();
+    await page.locator(`#${phase}-oat`).fill('');
+    await expect(value).toHaveText('—');
+    await expect(status).toContainText('Not calculated');
+    await page.locator(`#${phase}-oat`).fill('0');
+    await expect(value).toHaveText(original);
+    await expect(status).not.toContainText('Not calculated');
+  });
+}
 
 test('performance stays hidden until the workbook and visible inputs are synchronized', async ({ page }) => {
   let release;
@@ -38,6 +67,28 @@ test('version.js is the single release marker and does not block calculator star
   await expect(page.locator('main')).toBeVisible();
   await expect(page.locator('#app-version')).toContainText('test-release');
   await expect(page.locator('#initialization-status')).toHaveCount(0);
+});
+
+test('B190 defaults to rolling takeoff and restores a saved technique', catalog(
+  'B190 startup without saved inputs, followed by selecting static takeoff and reloading.',
+  'Rolling is selected in the UI and engine initially; the saved static selection is restored to both.',
+  'Keep the default independent of the workbook while preserving the user selection.'
+), async ({ page }) => {
+  await openApp(page, 'SE-MHU');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+  const technique = page.locator('#to-technique');
+  const engineTechnique = () => page.evaluate(() => {
+    const config = BeechcraftApp.state.CELL_MAPPING.takeoff;
+    return BeechcraftApp.workbookEngine.getOutputVal(config.sheetName, config.inputs.technique, false);
+  });
+  await expect(technique).toHaveValue('Rolling take off');
+  expect(await engineTechnique()).toBe('Rolling take off');
+
+  await technique.selectOption('Static T/O power');
+  await page.reload();
+  await waitForAppInitialization(page);
+  await expect(technique).toHaveValue('Static T/O power');
+  expect(await engineTechnique()).toBe('Static T/O power');
 });
 
 for (const registration of ['SE-LTL', 'SE-KVL', 'SE-MJU', 'SE-MHU', 'SE-MJV', 'SE-RIJ']) {
@@ -116,6 +167,8 @@ for (const [registration, mass] of [['SE-LTL', '11500'], ['SE-MHU', '15000'], ['
 
 test('precision decisions and displayed rounding agree at runway limits', async ({ page }) => {
   await openApp(page, 'SE-LTL');
+  await chooseAirport(page, 'to', 'ESSA', '01L');
+  await fillWeather(page, 'to', { direction: '020', speed: '8', oat: '0', qnh: '1013' });
   const result = await page.evaluate(() => {
     const app = BeechcraftApp;
     const hf = app.state.AppState.hfInstance;
@@ -177,6 +230,23 @@ for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
       { wind: '-10', crosswind: '0', color: 'rgb(248, 81, 73)' },
     ]);
   });
+}
+
+for (const registration of ['SE-LTL', 'SE-RIJ']) {
+  for (const phase of ['to', 'ldg']) {
+    test(`${registration} ${phase}: missing temperature does not hide a crosswind warning`, catalog('A runway with excessive crosswind; temperature and then wind speed are cleared.', 'The warning remains without temperature, and wind components clear without wind speed.', 'Keep wind warnings independent of other performance inputs.'), async ({ page }) => {
+      await openApp(page, registration);
+      await chooseAirport(page, phase, 'ESSA', '01L');
+      await fillWeather(page, phase, { direction: '110', speed: '40', oat: '0', qnh: '1013' });
+      const card = page.locator(`#card-wind-check${phase === 'ldg' ? '-ldg' : ''}`);
+      await expect(card).toHaveCSS('border-top-color', 'rgb(248, 81, 73)');
+      await page.locator(`#${phase}-oat`).fill('');
+      await expect(card).toHaveCSS('border-top-color', 'rgb(248, 81, 73)');
+      await expect(page.locator(`#res-${phase}-xw${phase === 'ldg' ? '-kpi' : ''}`)).not.toHaveText('-');
+      await page.locator(`#${phase}-wind-spd`).fill('');
+      await expect(page.locator(`#res-${phase}-xw${phase === 'ldg' ? '-kpi' : ''}`)).toHaveText('-');
+    });
+  }
 }
 
 test('C56X compares actual takeoff and landing distances before rounding their display', async ({ page }) => {
