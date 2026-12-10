@@ -1,5 +1,10 @@
 ﻿const { test, expect } = require('./support/coverage-test');
 const { openApp, waitForAppInitialization, blockExternalRequests, chooseAirport, fillWeather, setServerMode } = require('./support/app-helpers');
+const catalog = (input, pass, purpose) => ({ annotation: [
+  { type: 'catalog-input', description: input },
+  { type: 'catalog-pass', description: pass },
+  { type: 'catalog-purpose', description: purpose },
+] });
 
 test.use({ serviceWorkers: 'block' });
 
@@ -183,7 +188,7 @@ for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
 
 for (const registration of ['SE-LTL', 'SE-RIJ']) {
   for (const phase of ['to', 'ldg']) {
-    test(`${registration} ${phase}: missing temperature does not hide a crosswind warning`, async ({ page }) => {
+    test(`${registration} ${phase}: missing temperature does not hide a crosswind warning`, catalog('A runway with excessive crosswind; temperature and then wind speed are cleared.', 'The warning remains without temperature, and wind components clear without wind speed.', 'Keep wind warnings independent of other performance inputs.'), async ({ page }) => {
       await openApp(page, registration);
       await chooseAirport(page, phase, 'ESSA', '01L');
       await fillWeather(page, phase, { direction: '110', speed: '40', oat: '0', qnh: '1013' });

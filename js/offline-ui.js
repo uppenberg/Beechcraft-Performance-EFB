@@ -481,8 +481,11 @@ export async function checkOfflineData({ retry = false, requestPersistence = fal
     } else if (result.error) {
       setOfflineDataStatus(`Could not check offline files: ${result.error}`, 'error');
     } else if (retry) {
+      const storageFailure = result.failed?.some((failure) => failure.reason?.includes('QuotaExceededError'));
       setOfflineDataStatus(
-        `${result.missing.length} file(s) could not be downloaded. Connect to the internet and retry.`,
+        storageFailure
+          ? `${result.missing.length} file(s) could not be saved. Free device storage and retry the offline download.`
+          : `${result.missing.length} file(s) could not be downloaded. Connect to the internet and retry.`,
         'error'
       );
     } else {

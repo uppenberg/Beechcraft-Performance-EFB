@@ -8,8 +8,8 @@ avgränsningar och källunderlag ska läsas tillsammans med varje status. Förde
 35 verifierade inom angivet urval, 56 delvis, 9 utan riktat test, 5 olösta,
 4 manuella/återstår och 1 ej tillämpligt som automatiskt metatest.
 
-METAR-12/Q-02 och OFF-07 är av användaren accepterade för denna merge och planerade
-till nästa release. LEG-01/UIREQ-10 omfattar den bekräftade motsägelsen mellan guide
+Vid granskningen 2026-12-08 var METAR-12/Q-02 och OFF-07 av användaren accepterade för denna merge och planerade
+till nästa release. OFF-07/Q-08 har därefter åtgärdats enligt de stängda punkterna nedan. LEG-01/UIREQ-10 omfattar den bekräftade motsägelsen mellan guide
 och nästa-leg-funktion; användaren bedömer den som icke blockerande. C56-17 saknar
 fastställt oberoende facit för varningsgränsen. Delvis/saknad testtäckning innebär
 inte i sig ett påvisat beräkningsfel; se respektive rad för exakt begränsning.
@@ -36,8 +36,7 @@ när landningsvisualiseringens avsedda beteende fastställdes: den visar markör
 flapsinställning; UP/DOWN-jämförelsen hör till nödreturkortet. Guiden och UIREQ-05 följer
 nu detta. Q-07 stängdes
 när användarguiden uppdaterades så att MPS-bevarande överensstämmer med implementation och
-befintliga testassertioner. Q-08 kvarstår olöst: offline repair kontrollerar inte att
-hämtade bytes tillhör den aktiva releaseversionen.
+befintliga testassertioner.
 
 **Tillägg 2026-12-06:** `CALC-09` är korrigerad: tidigare [Full-Suite Review](reports/FULL-SUITE-REVIEW-2026-12-03.md)
 dokumenterar användarens instruktion att BE20/B190-arbetsböckerna är externt
@@ -61,7 +60,7 @@ Historisk bakgrund: den ursprungliga matrisen skapades 2026-11-13 mot commit `70
 
 Matrisen kopplar appens beteenden och användarguide till risker, verifierbara scenarier och befintliga tester. Den omfattar BE20, B190 och C56X, båda flygfaserna, data, väder, lokal lagring, offline/uppdatering och testinfrastruktur. Den ändrar inte appen eller testkörningen. Inga tester har körts för att skapa dokumentet. Täckning nedan betyder att testkod finns, inte att senaste körningen passerade.
 
-Matrisen innehåller **90 kärnkrav-/scenariorader** samt 20 tillägg för Dispatch, regression och testinfrastruktur. Den manuella katalogen nedan är ett urval av testdeklarationer, inte hela Excel-katalogen. Q-01, Q-03, Q-04, Q-05, Q-06 och Q-07 är stängda; aktuella öppna och accepterade avvikelser framgår av dispositionen ovan. Dessa frågor innebär inte att det uppladdade kravunderlaget väntar på godkännande. Parametrisering gör att antalet körda testfall är större än antalet deklarationer.
+Matrisen innehåller **90 kärnkrav-/scenariorader** samt 20 tillägg för Dispatch, regression och testinfrastruktur. Den manuella katalogen nedan är ett urval av testdeklarationer, inte hela Excel-katalogen. Q-01, Q-03, Q-04, Q-05, Q-06, Q-07 och Q-08 är stängda; aktuella öppna och accepterade avvikelser framgår av dispositionen ovan. Dessa frågor innebär inte att det uppladdade kravunderlaget väntar på godkännande. Parametrisering gör att antalet körda testfall är större än antalet deklarationer.
 
 ## Läsanvisning
 
@@ -741,9 +740,10 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 
 **OFF-07 / P0**
 - **Granskning 2026-12-08, b03f569:** Olöst. Omfattning och kvarstående luckor anges i testkopplingen nedan.
+- **Uppdatering 2026-12-09:** Åtgärdad för den överenskomna lösningen; Q-08 är stängd med publiceringsförutsättningen nedan.
 - **Krav, källa och risk:** K cache repair.
 - **Scenario och förväntat utfall:** Saknad fil repareras endast när publicerad releaseversion matchar worker-/cacheversionen; vid mismatch krävs appuppdatering och inga nya bytes skrivs i den gamla cachen.
-- **Testkoppling / täckning:** PWA-08/09; D: PWA-09 accepterar hämtning efter releasebyte och verifierar inte releaseidentitet. Felet är accepterat av användaren för denna review och planerat till nästa release.
+- **Testkoppling / täckning:** [PWA-tester](tests/pwa.spec.js) kontrollerar reparation i samma release, mismatch, releasebyte under hämtning och otillgänglig versionskontroll. Filinnehåll verifieras inte med hash.
 - **Föreslagen nivå:** E
 
 **OFF-08 / P1**
@@ -893,7 +893,7 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 
 ## Öppna krav- och referensfrågor
 
-Användaren bekräftar att det uppladdade kravunderlaget är godkänt. Punkterna nedan är därför avgränsade frågor om kravtolkning eller verifiering, inte väntande kravägar-godkännanden. Q-01, Q-03, Q-04, Q-05, Q-06 och Q-07 är stängda och redovisas efter punkterna.
+Användaren bekräftar att det uppladdade kravunderlaget är godkänt. Punkterna nedan är därför avgränsade frågor om kravtolkning eller verifiering, inte väntande kravägar-godkännanden. Q-01, Q-03, Q-04, Q-05, Q-06, Q-07 och Q-08 är stängda och redovisas efter punkterna.
 
 **Q-02**
 - **Observation:** Guiden kallar vindriktningen magnetisk; parsern för vidare rapportens grader utan synlig konvertering.
@@ -925,6 +925,11 @@ Användaren bekräftar att det uppladdade kravunderlaget är godkänt. Punkterna
 **Q-07**
 - **Beslut/åtgärd:** Stängd tidigare: METAR-guiden skiljer mellan KT-import (stödda väderfält skrivs över) och MPS (alla väderfält lämnas orörda); användaren instrueras att kontrollera enheter och värden.
 - **Evidens:** [User Guide](index.html#help-metar), [MPS preservation test](tests/metar.spec.js), [parser unit test](tests/metar.spec.js)
+
+**Q-08**
+- **Beslut/åtgärd:** Stängd 2026-12-09 enligt överenskommen fail-closed lösning för OFF-07. Publicerad version kontrolleras före och efter nedladdning vid reparation och cachemiss; mismatch kräver uppdatering och en misslyckad kontroll stoppar hämtningen.
+- **Evidens:** [Service worker](sw.js), [PWA-tester](tests/pwa.spec.js). Den riktade Chromium-körningen av hela PWA-filen gav 11 godkända tester.
+- **Kvarvarande förutsättning:** Filinnehåll hashverifieras inte; hela releasen måste publiceras tillsammans. Versionskontrollerna kan inte ensamma utesluta alla driftsättningsrace.
 
 
 ## Hur urvalet motiveras av historiken

@@ -609,6 +609,8 @@ export function renderLandingChart(ldgDistUp, ldgDistDown, lda) {
     const round = isC56xSelected() ? Math.ceil : Math.round;
     const upRatio = drawRunwayMarker('ldg-dist-marker', strip, up ? distance : null, reference, maxRatio, round);
     const downRatio = drawRunwayMarker('ldg-dist-down-marker', strip, up ? null : distance, reference, maxRatio, round);
+    document.getElementById('ldg-dist-marker')?.classList.toggle('near-runway-end', upRatio >= 0.9);
+    document.getElementById('ldg-dist-down-marker')?.classList.toggle('near-runway-end', downRatio >= 0.9);
     drawUsedRunway('landing-used-runway', Math.max(upRatio, downRatio),
         reference > 0 && distance !== null && distance > reference);
     const label = document.getElementById('lda-label');
