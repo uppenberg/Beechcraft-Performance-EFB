@@ -65,13 +65,13 @@ test('Take-off and Landing setup controls expose accessible names', {
         ['to-airport-rwy', 'Runway (RWY)'], ['to-airport-intersection', 'Runway intersection'],
         ['to-mass', 'Take-off mass (lbs)'], ['to-flaps', 'Take-off flaps setting'],
         ['to-anti-ice', 'Engine anti-ice'], ['to-reversers', 'Thrust reversers'],
-        ['to-rwcc', 'Runway Condition Code (RWCC)'],
+        ['to-rwcc', 'Runway Condition Code (RCC)'],
         ['to-deice', 'Type II/III/IV deice fluid applied'], ['to-technique', 'Take-off technique'],
       ]],
       ['Landing', [
         ['ldg-airport-rwy', 'Runway (RWY)'], ['ldg-mass', 'Landing mass (lbs)'],
         ['ldg-flaps', 'Landing flaps setting'], ['ldg-anti-ice', 'Engine anti-ice'],
-        ['ldg-reversers', 'Thrust reversers'], ['ldg-rwcc', 'Runway Condition Code (RWCC)'],
+        ['ldg-reversers', 'Thrust reversers'], ['ldg-rwcc', 'Runway Condition Code (RCC)'],
       ]],
     ]) {
       if (phase === 'Take-off') await page.getByRole('button', { name: phase, exact: true }).click();
