@@ -742,7 +742,7 @@
             <div id="card-engine-out" style="background: #181b22; border: 1px solid #2a2f3d; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
                 <h4 style="font-size: 11px; font-weight: 600;                 color: #fff; text-transform: uppercase; margin: 0 0 8px 0; letter-spacing: 0.5px;">Engine Out Procedure</h4>
                 <div class="engine-out-box">
-                                <span class="engine-out-escape" id="row-to-escape"><strong id="res-to-escape" style="color: #fff;">-</strong></span>
+                                <span class="engine-out-escape" id="row-to-escape"><strong id="res-to-escape" data-not-calculated-phase="takeoff" style="color: #fff;">-</strong></span>
                 </div>
             </div>
             <div id="to-oei-routing-warning" class="oei-warning-banner" role="alert" hidden>
@@ -757,7 +757,7 @@
                 <!-- V1, VR, V2 -->
                 <div id="takeoff-speeds-card" class="runway-exceedance-card" style="padding: 10px;">
                     <div style="font-size: 10px; color: #8b949e; text-transform: uppercase; margin-bottom: 4px;">V1 / VR / V2</div>
-                    <div style="font-size: 14px; font-weight: 700; color: #fff;"><span id="res-to-v1">-</span>/<span id="res-to-vr">-</span>/<span id="res-to-v2">-</span></div>
+                    <div style="font-size: 14px; font-weight: 700; color: #fff;"><span id="res-to-v1" data-not-calculated-phase="takeoff">-</span>/<span id="res-to-vr" data-not-calculated-phase="takeoff">-</span>/<span id="res-to-v2" data-not-calculated-phase="takeoff">-</span></div>
                 </div>
                 <div id="takeoff-exceedance-card" class="runway-exceedance-card" role="status" aria-live="polite">
                     <div style="font-size: 10px; color: #8b949e; text-transform: uppercase; margin-bottom: 4px;">Takeoff distances</div>
@@ -768,7 +768,7 @@
 <div id="card-climb-check" style="background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 10px; text-align: center; transition: background 0.3s ease, border-color 0.3s ease;">
     <div style="font-size: 10px; color: #8b949e; text-transform: uppercase; margin-bottom: 4px;">Seg 2 climb gradient OEI / Req</div>
     <div style="font-size: 14px; font-weight: 700; color: #fff;">
-        <span id="res-to-oei">-</span>/<span id="res-to-req">-</span>
+        <span id="res-to-oei" data-not-calculated-phase="takeoff">-</span>/<span id="res-to-req" data-not-calculated-phase="takeoff">-</span>
     </div>
     <div id="res-to-climb-path" style="font-size: 10px; color: #8b949e; margin-top: 4px;"></div>
 </div>
@@ -785,8 +785,8 @@
                 <div id="card-emergency-return" class="runway-exceedance-card" style="padding: 10px;">
                     <div style="font-size: 10px; color: #8b949e; text-transform: uppercase; margin-bottom: 4px;">EMG RETURN - VREF/LD</div>
                     <div style="font-size: 14px; font-weight: 700; color: #fff; display: flex; flex-direction: column; gap: 2px;">
-                        <div id="emergency-return-up-row"><span id="emergency-return-up-label">UP</span>: <span id="res-to-emup-vref">-</span> / <span id="res-to-emup-dist">--</span> m</div>
-                        <div id="emergency-return-down-row"><span id="emergency-return-down-label">DN</span>: <span id="res-to-emdown-vref">-</span> / <span id="res-to-emdown-dist">--</span> m</div>
+                        <div id="emergency-return-up-row"><span id="emergency-return-up-label">UP</span>: <span id="res-to-emup-vref" data-not-calculated-phase="takeoff">-</span> / <span id="res-to-emup-dist" data-not-calculated-phase="takeoff">--</span> m</div>
+                        <div id="emergency-return-down-row"><span id="emergency-return-down-label">DN</span>: <span id="res-to-emdown-vref" data-not-calculated-phase="takeoff">-</span> / <span id="res-to-emdown-dist" data-not-calculated-phase="takeoff">--</span> m</div>
                     </div>
                     <div id="emergency-return-status" class="runway-exceedance-status" style="margin-top: 4px;">Return check unavailable</div>
                 </div>
@@ -992,22 +992,22 @@
             <!-- Detaljerad EASA Checklista -->
             <div id="takeoff-performance-checklist" style="background: #0d1117; border: 1px solid #21262d; border-radius: 6px; padding: 12px; font-size: 12px; color: #c9d1d9; display: flex; flex-direction: column; gap: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #21262d; padding-bottom: 6px;">
-                    <span>1. TOR ≤ TORA [<span id="check-tor-val">-</span>m / <span id="check-tora-val">-</span>m]:</span>
+                    <span>1. TOR ≤ TORA [<span id="check-tor-val" data-not-calculated-phase="takeoff">-</span>m / <span id="check-tora-val" data-not-calculated-phase="takeoff">-</span>m]:</span>
                     <span id="badge-tor" style="font-weight: 600; padding: 2px 6px; border-radius: 4px; background: rgba(46, 160, 67, 0.15); color: #3fb950;">OK</span>
                 </div>
 
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #21262d; padding-bottom: 6px;">
-                    <span>2. ASD ≤ ASDA [<span id="check-asd-val">-</span>m / <span id="check-asda-val">-</span>m]:</span>
+                    <span>2. ASD ≤ ASDA [<span id="check-asd-val" data-not-calculated-phase="takeoff">-</span>m / <span id="check-asda-val" data-not-calculated-phase="takeoff">-</span>m]:</span>
                     <span id="badge-asd" style="font-weight: 600; padding: 2px 6px; border-radius: 4px; background: rgba(46, 160, 67, 0.15); color: #3fb950;">OK</span>
                 </div>
 
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #21262d; padding-bottom: 6px;">
-                    <span>3. TOD ≤ TODA [<span id="check-tod-val">-</span>m / <span id="check-toda-val-alt">-</span>m]:</span>
+                    <span>3. TOD ≤ TODA [<span id="check-tod-val" data-not-calculated-phase="takeoff">-</span>m / <span id="check-toda-val-alt" data-not-calculated-phase="takeoff">-</span>m]:</span>
                     <span id="badge-tod" style="font-weight: 600; padding: 2px 6px; border-radius: 4px; background: rgba(46, 160, 67, 0.15); color: #3fb950;">OK</span>
                 </div>
 
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #21262d; padding-bottom: 6px;">
-                    <span>4. Single value of V1 used: <strong id="check-v1-val" style="color: #fff;">-</strong>):</span>
+                    <span>4. Single value of V1 used: <strong id="check-v1-val" data-not-calculated-phase="takeoff" style="color: #fff;">-</strong>):</span>
                     <span id="badge-v1" style="font-weight: 600; padding: 2px 6px; border-radius: 4px; background: rgba(46, 160, 67, 0.15); color: #3fb950;">OK</span>
                 </div>
 
@@ -1052,10 +1052,10 @@
             <div class="responsive-top-grid landing-top-kpis">
                 <div id="card-landing-vref" style="background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 10px; text-align: center;">
                     <div id="res-ldg-vref-label" style="font-size: 10px; color: #8b949e; text-transform: uppercase; margin-bottom: 4px;">VREF / FLAPS DOWN</div>
-                    <div id="res-ldg-vref-value" style="font-size: 14px; font-weight: 700; color: #fff;"><span id="res-ldg-vref">-</span></div>
+                    <div id="res-ldg-vref-value" style="font-size: 14px; font-weight: 700; color: #fff;"><span id="res-ldg-vref" data-not-calculated-phase="landing">-</span></div>
                     <div id="ldg-c56x-speeds" hidden style="font-size: 14px; font-weight: 700; color: #fff; line-height: 1.5;">
-                        <div><span style="font-size: 11px; color: #8b949e; font-weight: 600;">V<sub>APP</sub></span> <span id="res-ldg-c56x-vapp">-</span></div>
-                        <div><span style="font-size: 11px; color: #8b949e; font-weight: 600;">V<sub>ref</sub></span> <span id="res-ldg-c56x-vref">-</span></div>
+                        <div><span style="font-size: 11px; color: #8b949e; font-weight: 600;">V<sub>APP</sub></span> <span id="res-ldg-c56x-vapp" data-not-calculated-phase="landing">-</span></div>
+                        <div><span style="font-size: 11px; color: #8b949e; font-weight: 600;">V<sub>ref</sub></span> <span id="res-ldg-c56x-vref" data-not-calculated-phase="landing">-</span></div>
                     </div>
                 </div>
                 <div id="landing-exceedance-card" class="runway-exceedance-card" role="status" aria-live="polite">
@@ -1259,43 +1259,43 @@
                 
                 <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #21262d; padding-bottom: 6px;">
                     <span>LDA:</span>
-                    <strong id="res-ldg-lda" style="color: #fff;">-</strong>
+                    <strong id="res-ldg-lda" data-not-calculated-phase="landing" style="color: #fff;">-</strong>
                 </div>
                 <div class="ldg-excel-only" style="display: flex; justify-content: space-between; border-bottom: 1px solid #21262d; padding-bottom: 6px;">
                     <span>Missed Approach Climb:</span>
-                    <strong id="res-ldg-missed" style="color: #fff;">-</strong>
+                    <strong id="res-ldg-missed" data-not-calculated-phase="landing" style="color: #fff;">-</strong>
                 </div>
                 <div class="ldg-excel-only" style="display: flex; justify-content: space-between; border-bottom: 1px solid #21262d; padding-bottom: 6px;">
                     <span>Flaps UP (Vref / Dist):</span>
-                    <span><span id="res-ldg-vrefup" style="color: var(--accent, #00d2ff); font-weight: 600;">-</span> | <span id="res-ldg-distup">-</span> m</span>
+                    <span><span id="res-ldg-vrefup" data-not-calculated-phase="landing" style="color: var(--accent, #00d2ff); font-weight: 600;">-</span> | <span id="res-ldg-distup" data-not-calculated-phase="landing">-</span> m</span>
                 </div>
                 <div class="ldg-excel-only" style="display: flex; justify-content: space-between;">
                     <span>Flaps DOWN (Vref / Dist):</span>
-                    <span><span id="res-ldg-vrefdown" style="color: var(--accent, #00d2ff); font-weight: 600;">-</span> | <span id="res-ldg-distdown">-</span> m</span>
+                    <span><span id="res-ldg-vrefdown" data-not-calculated-phase="landing" style="color: var(--accent, #00d2ff); font-weight: 600;">-</span> | <span id="res-ldg-distdown" data-not-calculated-phase="landing">-</span> m</span>
                 </div>
                 <div class="ldg-c56x-only" style="display: flex; justify-content: space-between; border-bottom: 1px solid #21262d; padding-bottom: 6px;" hidden>
                     <span>AFM landing distance (Flaps 35):</span>
-                    <strong id="res-ldg-afm-distance" style="color: #fff;">-</strong>
+                    <strong id="res-ldg-afm-distance" data-not-calculated-phase="landing" style="color: #fff;">-</strong>
                 </div>
                 <div class="ldg-c56x-only" style="display: flex; justify-content: space-between; border-bottom: 1px solid #21262d; padding-bottom: 6px;" hidden>
-                    <span>Required distance (<span id="res-ldg-factor">-</span>):</span>
-                    <strong id="res-ldg-required-distance" style="color: #fff;">-</strong>
+                    <span>Required distance (<span id="res-ldg-factor" data-not-calculated-phase="landing">-</span>):</span>
+                    <strong id="res-ldg-required-distance" data-not-calculated-phase="landing" style="color: #fff;">-</strong>
                 </div>
                 <div class="ldg-c56x-only" style="display: flex; justify-content: space-between; border-bottom: 1px solid #21262d; padding-bottom: 6px;" hidden>
                     <span id="res-ldg-max-weight-label">Max landing weight (Fig 4-43):</span>
-                    <strong id="res-ldg-max-weight" style="color: #fff;">-</strong>
+                    <strong id="res-ldg-max-weight" data-not-calculated-phase="landing" style="color: #fff;">-</strong>
                 </div>
                 <div class="ldg-c56x-only" style="display: flex; justify-content: space-between; border-bottom: 1px solid #21262d; padding-bottom: 6px;" hidden>
                     <span>Approach climb gradient (Flaps 15):</span>
-                    <strong id="res-ldg-approach-climb" style="color: #fff;">-</strong>
+                    <strong id="res-ldg-approach-climb" data-not-calculated-phase="landing" style="color: #fff;">-</strong>
                 </div>
                 <div class="ldg-c56x-only" style="display: flex; justify-content: space-between; border-bottom: 1px solid #21262d; padding-bottom: 6px;" hidden>
                     <span>Landing climb gradient (Flaps 35):</span>
-                    <strong id="res-ldg-landing-climb" style="color: #fff;">-</strong>
+                    <strong id="res-ldg-landing-climb" data-not-calculated-phase="landing" style="color: #fff;">-</strong>
                 </div>
                 <div class="ldg-c56x-only" style="display: flex; justify-content: space-between;" hidden>
                     <span>VREF (50 ft) / VAPP:</span>
-                    <strong id="res-ldg-vref-vapp" style="color: #fff;">-</strong>
+                    <strong id="res-ldg-vref-vapp" data-not-calculated-phase="landing" style="color: #fff;">-</strong>
                 </div>
             </div>
         </section>

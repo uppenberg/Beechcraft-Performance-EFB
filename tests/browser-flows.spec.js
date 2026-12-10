@@ -201,10 +201,14 @@ for (const aircraft of aircraftCases) {
       expect(slope).toBe(-0.45);
     }
 
-    for (const [id, value] of [['wind-spd', '8'], ['oat', '0'], ['qnh', '1013']]) {
+    for (const [id, value, reason] of [
+      ['wind-spd', '8', 'Enter wind speed in knots.'],
+      ['oat', '0', 'Enter a valid OAT.'],
+      ['qnh', '1013', 'Enter a valid QNH.'],
+    ]) {
       const field = page.locator(`#to-${id}`);
       await field.fill('');
-      await expect(status).toHaveText('Return check unavailable');
+      await expect(status).toHaveText(aircraft.model === 'C56X' ? 'Return check unavailable' : `Not calculated — ${reason}`);
       await field.fill(value);
       await expect(status).toContainText('Within LDA');
     }
@@ -213,11 +217,11 @@ for (const aircraft of aircraftCases) {
     for (const invalid of ['-1', '361']) {
       await direction.fill(invalid);
       await expect(direction).toHaveValue('');
-      await expect(status).toHaveText('Return check unavailable');
+      await expect(status).toHaveText(aircraft.model === 'C56X' ? 'Return check unavailable' : 'Not calculated — Enter wind direction from 0° to 360°.');
       if (aircraft.model === 'C56X') await expect(page.locator('#res-to-v1')).toHaveText('-');
     }
     await page.locator('#to-wind-spd').fill('0');
-    await expect(status).toHaveText('Return check unavailable');
+    await expect(status).toHaveText(aircraft.model === 'C56X' ? 'Return check unavailable' : 'Not calculated — Enter wind direction from 0° to 360°.');
     for (const boundary of ['0', '360']) {
       await direction.fill(boundary);
       await expect(status).toContainText('Within LDA');
@@ -525,7 +529,7 @@ test('BE20 to B190 and C56X model changes require confirmation and load the sele
   await page.locator('.aircraft-change-confirm').click();
   await expect(registration).toHaveValue('SE-RIJ');
   await expect(page.locator('#to-mass')).toHaveAttribute('max', '20000');
-  await expect(page.locator('#to-flaps option')).toHaveText(['Flaps 7°', 'Flaps 15°']);
+  await expect(page.locator('#to-flaps option')).toHaveText(['Flaps 15°', 'Flaps 7°']);
   await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await expect(page.locator('#c56x-takeoff-performance')).toBeVisible();
 });

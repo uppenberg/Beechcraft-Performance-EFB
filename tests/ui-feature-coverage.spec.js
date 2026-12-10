@@ -343,7 +343,7 @@ test('runway status cards, climb and wind cards, and chart markers render their 
 
   expect(state.exceeded.status).toContain('TOD Exceeded');
   expect(state.exceeded.className).toContain('is-exceeded');
-  expect(state.missing).toBe('Awaiting performance');
+  expect(state.missing).toBe('Not calculated');
   expect(state.climb).toMatchObject({ actual: '2.0%', required: '2.1%', border: 'rgb(248, 81, 73)' });
   expect(state.wind).toMatchObject({ headwind: '-10', crosswind: '25', limit: '25' });
   expect(state.wind.border).toBe('rgb(248, 81, 73)');

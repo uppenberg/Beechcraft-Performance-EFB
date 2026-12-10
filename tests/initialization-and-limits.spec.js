@@ -13,6 +13,30 @@ test.beforeEach(async ({ context, request }) => {
   await blockExternalRequests(context);
 });
 
+for (const phase of ['to', 'ldg']) {
+  test(`workbook ${phase} results recover after missing temperature`, catalog(
+    'A runway and valid weather followed by a cleared and restored temperature.',
+    'Performance values and status become not calculated, then recover.',
+    'Prevent stale performance results when input validity changes.'
+  ), async ({ page }) => {
+    await openApp(page, 'SE-LTL');
+    if (phase === 'ldg') await page.locator('#landing-tab-button').click();
+    await chooseAirport(page, phase, 'ESSA', '01L');
+    await fillWeather(page, phase, { direction: '020', speed: '8', oat: '0', qnh: '1013' });
+    const value = page.locator(phase === 'to' ? '#res-to-v1' : '#res-ldg-vref');
+    const status = page.locator(phase === 'to' ? '#takeoff-exceedance-status' : '#landing-exceedance-status');
+    await expect(value).not.toHaveText('—');
+    await expect(value).not.toHaveText('-');
+    const original = await value.innerText();
+    await page.locator(`#${phase}-oat`).fill('');
+    await expect(value).toHaveText('—');
+    await expect(status).toContainText('Not calculated');
+    await page.locator(`#${phase}-oat`).fill('0');
+    await expect(value).toHaveText(original);
+    await expect(status).not.toContainText('Not calculated');
+  });
+}
+
 test('performance stays hidden until the workbook and visible inputs are synchronized', async ({ page }) => {
   let release;
   let started;

@@ -105,6 +105,10 @@ export function safeSetText(elementId, text) {
 export function renderNotCalculatedPhase(phase, reason, wind = {}) {
   const notCalculated = `Not calculated — ${reason}`;
   const set = (id, value = '—') => safeSetText(id, value);
+  // Result fields declare their own reset behaviour alongside their markup.
+  document.querySelectorAll(`[data-not-calculated-phase="${phase}"]`).forEach((element) => {
+    safeSetText(element.id, '—');
+  });
   const updateWind = phase === 'takeoff' ? updateWindCheckCard : updateWindCheckCardLdg;
   updateWind(wind.headwind, wind.crosswind, wind.limit);
   const setCard = (id, statusId) => {
@@ -118,12 +122,6 @@ export function renderNotCalculatedPhase(phase, reason, wind = {}) {
   };
 
   if (phase === 'takeoff') {
-    ['res-to-escape', 'res-to-v1', 'res-to-vr', 'res-to-v2', 'res-to-tod', 'res-to-asd',
-      'res-to-tora', 'res-to-asda', 'res-to-tor', 'res-to-g19', 'res-to-oei', 'res-to-req',
-      'res-to-emup-vref', 'res-to-emup-dist',
-      'res-to-emdown-vref', 'res-to-emdown-dist', 'check-tor-val', 'check-tora-val',
-      'check-asd-val', 'check-asda-val', 'check-tod-val', 'check-toda-val-alt', 'check-v1-val']
-      .forEach((id) => set(id));
     ['badge-tor', 'badge-asd', 'badge-tod', 'badge-v1', 'badge-mass-limit']
       .forEach((id) => updateBadgeStatus(id, null, null));
     updateTakeoffSpeedCard(null, null, null);
@@ -137,10 +135,6 @@ export function renderNotCalculatedPhase(phase, reason, wind = {}) {
     return;
   }
 
-  ['res-ldg-lda', 'res-ldg-missed', 'res-ldg-vref', 'res-ldg-vrefup', 'res-ldg-distup',
-    'res-ldg-vrefdown', 'res-ldg-distdown', 'res-ldg-afm-distance', 'res-ldg-required-distance',
-    'res-ldg-max-weight', 'res-ldg-approach-climb', 'res-ldg-landing-climb',
-    'res-ldg-vref-vapp', 'res-ldg-c56x-vref', 'res-ldg-c56x-vapp', 'res-ldg-factor'].forEach((id) => set(id));
   set('ldg-missed-climb', '-- %');
   const climbCard = document.getElementById('kpi-missed-climb-card');
   if (climbCard) {
