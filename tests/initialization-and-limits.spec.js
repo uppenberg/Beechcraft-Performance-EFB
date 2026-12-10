@@ -69,6 +69,24 @@ test('version.js is the single release marker and does not block calculator star
   await expect(page.locator('#initialization-status')).toHaveCount(0);
 });
 
+test('B190 defaults to rolling takeoff and restores a saved technique', async ({ page }) => {
+  await openApp(page, 'SE-MHU');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+  const technique = page.locator('#to-technique');
+  const engineTechnique = () => page.evaluate(() => {
+    const config = BeechcraftApp.state.CELL_MAPPING.takeoff;
+    return BeechcraftApp.workbookEngine.getOutputVal(config.sheetName, config.inputs.technique, false);
+  });
+  await expect(technique).toHaveValue('Rolling take off');
+  expect(await engineTechnique()).toBe('Rolling take off');
+
+  await technique.selectOption('Static T/O power');
+  await page.reload();
+  await waitForAppInitialization(page);
+  await expect(technique).toHaveValue('Static T/O power');
+  expect(await engineTechnique()).toBe('Static T/O power');
+});
+
 for (const registration of ['SE-LTL', 'SE-KVL', 'SE-MJU', 'SE-MHU', 'SE-MJV', 'SE-RIJ']) {
   test(`${registration}: untouched startup has a consistent engine and visible inputs`, async ({ page }) => {
     const errors = [];

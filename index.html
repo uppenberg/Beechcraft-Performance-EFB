@@ -242,7 +242,7 @@
         <p>Review the new leg before continuing:</p>
         <dl id="next-leg-summary"></dl>
         <p>Confirming unlocks Dispatch if necessary and clears its current plan and results. Saved Dispatch presets are not deleted.</p>
-        <p>Take-off and Landing remain unchanged: airports, runways, masses, RWCC, weather and aircraft settings are not swapped, cleared or refreshed. Review and update them manually for the next leg. Fuel burn is not calculated.</p>
+        <p>Take-off and Landing remain unchanged: airports, runways, masses, RCC, weather and aircraft settings are not swapped, cleared or refreshed. Review and update them manually for the next leg. Fuel burn is not calculated.</p>
         <p id="next-leg-error" class="next-leg-error" role="alert" hidden></p>
         <div class="aircraft-change-actions">
             <button type="button" class="next-leg-cancel" data-action-click="cancelNextLeg">No</button>
@@ -463,21 +463,21 @@
                         <dt>Engine Anti-Ice</dt>
                         <dd>ON or OFF. Enabling anti-ice reduces available power, however if max torque can be achieved with engine anti-ice ON, this setting can still be OFF. Increasing all distances and reducing OEI climb gradient. Icing conditions may mandate ON.</dd>
 
-                        <dt>Runway Condition Code (RWCC)</dt>
+                        <dt>Runway Condition Code (RCC)</dt>
                         <dd>
                             <table class="help-table" style="margin-top:6px">
                             </table>
-                            Always obtain the current code from ATIS/SNOWTAM/ATC. Actual contaminant type and depth is not used in the takeoff calculations — only the RWCC is used to determine performance penalties (factors are verified).
+                            Always obtain the current code from ATIS/SNOWTAM/ATC. Actual contaminant type and depth is not used in the takeoff calculations — only the RCC is used to determine performance penalties (factors are verified).
                         </dd>
 
                                                     <dt>Reversers — Available / INOP (C56X only)</dt>
-                                                    <dd>Select <strong>Available</strong> or <strong>INOP</strong>. Reversers are not credited in the C56X take-off distance calculation, which uses the dry field-length chart and applies the selected RWCC factor.</dd>
+                                                    <dd>Select <strong>Available</strong> or <strong>INOP</strong>. Reversers are not credited in the C56X take-off distance calculation, which uses the dry field-length chart and applies the selected RCC factor.</dd>
 
                                                     <dt>Deice fluid — Type II/III/IV applied (C56X only)</dt>
                                                     <dd>Set to <strong>YES</strong> when Type II, III or IV anti-icing fluid has been applied. Per AFM, take-off field length on dry, wet and contaminated runways is multiplied by <strong>1.15</strong>; Flaps 7° is recommended. Type I fluid needs no correction — leave on NO.</dd>
 
                                                     <dt>Max take-off mass, current setup</dt>
-                                                    <dd>The card under the mass slider searches in 50 lb steps for the highest mass within the aircraft's available range that meets the calculated take-off limits for the current airport/runway, weather, flaps, anti-ice and RWCC; for C56X it also uses reverser and deice selections. It checks TORA/TODA/ASDA, OEI climb gradient and speeds. It shows the margin to the selected mass and does not move the slider. "Not available" or "None" is not an approval: it can mean no mass in range meets the limits or required input/performance data is missing. Check the inputs and individual result cards.</dd>
+                                                    <dd>The card under the mass slider searches in 50 lb steps for the highest mass within the aircraft's available range that meets the calculated take-off limits for the current airport/runway, weather, flaps, anti-ice and RCC; for C56X it also uses reverser and deice selections. It checks TORA/TODA/ASDA, OEI climb gradient and speeds. It shows the margin to the selected mass and does not move the slider. "Not available" or "None" is not an approval: it can mean no mass in range meets the limits or required input/performance data is missing. Check the inputs and individual result cards.</dd>
                                                 </dl>
 
                                                 <h4>Take-off Result Cards</h4>
@@ -486,7 +486,7 @@
                         <dd>Decision speed, rotation speed and take-off safety speed (KIAS). For C56X, V1 includes the correction for the last reached runway-slope threshold; intermediate slopes are not interpolated. If corrected V1 exceeds VR, V1 is limited to VR and a notice is shown. Use these values for the briefed conditions. Never depart with a different mass or configuration.</dd>
 
                         <dt>Takeoff distances</dt>
-                        <dd><span style="color:#3fb950">Within limits</span> — all of TOR, TOD and ASD fit within the runway. <span style="color:#f85149">Exceeded</span> — at least one limit is breached. Take-off must not proceed. For C56X the text shows how the distance is built, e.g. <em>TKOF 1,633 m (1.11 perf × 1.11 RWCC × 1.00 fluid = 1.23) · Within limits</em>: dry-chart distance × performance factor × RWCC factor × deice-fluid factor.</dd>
+                        <dd><span style="color:#3fb950">Within limits</span> — all of TOR, TOD and ASD fit within the runway. <span style="color:#f85149">Exceeded</span> — at least one limit is breached. Take-off must not proceed. For C56X the text shows how the distance is built, e.g. <em>TKOF 1,633 m (1.11 perf × 1.11 RCC × 1.00 fluid = 1.23) · Within limits</em>: dry-chart distance × performance factor × RCC factor × deice-fluid factor.</dd>
 
                         <dt>Climb gradient OEI / Req</dt>
                         <dd>Calculated OEI climb gradient vs. minimum required (from the selected airport data). For C56X, the AFM correction for turning climb up to 15° bank is applied only for turning climbs (airport column Engine out climb path = Turning, or missing, shown in amber): take-off mass is multiplied by 1.035 at or below 19,323 lbs; above that, 1.2 percentage points are subtracted from the gradient. Straight-out departures use the chart value unchanged. The card shows which climb path was used. If actual &lt; required, the card turns red — take-off cannot legally proceed. The "Req" field is taken from the selected airport data (min climb gradient OEI).</dd>
@@ -526,11 +526,11 @@
                         <dt>Flaps setting</dt>
                         <dd><strong>UP</strong> or <strong>DOWN</strong> (BE20/B190). Both Vref and distance are calculated for both settings simultaneously. The selected setting determines which distance is compared against LDA in the exceedance card. C56X has no selection — landing flaps are fixed at 35°.</dd>
 
-                        <dt>Runway Condition Code (RWCC)</dt>
+                        <dt>Runway Condition Code (RCC)</dt>
                         <dd>Same GRF code applied to the landing runway. A lower code significantly increases required landing distance.</dd>
 
                         <dt>Start next leg</dt>
-                        <dd>Confirming unlocks Dispatch if necessary and clears its current plan and results; saved Dispatch presets are kept. Take-off and Landing remain unchanged: airports, runways, masses, RWCC, weather and aircraft settings are not swapped, cleared or refreshed. Review and update those values manually for the next leg. Fuel burn is not calculated.</dd>
+                        <dd>Confirming unlocks Dispatch if necessary and clears its current plan and results; saved Dispatch presets are kept. Take-off and Landing remain unchanged: airports, runways, masses, RCC, weather and aircraft settings are not swapped, cleared or refreshed. Review and update those values manually for the next leg. Fuel burn is not calculated.</dd>
                     </dl>
 
                     <h4>Landing Result Cards</h4>
@@ -603,7 +603,7 @@
                     <h3>Saved Data</h3>
                     <p>The app stores your inputs on this device so they are there when you reopen it:</p>
                     <ul>
-                        <li><strong>Airport &amp; Weather</strong> and <strong>Setup &amp; Mass</strong> cards on <em>both</em> the Take-off and Landing tabs: airport, runway, intersection, wind, OAT, QNH, mass, flaps, anti-ice, RWCC, reversers and deice are saved separately for take-off and landing and per aircraft type. A METAR with wind in kt overwrites supported manually entered weather fields; an MPS report leaves them unchanged and requires manual wind entry in kt.</li>
+                        <li><strong>Airport &amp; Weather</strong> and <strong>Setup &amp; Mass</strong> cards on <em>both</em> the Take-off and Landing tabs: airport, runway, intersection, wind, OAT, QNH, mass, flaps, anti-ice, RCC, reversers and deice are saved separately for take-off and landing and per aircraft type. A METAR with wind in kt overwrites supported manually entered weather fields; an MPS report leaves them unchanged and requires manual wind entry in kt.</li>
                         <li>Dispatch inputs and verification/lock state are saved locally for the selected aircraft. Local Dispatch presets are stored on this device; central presets are shared and read-only.</li>
                         <li>The last METAR for each airport is kept, and its age is recalculated on restore (so it turns amber/red as time passes).</li>
                         <li>Selected registration, active tab, and custom airports.</li>
@@ -636,7 +636,7 @@
                 </section>
 
                 <section id="help-rwcc">
-                    <h3>Runway Condition Code (GRF/RWCC)</h3>
+                    <h3>Runway Condition Code (GRF/RCC)</h3>
                     <p>The Global Reporting Format defines 6 runway condition codes. Obtain the current code from ATIS, SNOWTAM or ATC. A green result confirms only that the app's displayed checks pass for the entered code and other inputs; it does not replace verifying runway conditions and applicable operational requirements.</p>
                 </section>
 
@@ -930,7 +930,7 @@
                             </td>
                         </tr>
                         <tr id="to-rwcc-row" style="border-bottom: 1px solid #21262d;">
-                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="to-rwcc">Runway Condition Code (RWCC)</label></td>
+                            <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="to-rwcc">Runway Condition Code (RCC)</label></td>
                             <td style="padding: 10px 0;">
                                 <select class="form-control" id="to-rwcc" data-action-change="handleTakeoffRwcc:$value" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px;">
                                     <option value="1">1</option>
@@ -1208,7 +1208,7 @@
                             </td>
                         </tr>
                                 <tr style="border-bottom: 1px solid #21262d;">
-                                    <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-rwcc">Runway Condition Code (RWCC)</label></td>
+                                    <td class="col-label" style="padding: 10px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-rwcc">Runway Condition Code (RCC)</label></td>
                                     <td style="padding: 10px 0;">
                                         <select class="form-control" id="ldg-rwcc" data-action-change="handleLandingRwcc:$value" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; cursor: pointer;">
                                             <option value="6" selected>6</option>
