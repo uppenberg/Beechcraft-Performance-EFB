@@ -69,7 +69,11 @@ test('version.js is the single release marker and does not block calculator star
   await expect(page.locator('#initialization-status')).toHaveCount(0);
 });
 
-test('B190 defaults to rolling takeoff and restores a saved technique', async ({ page }) => {
+test('B190 defaults to rolling takeoff and restores a saved technique', catalog(
+  'B190 startup without saved inputs, followed by selecting static takeoff and reloading.',
+  'Rolling is selected in the UI and engine initially; the saved static selection is restored to both.',
+  'Keep the default independent of the workbook while preserving the user selection.'
+), async ({ page }) => {
   await openApp(page, 'SE-MHU');
   await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   const technique = page.locator('#to-technique');
