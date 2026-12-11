@@ -209,9 +209,10 @@ test('TAF wind and METAR temperature are used for independent Dispatch forecasts
   await expect(cards.nth(1).locator('.dispatch-taf-display')).toContainText('TEMPO');
   await expect(cards.nth(1).locator('.dispatch-taf-source')).toContainText('temperature and QNH from METAR');
   await expect(cards.nth(1).locator('[data-field="oat"]')).toHaveValue('15');
-  await expect(cards.nth(1).locator('[data-field="windDir"]')).toHaveValue('30');
-  await expect(cards.nth(1).locator('[data-field="windSpeed"]')).toHaveValue('15');
-  await expect(page.locator('.dispatch-result').nth(1)).toContainText('TEMPO gust Wind');
+  await expect(cards.nth(1).locator('[data-field="windDir"]')).toHaveValue('20');
+  await expect(cards.nth(1).locator('[data-field="windSpeed"]')).toHaveValue('8');
+  await expect(page.locator('.dispatch-result').nth(1).locator('.dispatch-wind-used')).toHaveText('Wind used: 02008KT');
+  await expect(page.locator('.dispatch-result').nth(1)).not.toContainText('TEMPO Wind');
   await expect(page.locator('#to-airport-icao')).toHaveValue('');
   await expect(page.locator('#ldg-airport-icao')).toHaveValue('');
   const summaries = page.locator('.dispatch-result-summary');
@@ -223,18 +224,18 @@ test('TAF wind and METAR temperature are used for independent Dispatch forecasts
   await expect(page.locator('.dispatch-result').nth(1)).toBeHidden();
   await page.locator('#dispatch-verify').click();
   await expect(page.locator('#ldg-airport-icao')).toHaveValue('ESSA');
-  await expect(page.locator('#ldg-wind-spd')).toHaveValue('15');
+  await expect(page.locator('#ldg-wind-spd')).toHaveValue('8');
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   await page.locator('#dispatch-verify').click();
   await cards.nth(1).locator('[data-field="mass"]').fill('11000');
-  await expect(page.locator('#ldg-wind-spd')).toHaveValue('15');
+  await expect(page.locator('#ldg-wind-spd')).toHaveValue('8');
   tafUnavailable = true;
   await cards.nth(1).locator('[data-update-taf]').click();
   await expect(cards.nth(1).locator('.dispatch-taf-error')).toContainText('TAF unavailable');
   await cards.nth(1).locator('[data-field="mass"]').fill('11500');
   await expect(page.locator('.dispatch-result').nth(1)).toContainText('TAF unavailable');
   await expect(page.locator('#dispatch-verify')).toBeDisabled();
-  await expect(page.locator('#ldg-wind-spd')).toHaveValue('15');
+  await expect(page.locator('#ldg-wind-spd')).toHaveValue('8');
 });
 
 test('bundled presets load airport codes and individually saved times', catalog('A bundled central preset with UTC flight times.', 'The read-only preset loads all four locations and times without transferring them.', 'Verify central preset loading.'), async ({ page }) => {
@@ -422,7 +423,7 @@ test.beforeEach(async ({ context, request, page }) => {
   }));
 });
 
-test('variable METAR wind uses the same weather as the flight pages', catalog('ESNU and ESPA reports with VRB02KT and otherwise complete weather.', 'Flight pages use direction 0Â° and speed 2 kt, and Dispatch calculates with the report.', 'Keep Dispatch METAR parsing consistent with the flight pages.'), async ({ page }) => {
+test('variable METAR wind uses the same weather as the flight pages', catalog('ESNU and ESPA reports with VRB02KT and otherwise complete weather.', 'Flight-page performance input retains zero degrees; wind checks use runway-relative VRB and Dispatch can transfer it.', 'Verify variable wind behavior and transfer.'), async ({ page }) => {
   await openApp(page, 'SE-LTL');
   const now = new Date();
   const time = [now.getUTCDate(), now.getUTCHours(), now.getUTCMinutes()].map((value) => String(value).padStart(2, '0')).join('');
@@ -466,8 +467,13 @@ test('variable METAR wind uses the same weather as the flight pages', catalog('E
   await page.locator('#dispatch-verify').click();
   await expect(page.locator('#to-metar-display')).toContainText('ESNU');
   await expect(page.locator('#ldg-metar-display')).toContainText('ESPA');
-  await expect(page.locator('#ldg-wind-dir')).toHaveValue('0');
+  const expectedVariableDirection = await page.evaluate(() =>
+    (BeechcraftApp.airports.getRunwayHeading(BeechcraftApp.airports.getSelectedAirportRecord('ldg')) + 135) % 360);
+  await expect(page.locator('#ldg-wind-dir')).toHaveValue(String(expectedVariableDirection));
   await expect(page.locator('#ldg-wind-spd')).toHaveValue('2');
+  await expect(page.locator('#ldg-wind-spd')).toHaveAttribute('data-variable-wind', 'true');
+  await expect(page.locator('#res-ldg-hwtw-kpi')).toHaveText('-1');
+  await expect(page.locator('#res-ldg-xw-kpi')).toHaveText('1');
 });
 
 test('Dispatch rejects a METAR missing any required weather field', catalog(
@@ -649,7 +655,8 @@ for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
     const verify = page.locator('#dispatch-verify');
     await expect(verify).toBeDisabled();
     const masses = registration === 'SE-RIJ' ? ['17000', '16000', '15500', '15000']
-      : registration === 'SE-MHU' ? ['15000', '14500', '14000', '13500'] : ['12000', '11500', '11000', '10500'];
+      : registration === 'SE-MHU' ? ['15000', '14500', '14000', '13500'] : ['12024', '11524', '11024', '10524'];
+    const flightMasses = masses.map((mass) => String(Math.ceil(Number(mass) / 50) * 50));
     for (let index = 0; index < 4; index += 1) {
       const card = cards.nth(index);
       await card.locator('[data-field="icao"]').fill(index === 2 ? 'ESPA' : index === 3 ? 'ESGG' : 'ESSA');
@@ -673,7 +680,7 @@ for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
     await verify.click();
     await expect(page.locator('#to-airport-icao')).toHaveValue('ESSA');
     await expect(page.locator('#to-airport-rwy')).toHaveValue(departureRunway);
-    await expect(page.locator('#to-mass')).toHaveValue(masses[0]);
+    await expect(page.locator('#to-mass')).toHaveValue(flightMasses[0]);
     await expect(page.locator('#to-rwcc')).toHaveValue('5');
     if (registration === 'SE-LTL') await expect(page.locator('#to-flaps')).toHaveValue('APP');
     if (registration === 'SE-MHU') await expect(page.locator('#to-technique')).toHaveValue('Rolling take off');
@@ -685,17 +692,17 @@ for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
     await page.getByRole('button', { name: 'Landing', exact: true }).click();
     await expect(page.locator('#ldg-airport-rwy')).toHaveValue(destinationRunway);
     await expect(page.getByRole('radio', { name: 'Destination (ESSA)' })).toBeChecked();
-    await expect(page.locator('#ldg-mass')).toHaveValue(masses[1]);
+    await expect(page.locator('#ldg-mass')).toHaveValue(flightMasses[1]);
     await expect(page.locator('#ldg-rwcc')).toHaveValue('5');
     if (registration === 'SE-RIJ') await expect(page.locator('#ldg-reversers')).toHaveValue('INOP');
     await expect(page.locator('#ldg-oat')).toHaveValue('11');
     await page.getByRole('radio', { name: 'Alternate 1 (ESPA)' }).check();
     await expect(page.locator('#ldg-airport-icao')).toHaveValue('ESPA');
-    await expect(page.locator('#ldg-mass')).toHaveValue(masses[2]);
+    await expect(page.locator('#ldg-mass')).toHaveValue(flightMasses[2]);
     await expect(page.locator('#ldg-oat')).toHaveValue('12');
     await page.locator('#ldg-oat').fill('22');
     await page.getByRole('radio', { name: 'Alternate 2 (ESGG)' }).check();
-    await expect(page.locator('#ldg-mass')).toHaveValue(masses[3]);
+    await expect(page.locator('#ldg-mass')).toHaveValue(flightMasses[3]);
     await expect(page.locator('#ldg-oat')).toHaveValue('13');
     await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
     await expect(verify).toHaveAttribute('aria-pressed', 'true');
@@ -771,7 +778,7 @@ test('verification locks Dispatch and opens Take-off after one second', catalog(
   await expect(page.locator('#to-airport-icao')).toHaveValue('ESSA');
 });
 
-test('expired weather leaves verified Dispatch unlockable', catalog('Three verified locations using a valid METAR that later expires.', 'The lock remains visible and the verified button can still unlock Dispatch.', 'Keep the verification lock recoverable after weather expiry.'), async ({ page, context }) => {
+test('expired weather stays visible and leaves verified Dispatch unlockable', catalog('Verified locations using METAR and TAF that later expire.', 'Expired METAR and TAF are red, results remain visible, and the verified button can still unlock Dispatch.', 'Keep existing calculations visible while identifying expired weather.'), async ({ page, context }) => {
   await stubMetarRequests(context);
   await openApp(page, 'SE-LTL');
   // Pin the browser clock slightly ahead of the live METAR timestamp. The test
@@ -789,13 +796,18 @@ test('expired weather leaves verified Dispatch unlockable', catalog('Three verif
   const verify = page.locator('#dispatch-verify');
   await expect(verify).toBeEnabled();
   await verify.click();
-  await page.clock.fastForward(61 * 60 * 1000);
+  await page.clock.fastForward(25 * 60 * 60 * 1000);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   await expect(verify).toHaveAttribute('aria-pressed', 'true');
   await expect(verify).toBeEnabled();
-  await expect(page.locator('#dispatch-status')).toContainText('Unlock Dispatch');
+  await expect(page.locator('#dispatch-status')).toContainText('Weather has expired');
+  await expect(cards.first().locator('.metar-display-line')).toHaveCSS('color', 'rgb(248, 81, 73)');
+  await expect(cards.nth(2).locator('.dispatch-taf-display')).toHaveCSS('color', 'rgb(248, 81, 73)');
+  await expect(page.locator('.dispatch-result-summary').first()).toContainText('Pass');
   await verify.click();
   await expect(cards.first().locator('[data-field="icao"]')).toBeEnabled();
+  await expect(verify).toBeDisabled();
 });
 
 test('a pending flight-page METAR cannot overwrite a verified transfer', catalog('An in-flight airport METAR request is delayed while manual Dispatch calculations are verified.', 'The late response does not replace the transferred weather or METAR display.', 'Protect verified transfers from older asynchronous weather responses.'), async ({ page }) => {
@@ -1104,11 +1116,12 @@ test('a high METAR gust fails probable wind while the zero-wind case remains sep
     await page.locator('.dispatch-card').nth(index).locator('[data-field="icao"]').fill('ESSA');
   }
   await page.locator('#dispatch-update').click();
-  await expect(page.locator('.dispatch-card').nth(1).locator('[data-field="windSpeed"]')).toHaveValue('50');
+  await expect(page.locator('.dispatch-card').nth(1).locator('[data-field="windSpeed"]')).toHaveValue('8');
   const result = page.locator('.dispatch-result').nth(1);
   await page.locator('.dispatch-result-summary').nth(1).click();
   await expect(result).toContainText('Probable wind: No passing runway');
-  await expect(result.locator('.dispatch-kpi-grid [data-status="red"]').first()).toContainText('exceeds 45 kt');
+  await expect(result.locator('.dispatch-kpi-grid [data-status="amber"]').first()).toContainText('Gust exceeds limit');
+  await expect(result).toContainText('exceeds 45 kt');
   await expect(result).toContainText('No wind: RWY');
   await expect(page.locator('#dispatch-verify')).toBeDisabled();
 });
@@ -1142,7 +1155,7 @@ for (const [gust, exceedsLimit] of [[45, false], [46, true]]) {
   });
 }
 
-test('a METAR gust below 45 kt is used for Dispatch crosswind', catalog('A single east-west runway and METAR with an eight-knot crosswind gusting to 30 kt.', 'The Dispatch wind field and crosswind check use 30 kt; the live flight page is unchanged.', 'Verify gust components below the maximum wind limit.'), async ({ page }) => {
+test('a METAR gust below 45 kt is used for Dispatch crosswind', catalog('A single east-west runway and METAR with an eight-knot crosswind gusting to 30 kt.', 'The wind field uses 8 kt, the gust crosswind check uses 30 kt, and the live flight page is unchanged.', 'Verify gust components below the maximum wind limit.'), async ({ page }) => {
   await openApp(page, 'SE-LTL');
   await page.evaluate(() => {
     const airport = { ...BeechcraftApp.airports.getAirportRows('ESSA')[0], ICAO: 'ZZZZ' };
@@ -1165,9 +1178,10 @@ test('a METAR gust below 45 kt is used for Dispatch crosswind', catalog('A singl
   await destination.locator('[data-field="rwcc"]').selectOption('6');
   await destination.locator('[data-field="icao"]').fill('ZZZZ');
   await page.locator('#dispatch-update').click();
-  await expect(destination.locator('[data-field="windSpeed"]')).toHaveValue('30');
+  await expect(destination.locator('[data-field="windSpeed"]')).toHaveValue('8');
   await page.locator('.dispatch-result-summary').nth(1).click();
   await expect(page.locator('.dispatch-result').nth(1)).toContainText('XW 30');
+  await expect(page.locator('.dispatch-result').nth(1).locator('[data-status="amber"]').first()).toContainText('Gust exceeds limit');
   await expect(page.locator('#ldg-wind-spd')).toHaveValue('');
 });
 

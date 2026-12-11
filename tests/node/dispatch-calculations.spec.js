@@ -99,12 +99,15 @@ test('a forecast runway must pass every applicable wind and gust', catalog('Two 
   ] } };
   const result = await calculateDispatchLocation(location, ['A', 'B'], async (input, runway) => ({
     runway, lda: runway === 'A' ? 1200 : 1500, distance: runway === 'A' ? 800 : 1000 + Number(input.weather.windSpeed),
-    checks: [{ label: 'Wind', status: runway === 'A' && input.weather.windSpeed === '20' ? 'red' : 'green' }],
+    checks: [{ label: 'Wind', status: runway === 'A' && input.weather.windGust === '20' ? 'red' : 'green' }],
   }));
   expect(result.passed).toBe(true);
   expect(result.probable.runway).toBe('B');
-  expect(result.probable.distance).toBe(1020);
-  expect(result.probable.checks.map((check) => check.label)).toContain('TEMPO gust Wind');
+  expect(result.probable.distance).toBe(1010);
+  expect(result.probable.transferWeather).toMatchObject({ windDir: '180', windSpeed: '10', windGust: '20' });
+  expect(result.probable.selectedWind.source).toBe('TEMPO');
+  expect(result.probable.displayChecks).toEqual([{ label: 'Wind', status: 'green' }]);
+  expect(result.probable.checks.map((check) => check.label)).toContain('TEMPO Wind');
   expect(result.noWind.runway).toBe('A');
 });
 
@@ -121,14 +124,14 @@ test('active BECMG retains wind checks even when its distance is no worse', cata
     runway, lda: { A: 1000, B: 1100, C: 1200 }[runway],
     distance: input.weather.windDir === '180' && runway === 'B' ? 700 : 800,
     checks: [{ label: 'Wind', status: (runway === 'A' && input.weather.windDir === '180') ||
-      (runway === 'B' && input.weather.windSpeed === '25') ? 'red' : 'green' }],
+      (runway === 'B' && input.weather.windGust === '25') ? 'red' : 'green' }],
   });
   const result = await calculateDispatchLocation(location, ['A', 'B', 'C'], evaluate);
   expect(result.passed).toBe(true);
   expect(result.probable.runway).toBe('C');
   expect(result.noWind.runway).toBe('A');
   expect(result.probableCandidates[0].checks).toContainEqual({ label: 'BECMG Wind', status: 'red' });
-  expect(result.probableCandidates[1].checks).toContainEqual({ label: 'BECMG gust Wind', status: 'red' });
+  expect(result.probableCandidates[1].checks).toContainEqual({ label: 'BECMG Wind', status: 'red' });
   const failed = await calculateDispatchLocation(location, ['A'], evaluate);
   expect(failed.passed).toBe(false);
 });
@@ -144,7 +147,7 @@ test('one unavailable runway does not hide another passing runway', catalog('One
     });
   expect(result.passed).toBe(true);
   expect(result.probable.runway).toBe('valid');
-  expect(seen).toEqual([{ windSpeed: '20', windGust: '30' }, { windSpeed: '0', windGust: '0' }]);
+  expect(seen).toEqual([{ windSpeed: '20', windGust: '30' }, { windSpeed: '0', windGust: '0', windBaseSpeed: '0' }]);
   expect(result.probableCandidates[0].checks[0].status).toBe('unavailable');
 });
 

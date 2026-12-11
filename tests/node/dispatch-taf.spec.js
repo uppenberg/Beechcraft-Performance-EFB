@@ -45,6 +45,18 @@ test('TAF includes probability winds and rejects unavailable or unsupported fore
   expect(() => parseTafAtTime(raw.replace('PROB30 TEMPO', 'PROB50 TEMPO'), 'ESSA', new Date('2026-02-01T01:00:00Z'), now)).toThrow('unsupported');
 });
 
+test('TAF directional ranges do not replace the reported wind', catalog(
+  'A prevailing 18010KT 090V210 and overlapping 22020G30KT 180V260.',
+  'Both applicable winds retain their reported directions, sustained speeds, and gusts.',
+  'Disregard directional ranges without discarding forecast winds.'), async () => {
+  const { parseTafAtTime } = await import('../../js/dispatch-core.js');
+  const raw = 'TAF ESSA 312100Z 3121/0106 18010KT 090V210 9999 TEMPO 0100/0102 22020G30KT 180V260';
+  const result = parseTafAtTime(raw, 'ESSA', new Date('2026-02-01T01:00:00Z'), now);
+  expect(result.winds.map(({ direction, speed, gust }) => ({ direction, speed, gust }))).toEqual([
+    { direction: 180, speed: 10, gust: 10 }, { direction: 220, speed: 20, gust: 30 },
+  ]);
+});
+
 test('flight times resolve independently on the current UTC day', catalog('ETA times around UTC midnight.', 'Each ETA resolves to today in UTC, including times earlier than the current time.', 'Verify independent forecast-time selection.'), async () => {
   const { resolveDispatchForecastTime } = await import('../../js/dispatch-core.js');
   expect(resolveDispatchForecastTime('00:30', now).toISOString()).toBe('2026-01-31T00:30:00.000Z');

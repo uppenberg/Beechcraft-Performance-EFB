@@ -375,6 +375,7 @@ export async function init({ onWorkbookReady } = {}) {
     populateAirportSelects();
     setupEventListeners();
     restorePersistedFormState();
+    refreshOutputs();
     const savedTab = localStorage.getItem('selected_tab');
     switchTab(['dispatch', 'landing'].includes(savedTab) ? savedTab : 'takeoff');
     ['to', 'ldg'].forEach((prefix) => {

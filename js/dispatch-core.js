@@ -1,3 +1,5 @@
+import { variableWindDirection } from './metar-weather.js';
+
 // Dispatch runway selection operates on evaluator results rather than UI colours.
 // Every required check must explicitly report a passing status.
 export function dispatchChecksPass(checks) {
@@ -57,18 +59,38 @@ export async function calculateDispatchLocation(location, runways, evaluate) {
     }
   };
   const evaluateProbable = async (runway) => {
-    const winds = location.weather.winds?.flatMap((wind) => wind.gust > wind.speed
-      ? [wind, { ...wind, speed: wind.gust, source: `${wind.source} gust` }] : [wind]);
+    const winds = location.weather.winds;
     if (!Array.isArray(winds) || !winds.length) return evaluateCandidate({ ...location }, runway);
-    const candidates = await Promise.all(winds.map((wind) => evaluateCandidate({ ...location,
-      weather: { ...location.weather, windDir: String(wind.direction ?? 0), windSpeed: String(wind.speed), windGust: String(wind.gust) },
-    }, runway)));
-    const applicableIndexes = winds.map((_, index) => index);
-    const applicable = applicableIndexes.map((index) => candidates[index]);
-    return { ...applicable[0],
+    const headingValue = runway && typeof runway === 'object'
+      ? Object.entries(runway).find(([key]) => key.startsWith('RWYHDG'))?.[1] : null;
+    const heading = headingValue === null || headingValue === undefined || String(headingValue).trim() === ''
+      ? NaN : Number(headingValue);
+    const cases = await Promise.all(winds.map(async (wind) => {
+      const weather = { ...location.weather,
+        windDir: String((wind.variable ? variableWindDirection(heading) : wind.direction) ?? 0),
+        windSpeed: String(wind.speed), windBaseSpeed: String(wind.speed), windGust: String(wind.gust) };
+      const result = wind.variable && (!Number.isFinite(heading) || heading < 0 || heading > 360) ? {
+        runway: runway?.RWY ?? runway, intersection: runway?.Intersection || '',
+        checks: [{ label: 'Wind', status: 'unavailable', detail: 'Runway heading required for variable wind' }],
+      } : await evaluateCandidate({ ...location, weather }, runway);
+      return { wind, weather, result };
+    }));
+    const limiting = cases.reduce((worst, current) => {
+      const metric = location.kind === 'departure' ? 'headwind' : 'distance';
+      if (!Number.isFinite(current.result[metric])) return worst;
+      if (!Number.isFinite(worst.result[metric])) return current;
+      return (location.kind === 'departure' ? current.result[metric] < worst.result[metric]
+        : current.result[metric] > worst.result[metric]) ? current : worst;
+    });
+    const applicable = cases.map(({ result }) => result);
+    return { ...applicable[0], transferWeather: limiting.weather,
+      displayChecks: limiting.result.checks,
+      selectedWind: limiting.wind,
+      transferVariableWind: Boolean(limiting.wind.variable),
+      variableWindDirection: winds.some((wind) => wind.variable) ? variableWindDirection(heading) : null,
       headwind: applicable.every((item) => Number.isFinite(item.headwind)) ? Math.min(...applicable.map((item) => item.headwind)) : null,
       distance: applicable.every((item) => Number.isFinite(item.distance)) ? Math.max(...applicable.map((item) => item.distance)) : null,
-      checks: applicableIndexes.flatMap((index) => candidates[index].checks.map((entry) => ({ ...entry, label: `${winds[index].source} ${entry.label}` }))),
+      checks: cases.flatMap(({ wind, result }) => result.checks.map((entry) => ({ ...entry, label: `${wind.source} ${entry.label}` }))),
     };
   };
   if (location.kind === 'departure') {
@@ -78,7 +100,7 @@ export async function calculateDispatchLocation(location, runways, evaluate) {
   }
   const probable = await Promise.all(selectedRunways.map(evaluateProbable));
   const noWind = await Promise.all(selectedRunways.map((runway) => evaluateCandidate({
-    ...location, weather: { ...location.weather, windSpeed: '0', windGust: '0' },
+    ...location, weather: { ...location.weather, windSpeed: '0', windGust: '0', windBaseSpeed: '0' },
   }, runway)));
   const selectedProbable = selectDispatchLanding(probable);
   const selectedNoWind = selectDispatchLanding(noWind);
@@ -277,7 +299,6 @@ export function addDispatchDateTime(flightDate, time, triptime) {
 }
 
 function tafWind(text, source) {
-  if (/\b\d{3}V\d{3}\b/i.test(text)) throw new Error('TAF variable wind range needs manual review.');
   const match = text.match(/(?:^|\s)(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)(?=\s|$)/i);
   if (!match) return null;
   if (match[4].toUpperCase() !== 'KT') throw new Error('TAF wind is not in knots; enter weather manually.');

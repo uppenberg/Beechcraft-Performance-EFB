@@ -3,9 +3,10 @@ import { airportCellValue, evaluateC56xTakeoffRunwayAvailability, getAirportLook
 import { addDispatchDateTime, addDispatchTriptime, createDispatchCalculationState, deleteDispatchPreset, latestTafReport, normalizeDispatchPreset, parseTafAtTime, readDispatchPresets, resolveDispatchForecastTime, resolveDispatchPresetTimes, saveDispatchPreset, updateDispatchCalculations, validateDispatchPreset } from './dispatch-core.js';
 import { getRunwayWindComponents, hasRequiredTakeoffInputs } from './performance-inputs.js';
 import { finiteNumber, windLimitStatus } from './performance-limits.js';
-import { MetarWeather } from './metar-weather.js';
-import { fetchMetarForIcao, setTransferredMetar } from './results-ui.js';
+import { MetarWeather, hasCompleteMetarWeather, setWindMetadata } from './metar-weather.js';
+import { fetchMetarForIcao, setMetarWeatherStatus, setTransferredMetar } from './results-ui.js';
 import { parseCellRef } from './workbook-adapter.js';
+import { refreshOutputs } from './workbook-engine.js';
 import { isCustomAirportEnabled, loadCustomAirports, persistFormState } from './workbook-data.js';
 
 const state = createDispatchCalculationState();
@@ -155,6 +156,7 @@ function syncLandingMasses(root) {
   const etd = resolveDispatchForecastTime(cards[0]?.querySelector('[data-field="time"]').value,
     cards[0]?.querySelector('[data-field="date"]').value);
   for (const card of cards.slice(1)) {
+    if (card.dataset.massAutomatic === 'false') continue;
     const eta = resolveDispatchForecastTime(card.querySelector('[data-field="time"]').value,
       card.querySelector('[data-field="date"]').value);
     const massInput = card.querySelector('[data-field="mass"]');
@@ -271,7 +273,7 @@ function saveDispatchInputs() {
     const cards = [...document.querySelectorAll('.dispatch-card')].map((card) =>
       ({ ...Object.fromEntries([...card.querySelectorAll('[data-field]')].map((control) => [
         control.dataset.field, ['useMetar', 'useTaf', 'useManual'].includes(control.dataset.field) ? getWeatherMode(card) === control.dataset.field : control.value,
-      ])), etaAutomatic: card.dataset.etaAutomatic !== 'false', etaTriptime: card.dataset.etaTriptime || '01:00',
+      ])), etaAutomatic: card.dataset.etaAutomatic !== 'false', massAutomatic: card.dataset.massAutomatic !== 'false', etaTriptime: card.dataset.etaTriptime || '01:00',
       manualEtaFields: [...card.querySelectorAll('[data-manual-eta="true"]')].map((control) => control.dataset.field) }));
     localStorage.setItem(dispatchInputsKey(), JSON.stringify(cards));
     status.hidden = true;
@@ -295,6 +297,7 @@ function restoreDispatchInputs(root) {
       card.dataset.pendingRunway = String(values.runway || '');
       card.dataset.pendingIntersection = String(values.intersection || '');
       card.dataset.etaAutomatic = values.etaAutomatic === false ? 'false' : 'true';
+      card.dataset.massAutomatic = values.massAutomatic === false ? 'false' : 'true';
       card.dataset.etaTriptime = /^([01]\d|2[0-3]):[0-5]\d$/.test(values.etaTriptime || '') ? values.etaTriptime : '01:00';
       card.querySelectorAll('[data-field]').forEach((control) => {
         const value = values[control.dataset.field];
@@ -314,6 +317,10 @@ function restoreDispatchInputs(root) {
         card.querySelector('[data-field="useTaf"]').checked = true;
       }
       if (index > 0) {
+        if (card.dataset.massAutomatic === 'false') {
+          card.querySelector('[data-field="mass"]').classList.remove('is-calculated');
+          card.querySelector('[data-mass-status]').hidden = true;
+        }
         const time = card.querySelector('[data-field="time"]');
         setManualEtaStyle(time, Array.isArray(values.manualEtaFields)
           ? values.manualEtaFields.includes('time') : values.etaAutomatic === false);
@@ -381,6 +388,38 @@ function clearResults() {
   document.querySelectorAll('[data-mass-error], [data-rcc-error]').forEach((item) => {
     item.hidden = true;
   });
+}
+
+function weatherExpiryTimes(result) {
+  return result.results.flatMap((item) => [
+    Number.isFinite(item.weather?.observedAt) ? item.weather.observedAt + 60 * 60 * 1000 : null,
+    item.weather?.tafValidUntil,
+  ]).filter(Number.isFinite);
+}
+
+function hasExpiredWeather(result, now = Date.now()) {
+  return weatherExpiryTimes(result).some((time) => time <= now);
+}
+
+function scheduleWeatherExpiry(result, status) {
+  const updateExpiry = () => {
+    if (state.getResult() !== result) return;
+    const now = Date.now();
+    const cards = document.querySelectorAll('.dispatch-card');
+    result.results.forEach((item, index) => {
+      if (Number.isFinite(item.weather?.tafValidUntil) && item.weather.tafValidUntil <= now) {
+        const display = cards[index]?.querySelector('.dispatch-taf-display');
+        if (display) display.style.color = '#f85149';
+      }
+    });
+    if (hasExpiredWeather(result, now)) {
+      status.textContent = 'Weather has expired. Update weather and review the calculations.';
+      if (!dispatchLocked) document.getElementById('dispatch-verify').disabled = true;
+    }
+    const future = weatherExpiryTimes(result).filter((time) => time > now);
+    if (future.length) metarExpiryTimer = window.setTimeout(updateExpiry, Math.max(0, Math.min(...future) - now));
+  };
+  updateExpiry();
 }
 
 function initPresets(root, model) {
@@ -655,80 +694,7 @@ function initPresets(root, model) {
   return clearPreset;
 }
 
-function assessDispatchAlternate(raw, arrivalTime) {
-  const parsed = new Date(arrivalTime);
-  const eta = Number.isFinite(parsed.getTime()) ? parsed : null;
-  const start = eta && new Date(eta.getTime() - 60 * 60 * 1000);
-  const end = eta && new Date(eta.getTime() + 60 * 60 * 1000);
-  const reasons = [];
-  const unavailable = 'TAF does not cover the full ETA ±1h window';
-  if (!raw || !start || !end) return { possible: false, reasons: [unavailable] };
-  const validity = raw.match(/\b(\d{2})(\d{2})\/(\d{2})(\d{2})\b/);
-  let validStart = null;
-  let validEnd = null;
-  if (validity) {
-    const [, sd, sh, ed, eh] = validity.map(Number);
-    for (let offset = -1; offset <= 1; offset += 1) {
-      const candidateStart = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + offset, sd, sh));
-      let candidateEnd = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + offset, ed, eh));
-      if (candidateEnd <= candidateStart) candidateEnd = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + offset + 1, ed, eh));
-      if (candidateStart <= start && candidateEnd >= end) { validStart = candidateStart; validEnd = candidateEnd; break; }
-    }
-  }
-  if (!validStart) reasons.push(unavailable);
-  let assessmentText = '';
-  if (validStart && validEnd) {
-    const markers = [...raw.matchAll(/(?:^|\s)(FM\d{6}|BECMG\s+\d{4}\/\d{4}|TEMPO\s+\d{4}\/\d{4}|PROB\d{2}(?:\s+TEMPO)?\s+\d{4}\/\d{4})/g)]
-      .map((match) => ({ start: match.index + match[0].length - match[1].length, marker: match[1] }));
-    const groups = [{ start: 0, end: markers[0]?.start ?? raw.length, interval: { start: validStart, end: validEnd }, kind: 'BASE' }];
-    markers.forEach((block, index) => {
-      const fm = block.marker.match(/^FM(\d{2})(\d{2})(\d{2})$/);
-      const range = block.marker.match(/(\d{2})(\d{2})\/(\d{2})(\d{2})/);
-      let interval = null;
-      if (fm) {
-        const [day, hour, minute] = fm.slice(1).map(Number);
-        const candidates = [-1, 0, 1].map((offset) => new Date(Date.UTC(validStart.getUTCFullYear(), validStart.getUTCMonth() + offset, day, hour, minute)));
-        const from = candidates.find((candidate) => candidate >= validStart && candidate < validEnd);
-        const nextFm = markers.slice(index + 1).map((next) => next.marker.match(/^FM(\d{2})(\d{2})(\d{2})$/)).find(Boolean);
-        let to = validEnd;
-        if (nextFm) {
-          const [nextDay, nextHour, nextMinute] = nextFm.slice(1).map(Number);
-          to = [-1, 0, 1].map((offset) => new Date(Date.UTC(validStart.getUTCFullYear(), validStart.getUTCMonth() + offset, nextDay, nextHour, nextMinute)))
-            .find((candidate) => candidate > (from || validStart) && candidate <= validEnd) || validEnd;
-        }
-        if (from) interval = { start: from, end: to };
-      } else if (range) {
-        const [, fromDay, fromHour, toDay, toHour] = range.map(Number);
-        for (let offset = -1; offset <= 1; offset += 1) {
-          const from = new Date(Date.UTC(validStart.getUTCFullYear(), validStart.getUTCMonth() + offset, fromDay, fromHour));
-          let to = new Date(Date.UTC(validStart.getUTCFullYear(), validStart.getUTCMonth() + offset, toDay, toHour));
-          if (to <= from) to = new Date(Date.UTC(validStart.getUTCFullYear(), validStart.getUTCMonth() + offset + 1, toDay, toHour));
-          if (from >= validStart && to <= validEnd) { interval = { start: from, end: to }; break; }
-        }
-      }
-      if (interval) groups.push({ start: block.start + block.marker.length, end: markers[index + 1]?.start ?? raw.length, interval, kind: fm ? 'FM' : /^BECMG/.test(block.marker) ? 'BECMG' : 'TEMPORARY' });
-    });
-    groups.forEach((group, index) => {
-      if (group.kind === 'BASE' || group.kind === 'FM') {
-        const next = groups.slice(index + 1).filter((item) => item.kind === 'FM' || item.kind === 'BECMG').sort((a, b) => a.interval.start - b.interval.start)[0];
-        if (next) group.interval.end = next.kind === 'BECMG' ? next.interval.end : next.interval.start;
-      } else if (group.kind === 'BECMG') {
-        const next = groups.slice(index + 1).filter((item) => item.kind === 'FM' || item.kind === 'BECMG').sort((a, b) => a.interval.start - b.interval.start)[0];
-        group.interval.end = next ? new Date(Math.min(next.interval.start.getTime(), validEnd.getTime())) : validEnd;
-      }
-    });
-    assessmentText = groups.filter((group) => group.start < raw.length && group.interval.start < end && start < group.interval.end)
-      .map((group) => raw.slice(group.start, group.end)).join(' ');
-  }
-  const rvr = [...assessmentText.matchAll(/R\d{2}[LCR]?\/([PM]?)(\d{3,4})/g)];
-  if (rvr.some((match) => Number(match[2]) <= 550 || match[1] === 'M')) reasons.push('RVR ≤ 550 m');
-  if ([...assessmentText.matchAll(/(?:^|\s)(\d{4})(?=\s|$)/g)].some((match) => Number(match[1]) < 1400)) reasons.push('visibility below 1,400 m');
-  if ([...assessmentText.matchAll(/\b(?:BKN|OVC|VV)(\d{3})/g)].some((match) => Number(match[1]) <= 3)) reasons.push('BKN/OVC/VV ceiling ≤ 300 ft');
-  if (/\bTS\b/.test(assessmentText)) reasons.push('thunderstorm (TS)');
-  return { possible: reasons.length === 0, reasons: [...new Set(reasons)] };
-}
-
-function showCase(container, label, selected, candidates = [], winds = []) {
+function showCase(container, label, selected, candidates = []) {
   const caseElement = document.createElement('div');
   caseElement.className = 'dispatch-case';
   container.append(caseElement);
@@ -762,7 +728,7 @@ function showCase(container, label, selected, candidates = [], winds = []) {
       const valueElement = document.createElement('strong');
       valueElement.textContent = check.detail || (check.status === 'unavailable' ? 'Missing' : check.status === 'red' ? 'Fail' : check.status);
       row.append(labelElement, valueElement);
-      row.dataset.status = check.status;
+      row.dataset.status = check.displayStatus || check.status;
       if (check.status === 'unavailable') {
         valueElement.classList.add('dispatch-kpi-missing');
         valueElement.textContent = `${check.detail || 'required input unavailable'}`;
@@ -774,15 +740,14 @@ function showCase(container, label, selected, candidates = [], winds = []) {
     content.append(list);
   }
   if (selected) {
-    const windSources = [...new Set(selected.checks.map((check) => check.label.match(/^(.*?) (?:Take-off|Landing|Runway|Crosswind|Headwind|Wind)/)?.[1]).filter(Boolean))];
-    const windCodes = windSources.map((source) => winds.find((wind) => wind.source === source)?.raw).filter(Boolean);
+    const windCodes = selected.selectedWind?.raw ? [selected.selectedWind.raw] : [];
     if (windCodes.length) {
       const wind = document.createElement('p');
       wind.className = 'dispatch-wind-used';
       wind.textContent = `Wind used: ${[...new Set(windCodes)].join(', ')}`;
       content.append(wind);
     }
-    appendChecks(selected.checks);
+    appendChecks(selected.displayChecks || selected.checks);
   } else {
     for (const candidate of candidates) {
       const failed = candidate.checks.filter((entry) => entry.status !== 'green' && entry.status !== 'amber' && !entry.informational);
@@ -864,7 +829,7 @@ async function update(automatic = false, forceRefreshIcao = '') {
           throw new Error('METAR unavailable. Select Manual and enter weather manually.');
         }
         const parsed = MetarWeather.parse(report.text);
-        if (report.ageMinutes >= 60 || parsed.windUnit === 'MPS' || parsed.wind?.directionDegrees > 360) {
+        if (report.ageMinutes > 60 || parsed.windUnit === 'MPS' || parsed.wind?.directionDegrees > 360) {
           throw new Error('METAR weather unavailable. Select Manual and enter weather manually.');
         }
         if (location.useTaf) {
@@ -881,22 +846,21 @@ async function update(automatic = false, forceRefreshIcao = '') {
           if (!Number.isFinite(parsed.values.oat) || !Number.isFinite(parsed.values.qnh) || parsed.values.qnh <= 0) {
             throw new Error('METAR temperature or QNH unavailable. Enter weather manually.');
           }
-          const gusts = forecast.winds.filter((wind) => /G\d{2,3}KT/i.test(wind.raw));
-          const wind = gusts.length ? gusts.reduce((highest, current) => current.gust > highest.gust ? current : highest) : forecast.winds[0];
-          return { windDir: String(wind.direction ?? 0), windSpeed: String(wind.gust), windGust: String(wind.gust),
+          const wind = forecast.winds[0];
+          return { windDir: String(wind.direction ?? 0), windSpeed: String(wind.speed), windGust: String(wind.gust), windBaseSpeed: String(wind.speed),
             oat: String(parsed.values.oat), qnh: String(parsed.values.qnh), metar: report.text, observedAt: report.observedAt,
             taf: forecast.raw, tafValidUntil: forecast.validUntil, forecastTarget: target.toISOString(), winds: forecast.winds };
         }
-        const fieldsPresent = ['windDir', 'windSpeed', 'oat', 'qnh'].every((key) =>
-          Number.isFinite(parsed.values[key]));
-        if (!fieldsPresent || parsed.values.windDir < 0 || parsed.values.windDir > 360 ||
-            parsed.values.windSpeed < 0 || parsed.values.qnh <= 0) {
+        if (!hasCompleteMetarWeather(parsed)) {
           throw new Error('METAR weather incomplete. Select Manual and enter weather manually.');
         }
         const weather = { ...previousWeather,
           ...Object.fromEntries(Object.entries(parsed.values).map(([key, value]) => [key, String(value)])) };
-        if (Number.isFinite(parsed.wind?.gustKnots)) weather.windSpeed = String(parsed.wind.gustKnots);
+        weather.windBaseSpeed = String(parsed.wind.speedKnots);
+        delete weather.winds;
         return { ...weather, windGust: String(parsed.wind?.gustKnots ?? parsed.wind?.speedKnots ?? weather.windSpeed),
+          ...(parsed.wind?.directionDegrees === null ? { winds: [{ source: 'METAR VRB', variable: true, direction: null,
+            speed: parsed.wind.speedKnots, gust: parsed.wind.gustKnots ?? parsed.wind.speedKnots, raw: parsed.wind.gustKnots === null ? 'VRB' : 'VRB gust' }] } : {}),
           metar: report.text, observedAt: report.observedAt };
       },
       evaluate(location, runway) {
@@ -1012,15 +976,8 @@ async function update(automatic = false, forceRefreshIcao = '') {
           weatherDetails.textContent = `Weather source: Manual · Wind ${direction}${speed}KT · OAT ${weather.oat || '—'} °C · QNH ${weather.qnh || '—'} hPa`;
         }
         element.append(weatherDetails);
-        if (index >= 2 && location.weather?.taf) {
-          const assessment = assessDispatchAlternate(location.weather.taf, result.locations[index].forecastTarget);
-          const tag = document.createElement('p');
-          tag.className = `dispatch-alternate-assessment ${assessment.possible ? 'is-possible' : 'is-not-possible'}`;
-          tag.textContent = assessment.possible ? 'Possible alternate' : `Possible alternate: Planning minima not met · ${assessment.reasons.join(', ')}`;
-          element.append(tag);
-        }
-        showCase(element, index ? 'Probable wind' : 'Take-off', location.probable, location.probableCandidates, location.weather?.winds);
-        if (index) showCase(element, 'No wind', location.noWind, location.noWindCandidates, location.weather?.winds);
+        showCase(element, index ? 'Probable wind' : 'Take-off', location.probable, location.probableCandidates);
+        if (index) showCase(element, 'No wind', location.noWind, location.noWindCandidates);
       }
     });
     saveDispatchInputs();
@@ -1028,16 +985,7 @@ async function update(automatic = false, forceRefreshIcao = '') {
       : result.results.slice(0, 3).some((location) => !location.entered)
         ? 'Enter Departure, Destination and Alternate 1.' : '';
     document.getElementById('dispatch-verify').disabled = !result.passed;
-    const expiries = result.results.flatMap((item) => [item.weather?.observedAt ? item.weather.observedAt + 60 * 60 * 1000 : null, item.weather?.tafValidUntil]).filter(Number.isFinite);
-    if (expiries.length) {
-      const expiresAt = Math.min(...expiries);
-      metarExpiryTimer = window.setTimeout(() => {
-        if (state.getResult() !== result) return;
-        clearResults();
-        status.textContent = dispatchLocked ? 'A METAR has expired. Unlock Dispatch to update calculations or enter weather manually.'
-          : 'A METAR has expired. Update Dispatch or enter weather manually.';
-      }, Math.max(0, expiresAt - Date.now()));
-    }
+    scheduleWeatherExpiry(result, status);
   } catch (error) {
     if (sequence === updateSequence) {
       state.invalidate();
@@ -1062,7 +1010,7 @@ function applyVerifiedLocation(prefix, location) {
   setTransferredMetar(prefix, location.weather, location.icao);
   setTransferredAirport(prefix, location.icao, location.runway, location.intersection);
   const fields = {
-    'wind-dir': location.weather.windDir, 'wind-spd': location.weather.windSpeed,
+    'wind-dir': location.weather.windDir, 'wind-spd': location.weather.windBaseSpeed ?? location.weather.windSpeed,
     oat: location.weather.oat, qnh: location.weather.qnh, mass: location.setup.mass,
     rwcc: location.setup.rwcc, flaps: location.setup.flaps, 'anti-ice': location.setup.antiIce,
     reversers: location.setup.reversers, deice: location.setup.deice, technique: location.setup.technique,
@@ -1070,7 +1018,13 @@ function applyVerifiedLocation(prefix, location) {
   for (const [field, value] of Object.entries(fields)) {
     const control = document.getElementById(`${prefix}-${field}`);
     if (!control || value === undefined || value === '') continue;
-    control.value = value;
+    if (field === 'mass' && control instanceof HTMLInputElement && control.type === 'range') {
+      const step = Number(control.step);
+      const minimum = Number(control.min);
+      control.value = Number.isFinite(step) && step > 0 && Number.isFinite(minimum)
+        ? String(minimum + Math.ceil((Number(value) - minimum) / step) * step)
+        : value;
+    } else control.value = value;
     control.dispatchEvent(new Event(control instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
     if (location.weather.metar && ['wind-dir', 'wind-spd', 'oat', 'qnh'].includes(field)) {
       control.style.color = '#fff';
@@ -1078,6 +1032,13 @@ function applyVerifiedLocation(prefix, location) {
       control.style.background = '#0d1117';
     }
   }
+  const gust = Number(location.weather.windGust);
+  const base = Number(location.weather.windBaseSpeed ?? location.weather.windSpeed);
+  setWindMetadata(prefix, { variable: location.weather.variableWind === true,
+    gust: Number.isFinite(gust) && Number.isFinite(base) && gust > base ? gust : null });
+  if (location.weather.variableWind === true) setMetarWeatherStatus(prefix,
+    'VRB: wind limits use runway heading + 135°; performance uses the displayed wind direction.', 'variable-wind');
+  refreshOutputs();
   persistFormState();
 }
 
@@ -1117,7 +1078,8 @@ function setDispatchLocked(locked, persist = true) {
   dispatchLocked = locked;
   const button = document.getElementById('dispatch-verify');
   button.setAttribute('aria-pressed', String(locked));
-  button.disabled = !locked && !state.getResult()?.passed;
+  const result = state.getResult();
+  button.disabled = !locked && (!result?.passed || hasExpiredWeather(result));
   document.getElementById('dispatch-lock-message').hidden = !locked;
   document.getElementById('dispatch-location-fields').disabled = locked;
   document.getElementById('dispatch-preset-controls').disabled = locked;
@@ -1143,14 +1105,15 @@ function verifyDispatch() {
     return;
   }
   const result = state.getResult();
-  if (!result?.passed) return;
+  if (!result?.passed || hasExpiredWeather(result)) return;
   window.clearTimeout(autoUpdateTimer);
   autoUpdateTimer = null;
   const transfers = result.results.map((entry, index) => entry.entered ? {
     icao: result.locations[index].icao,
     runway: entry.probable.runway,
     intersection: entry.probable.intersection || '',
-    weather: { ...entry.weather },
+    weather: { ...entry.weather, ...entry.probable.transferWeather,
+      variableWind: entry.probable.transferVariableWind === true },
     setup: { ...result.locations[index].setup },
   } : null);
   verifiedLanding = transfers.slice(1);
@@ -1235,7 +1198,9 @@ export function initDispatch() {
       syncAutomaticSchedule(root);
     }
     if (event.target.dataset.field === 'mass' && event.target.closest('.dispatch-card').dataset.index !== '0') {
-      const status = event.target.closest('.dispatch-card').querySelector('[data-mass-status]');
+      const card = event.target.closest('.dispatch-card');
+      card.dataset.massAutomatic = 'false';
+      const status = card.querySelector('[data-mass-status]');
       event.target.classList.remove('is-calculated');
       status.hidden = true;
     }
@@ -1302,6 +1267,26 @@ const check = (label, ok, detail) => ({ label, status: ok === null ? 'unavailabl
 const number = (value) => finiteNumber(value);
 const display = (value, decimals = 0) => value === null ? '-' : String(Math.round(value * (10 ** decimals)) / (10 ** decimals));
 
+function dispatchWindCheck(inputs, heading, limit) {
+  if (!Number.isFinite(limit)) return { label: 'Wind', status: 'unavailable', detail: 'Crosswind limit unavailable' };
+  const speed = Number(inputs.windSpeed);
+  const baseSpeed = Number(inputs.windBaseSpeed ?? inputs.windSpeed);
+  const gust = Number(inputs.windGust ?? inputs.windSpeed);
+  const base = getRunwayWindComponents({ windDir: inputs.windDir, windSpeed: String(baseSpeed) }, heading);
+  const peak = getRunwayWindComponents({ windDir: inputs.windDir, windSpeed: String(Math.max(speed, gust)) }, heading);
+  if (![base.headwindKnots, base.crosswindKnots, peak.headwindKnots, peak.crosswindKnots].every(Number.isFinite)) {
+    return { label: 'Wind', status: 'unavailable', detail: 'Wind components unavailable' };
+  }
+  const baseStatus = baseSpeed > 45 ? 'red' : windLimitStatus(base.headwindKnots, base.crosswindKnots, limit);
+  const gustStatus = Math.max(speed, gust) > 45 ? 'red' : windLimitStatus(peak.headwindKnots, peak.crosswindKnots, limit);
+  const gustOnlyFailure = baseStatus !== 'red' && gustStatus === 'red' && Math.max(speed, gust) > baseSpeed;
+  const detail = `HW ${Math.round(peak.headwindKnots)} kt, XW ${Math.round(peak.crosswindKnots)} / ${limit} kt`;
+  return { label: 'Wind', status: gustStatus === 'normal' ? 'green' : gustStatus,
+    ...(gustOnlyFailure ? { displayStatus: 'amber' } : {}),
+    detail: gustOnlyFailure ? `${detail}; Gust exceeds limit${Math.max(speed, gust) > 45 ? ' (exceeds 45 kt)' : ''}`
+      : Math.max(speed, gust) > 45 ? `${detail}; wind or gust exceeds 45 kt` : detail };
+}
+
 // The supplied workbook is a private instance created for a Dispatch update.
 export function evaluateDispatchWorkbook(workbook, location, airport) {
   const departure = location.kind === 'departure';
@@ -1350,11 +1335,7 @@ export function evaluateDispatchWorkbook(workbook, location, airport) {
     return column ? number(workbook.getValue(config.sheetName, `${column}${ref.match(/\d+$/)[0]}`)) : null;
   };
   const xwLimit = output('xwLimit');
-  const wind = xwLimit === null ? 'unavailable' : Math.max(Number(inputs.windSpeed), Number(inputs.windGust || 0)) > 45
-    ? 'red' : windLimitStatus(headwindKnots, crosswindKnots, xwLimit);
-  const windDetail = `HW ${Math.round(headwindKnots)} kt, XW ${Math.round(crosswindKnots)} / ${xwLimit ?? '-'} kt`;
-  const checks = [{ label: 'Wind', status: wind === 'normal' ? 'green' : wind,
-    detail: Math.max(Number(inputs.windSpeed), Number(inputs.windGust || 0)) > 45 ? `${windDetail}; wind or gust exceeds 45 kt` : windDetail }];
+  const checks = [dispatchWindCheck(inputs, getRunwayHeading(airport), xwLimit)];
   if (departure) {
     const speeds = ['v1', 'vr', 'v2'].map(getTakeoff);
     checks.push(check('V1 / VR / V2', speeds.every((value) => value !== null) && speeds[0] <= speeds[1] && speeds[1] <= speeds[2], speeds.map(display).join(' / ')));
@@ -1432,11 +1413,7 @@ export function evaluateDispatchC56x(location, airport) {
   if (![heading, elevation, slope, headwindKnots, crosswindKnots, xwLimit].every(Number.isFinite)) {
     return fail('Runway data, RCC limit, or wind unavailable');
   }
-  const wind = Math.max(Number(inputs.windSpeed), Number(inputs.windGust || 0)) > 45
-    ? 'red' : windLimitStatus(headwindKnots, crosswindKnots, xwLimit);
-  const windDetail = `HW ${Math.round(headwindKnots)} kt, XW ${Math.round(crosswindKnots)} / ${xwLimit} kt`;
-  const checks = [c56xCheck('Wind', wind === 'normal' ? 'green' : wind,
-    Math.max(Number(inputs.windSpeed), Number(inputs.windGust || 0)) > 45 ? `${windDetail}; wind or gust exceeds 45 kt` : windDetail)];
+  const checks = [dispatchWindCheck(inputs, heading, xwLimit)];
   if (location.kind === 'departure') {
     const result = evaluateC56xTakeoffRunwayAvailability(airport, inputs);
     checks.push(c56xCheck('Take-off performance', status(result.available), result.reasons.join('; ') || 'Within limits'));

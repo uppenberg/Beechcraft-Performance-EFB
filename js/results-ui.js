@@ -1,8 +1,9 @@
 import { finiteNumber, exceedsDistanceLimit, windLimitStatus } from './performance-limits.js';
 export { exceedsDistanceLimit } from './performance-limits.js';
-import { getAirportRows, suggestRunwayFromMetar, updateRunwaySuggestion } from './airport-ui.js';
+import { getAirportRows, getRunwayHeading, getSelectedAirportRecord, suggestRunwayFromMetar, updateRunwaySuggestion } from './airport-ui.js';
+import { getRunwayWindComponents } from './performance-inputs.js';
 import { AppState, CELL_MAPPING, isC56xSelected } from './app-state.js';
-import { MetarWeather } from './metar-weather.js';
+import { MetarWeather, hasCompleteMetarWeather, setWindMetadata, variableWindDirection } from './metar-weather.js';
 import { metarStorageKey, persistFormState, saveMetar } from './workbook-data.js';
 import { getTakeoffOutput, parseCellRef } from './workbook-adapter.js';
 import { refreshOutputs, updateEngineCellValues } from './workbook-engine.js';
@@ -39,7 +40,7 @@ export function setTransferredMetar(prefix, weather, icao) {
 
 function updateMetarColors() {
   const now = Date.now();
-  document.querySelectorAll('[id$="-metar-display"][data-metar-observed-at]').forEach(display => {
+  document.querySelectorAll('[data-metar-observed-at]').forEach(display => {
     const observedAt = Number(display.dataset.metarObservedAt);
     if (!Number.isFinite(observedAt)) return;
     const color = metarAgeColor((now - observedAt) / 60000);
@@ -347,14 +348,16 @@ export async function fetchMetarForIcao(icaoCode) {
   throw lastError;
 }
 
-export function setMetarWeatherStatus(prefix, message) {
+export function setMetarWeatherStatus(prefix, message, kind = '') {
   const status = document.getElementById(`${prefix}-metar-weather-status`);
   if (!status) return;
   status.textContent = message;
   status.hidden = !message;
+  status.dataset.kind = kind;
 }
 
 export function clearAirportMetar(prefix) {
+  setWindMetadata(prefix);
   const displaySpan = document.getElementById(`${prefix}-metar-display`);
   if (displaySpan) {
     displaySpan.textContent = '-';
@@ -434,6 +437,10 @@ export function populateWeatherFromMetar(metarText, prefix) {
     );
     return false;
   }
+  if (!hasCompleteMetarWeather(parsed)) {
+    setMetarWeatherStatus(prefix, 'METAR weather incomplete; weather fields were left unchanged. Enter values manually.');
+    return false;
+  }
 
   const controlIds = {
     windDir: `${prefix}-wind-dir`,
@@ -467,7 +474,10 @@ export function populateWeatherFromMetar(metarText, prefix) {
     const control = document.getElementById(controlIds[field]);
     if (control) control.value = value;
   });
-  setMetarWeatherStatus(prefix, '');
+  setWindMetadata(prefix, { variable: parsed.wind?.directionDegrees === null, gust: parsed.wind?.gustKnots });
+  setMetarWeatherStatus(prefix, parsed.wind?.directionDegrees === null
+    ? 'VRB: wind limits use runway heading + 135°; performance uses the displayed wind direction.' : '',
+  parsed.wind?.directionDegrees === null ? 'variable-wind' : '');
   if (typeof refreshOutputs === 'function') refreshOutputs();
   return true;
 }
@@ -641,6 +651,16 @@ function renderWindCheckCard(prefix, headwind, crosswind, crosswindLimit) {
     const suffix = prefix === 'ldg' ? '-ldg' : '';
     const card = document.getElementById(`card-wind-check${suffix}`);
     if (!card) return;
+    const speedInput = document.getElementById(`${prefix}-wind-spd`);
+    const heading = getRunwayHeading(getSelectedAirportRecord(prefix));
+    const variable = speedInput?.dataset.variableWind === 'true';
+    const assumedDirection = variable ? variableWindDirection(heading) : null;
+    if (variable) {
+      const components = assumedDirection === null ? null : getRunwayWindComponents(
+        { windDir: String(assumedDirection), windSpeed: speedInput.value }, heading);
+      headwind = components?.headwindKnots ?? null;
+      crosswind = components?.crosswindKnots ?? null;
+    }
     const display = (value) => {
         const number = finiteNumber(value);
         if (number !== null) return String(Math.round(number));
@@ -658,14 +678,8 @@ function renderWindCheckCard(prefix, headwind, crosswind, crosswindLimit) {
         }
     }
     let state = windLimitStatus(headwind, crosswind, crosswindLimit);
-    const metarText = document.getElementById(`${prefix}-metar-display`)?.textContent || '';
-    const metarWind = MetarWeather.parse(metarText).wind;
-    const metarWindKnots = metarWind
-        ? Math.max(metarWind.speedKnots, metarWind.gustKnots ?? metarWind.speedKnots)
-        : null;
     const enteredWindKnots = finiteNumber(document.getElementById(`${prefix}-wind-spd`)?.value);
-    if ((metarWindKnots !== null && metarWindKnots > 45) ||
-        (enteredWindKnots !== null && enteredWindKnots > 45)) {
+    if (enteredWindKnots !== null && enteredWindKnots > 45) {
         state = 'red';
     } else if (state === 'normal') {
         const hw = finiteNumber(headwind);
@@ -675,6 +689,20 @@ function renderWindCheckCard(prefix, headwind, crosswind, crosswindLimit) {
             state = 'green';
         }
     }
+    const gust = finiteNumber(speedInput?.dataset.metarGust);
+    const direction = variable ? assumedDirection : document.getElementById(`${prefix}-wind-dir`)?.value || '';
+    const components = gust === null || direction === null ? null : getRunwayWindComponents({ windDir: String(direction), windSpeed: String(gust) }, heading);
+    const gustFails = gust !== null && components && components.headwindKnots !== null && components.crosswindKnots !== null &&
+      (gust > 45 || windLimitStatus(components.headwindKnots, components.crosswindKnots, crosswindLimit) === 'red');
+    let gustStatus = card.querySelector('[data-gust-status]');
+    if (!gustStatus) {
+      gustStatus = document.createElement('div');
+      gustStatus.dataset.gustStatus = '';
+      card.append(gustStatus);
+    }
+    gustStatus.textContent = gustFails ? 'Gust exceeds limit' : '';
+    gustStatus.hidden = !gustFails;
+    if (gustFails && state !== 'red') state = 'amber';
     card.style.background = state === 'red' ? '#3d1414'
         : state === 'amber' ? '#3b2e0c'
             : state === 'green' ? 'rgba(46, 160, 67, 0.12)' : '#0d1117';

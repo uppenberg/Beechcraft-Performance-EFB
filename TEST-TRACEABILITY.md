@@ -97,7 +97,7 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 **[METAR-parser](js/metar-weather.js)**
 - **Innehåll och avgränsning:** Enheter, medelvind, temperatur och tryck.
 
-**[Offline/UI](js/offline-ui.js), [service worker](sw.js), [release-check](js/release-check.js), [version](version.js)**
+**[Offline/UI](js/offline-ui.js), [service worker](sw.js), [local service worker cleanup](js/local-service-worker-cleanup.js), [version](version.js)**
 - **Innehåll och avgränsning:** Offlineberedskap, versionscache, installation och uppdatering.
 
 **[Testbeskrivning](TESTING.md), [browserkonfiguration](playwright.config.js), [Node-konfiguration](playwright.node.config.js), [CI](.github/workflows/tests.yml)**
@@ -533,6 +533,23 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Testkoppling / täckning:** Externa anrop blockeras i många tester men sekretess påvisas inte; N
 - **Föreslagen nivå:** I
 
+
+### Weather and Dispatch regression update — 2026-12-11
+
+- **Scope:** Variable and gust wind, TAF case selection and transfer, directional ranges,
+  and weather-age displays. This is a scoped update, not a full-suite or AFM review.
+- **Covered by tests:** [metar.spec.js](tests/metar.spec.js) checks variable-wind cards,
+  runway changes, reload, gust warnings and manual overrides. [dispatch.spec.js](tests/dispatch.spec.js)
+  checks transfer, a single displayed TAF case, gust checks and METAR/TAF expiry.
+  [dispatch-taf.spec.js](tests/node/dispatch-taf.spec.js) checks forecast time boundaries
+  and ignored directional ranges. [dispatch-calculations.spec.js](tests/node/dispatch-calculations.spec.js)
+  keeps checks for all applicable cases and the selected transfer wind.
+  [recent-code-regressions.spec.js](tests/recent-code-regressions.spec.js) checks synchronized
+  scheduled METAR colors across the three pages.
+- **Partial:** The above cases do not cover every aircraft, forecast group combination,
+  clock boundary, or physical-device interaction. Existing AFM verification is separate.
+- **Retest:** The VRB test checks two reloads without a fresh METAR, including the
+  gust warning. Chromium passed after correcting missing-heading and restore persistence handling.
 
 ## 6. METAR och banförslag
 
