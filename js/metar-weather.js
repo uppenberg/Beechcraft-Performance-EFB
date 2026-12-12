@@ -71,3 +71,32 @@ const METAR_WEATHER = (() => {
 })();
 
 export const MetarWeather = METAR_WEATHER;
+
+// Application assumption for variable wind limits, not a measured direction.
+export function variableWindDirection(heading) {
+  if (heading === null || heading === undefined || String(heading).trim() === '') return null;
+  const value = Number(heading);
+  return Number.isFinite(value) && value >= 0 && value <= 360 ? (value + 135) % 360 : null;
+}
+
+export function hasCompleteMetarWeather(parsed) {
+  const values = parsed?.values || {};
+  return parsed?.windUnit === 'KT' &&
+    ['windDir', 'windSpeed', 'oat', 'qnh'].every((key) => Number.isFinite(values[key])) &&
+    values.windDir >= 0 && values.windDir <= 360 && values.windSpeed >= 0 && values.qnh > 0;
+}
+
+// Wind metadata accompanies the displayed speed but is not itself a form input.
+export function setWindMetadata(prefix, { variable = false, gust = null } = {}) {
+  const speed = document.getElementById(`${prefix}-wind-spd`);
+  if (!speed) return;
+  if (variable) speed.dataset.variableWind = 'true';
+  else delete speed.dataset.variableWind;
+  if (gust !== null && Number.isFinite(Number(gust))) speed.dataset.metarGust = String(gust);
+  else delete speed.dataset.metarGust;
+}
+
+export function getWindMetadata(prefix) {
+  const speed = document.getElementById(`${prefix}-wind-spd`);
+  return { variable: speed?.dataset.variableWind === 'true', gust: speed?.dataset.metarGust ?? null };
+}
