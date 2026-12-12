@@ -385,11 +385,7 @@ test('MET Norway is tried first and its newest report is used without fallback',
       ].join('\n'),
     });
   });
-  await page.route('**/metar-proxy.uppenberg1.workers.dev/**', (route) => {
-    requests.push('Cloudflare Worker');
-    return route.fulfill({ status: 200, body: makeCurrentMetar('02008KT') });
-  });
-  await page.route('**/api/reports/metar**', (route) => {
+    await page.route('**/api/reports/metar**', (route) => {
     requests.push('Netlify Proxy');
     return route.fulfill({ status: 200, body: makeCurrentMetar('02008KT') });
   });
@@ -403,7 +399,6 @@ test('MET Norway is tried first and its newest report is used without fallback',
 
   await expect(page.locator('#to-metar-display')).toContainText('33008KT');
   expect(requests[0]).toBe('MET Norway');
-  expect(requests).not.toContain('Cloudflare Worker');
   expect(requests).not.toContain('Netlify Proxy');
 });
 
@@ -423,10 +418,6 @@ test('stale MET Norway data and an invalid Worker report fall through to Netlify
       body: makeTafmetarReport('ESSA', 70, '01003KT'),
     });
   });
-  await page.route('**/metar-proxy.uppenberg1.workers.dev/**', (route) => {
-    requests.push('Cloudflare Worker');
-    return route.fulfill({ status: 200, body: makeCurrentMetar('02008KT').replace('ESSA', 'EFHK') });
-  });
   await page.route('**/api/reports/metar**', (route) => {
     requests.push('Netlify Proxy');
     return route.fulfill({ status: 200, body: makeCurrentMetar('09008KT') });
@@ -440,7 +431,7 @@ test('stale MET Norway data and an invalid Worker report fall through to Netlify
   });
 
   await expect(page.locator('#to-metar-display')).toContainText('09008KT');
-  expect(requests).toEqual(['MET Norway', 'Cloudflare Worker', 'Netlify Proxy']);
+  expect(requests).toEqual(['MET Norway', 'Netlify Proxy']);
 });
 
 test('runway suggestions handle variable, calm, pure crosswind and reciprocal runway wind', async ({ page }) => {
