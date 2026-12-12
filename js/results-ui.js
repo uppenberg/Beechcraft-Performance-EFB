@@ -326,7 +326,7 @@ export async function fetchMetarForIcao(icaoCode) {
   const encoded = encodeURIComponent(icaoCode);
   const sources = [
     { url: `https://api.met.no/weatherapi/tafmetar/1.0/metar.txt?icao=${encoded}`, name: 'MET Norway', multipleReports: true },
-    { url: `https://metar-proxy.uppenberg1.workers.dev/?icao=${encoded}`, name: 'Cloudflare Worker' },
+   // { url: `https://metar-proxy.uppenberg1.workers.dev/?icao=${encoded}`, name: 'Cloudflare Worker' }, Not in use anymore
     { url: `/api/reports/metar?ids=${encoded}&format=raw`, name: 'Netlify Proxy' },
   ];
   const fetchSource = async (source) => {
