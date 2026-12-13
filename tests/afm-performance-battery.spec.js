@@ -168,6 +168,37 @@ for (const aircraft of workbookRegistrations) {
       const takeoffBaseMass = (model.massRanges.takeoff.min + model.massRanges.takeoff.max) / 2;
       const landingBaseMass = (model.massRanges.landing.min + model.massRanges.landing.max) / 2;
       const map = state.CELL_MAPPING;
+      const airportLookupCells = state.AIRPORT_LOOKUP_CELLS_BY_PAGE;
+      const airportValueForField = (field, fieldElevationFt, runwaySlopePercent) => {
+        if (field.startsWith('RWY Elev')) return fieldElevationFt;
+        if (field.startsWith('Slope')) return runwaySlopePercent;
+        if (field.startsWith('RWYHDG')) return 90;
+        if (field.startsWith('min climb gradient')) return 2.5;
+        if (field.startsWith('Routing')) return 'AFM scenario test';
+        return 6000;
+      };
+      const writePhaseAirportCells = (prefix, fieldElevationFt, runwaySlopePercent) => {
+        const sheetType = prefix === 'to' ? 'takeoff' : 'landing';
+        const hfInstance = state.AppState.hfInstance;
+        const sheetId = hfInstance.getSheetId(map[sheetType].sheetName);
+        hfInstance.batch(() => {
+          Object.entries(airportLookupCells[prefix]).forEach(([field, cellRef]) => {
+            const position = workbookEngine.parseCellRef(cellRef);
+            if (!position) throw new Error(`Invalid ${prefix} airport cell reference: ${cellRef}`);
+            hfInstance.setCellContents(
+              { sheet: sheetId, col: position.col, row: position.row },
+              [[airportValueForField(field, fieldElevationFt, runwaySlopePercent)]]
+            );
+          });
+        });
+      };
+      const readPhaseAirportCells = (prefix) => {
+        const sheetType = prefix === 'to' ? 'takeoff' : 'landing';
+        return Object.fromEntries(Object.entries(airportLookupCells[prefix]).map(([field, cellRef]) => [
+          field,
+          workbookEngine.getOutputVal(map[sheetType].sheetName, cellRef, false),
+        ]));
+      };
       const readOutputs = () => ({
         takeoff: Object.fromEntries(['tor', 'tod', 'asd', 'v1', 'vr', 'v2', 'climbGrad']
           .map((key) => [key, workbookEngine.getTakeoffOutput(key, false)])),
@@ -188,14 +219,10 @@ for (const aircraft of workbookRegistrations) {
         const landingMassLb = scenario.landingMassLb ?? landingBaseMass;
         const takeoffFlaps = scenario.takeoffFlaps ?? model.takeoffFlaps[0].value;
         const takeoffTechnique = scenario.takeoffTechnique ?? 'Rolling take off';
-        const valuesByCell = {
-          B6: fieldElevationFt, C6: 6000, D6: 6000, E6: 6000, F6: 6000,
-          G6: runwaySlopePercent, H6: 90, I6: 2.5, L6: 'AFM scenario test',
-        };
-        const airportInputs = Object.fromEntries(
-          Object.entries(map.airport.inputs).map(([field, cell]) => [field, valuesByCell[cell]])
-        );
-        workbookEngine.updateEngineCellValues('airport', airportInputs);
+        // Airport-selection initialization replaces lookup formulas with fixed values,
+        // so populate the phase-specific cells exactly as updateCustomAirportData does.
+        writePhaseAirportCells('to', fieldElevationFt, runwaySlopePercent);
+        writePhaseAirportCells('ldg', fieldElevationFt, runwaySlopePercent);
         workbookEngine.updateEngineCellValues('takeoff', {
           airportAndRwy: 'AFM TEST 09', rwcc: runwayConditionCode, contaminant: '', antiIce,
           mass: takeoffMassLb, flaps: takeoffFlaps, windDir: windDirectionDeg,
@@ -215,6 +242,8 @@ for (const aircraft of workbookRegistrations) {
             windDirectionDeg, windSpeedKnots, takeoffMassLb, landingMassLb,
             takeoffFlaps, landingFlaps: 'UP and DOWN outputs', antiIce,
             takeoffTechnique: registration === 'SE-MHU' ? takeoffTechnique : 'not applicable',
+            effectiveTakeoffAirport: readPhaseAirportCells('to'),
+            effectiveLandingAirport: readPhaseAirportCells('ldg'),
           },
           outputs: readOutputs(),
         };
@@ -239,6 +268,19 @@ for (const aircraft of workbookRegistrations) {
     }
 
     expect(results).toHaveLength(cases.length);
+    for (const result of results) {
+      for (const phase of ['effectiveTakeoffAirport', 'effectiveLandingAirport']) {
+        const effectiveFields = result.conditions[phase];
+        const valueForField = (prefix) => Object.entries(effectiveFields)
+          .find(([field]) => field.startsWith(prefix))?.[1];
+        expect(valueForField('RWY Elev'), `${result.label}: ${phase} elevation`)
+          .toBe(result.conditions.fieldElevationFt);
+        expect(valueForField('Slope'), `${result.label}: ${phase} slope`)
+          .toBe(result.conditions.runwaySlopePercent);
+        expect(valueForField('RWYHDG'), `${result.label}: ${phase} heading`)
+          .toBe(result.conditions.runwayHeadingDeg);
+      }
+    }
     assertMatchesEngineBaseline(
       aircraft.registration,
       results,

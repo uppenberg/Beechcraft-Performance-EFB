@@ -37,20 +37,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 462.72408537,
+            "tod": 774.17682927,
+            "asd": 902.05792683,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.7239083333
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1602.4899954,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 942.64117378,
+            "missedClimb": 7.1225
           }
         }
       },
@@ -62,20 +62,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 474.20731707,
+            "tod": 797.98780488,
+            "asd": 919.20731707,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1660.3302927,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
           }
         }
       },
@@ -87,20 +87,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 486.96646341,
+            "tod": 821.79878049,
+            "asd": 932.92682927,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.5028384615
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1700.8185008,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 1000.481471,
+            "missedClimb": 6.9275
           }
         }
       },
@@ -112,20 +112,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 395.30487805,
-            "tod": 632.77439024,
-            "asd": 805.85365854,
+            "tor": 420.38414634,
+            "tod": 656.09756098,
+            "asd": 835.09146341,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 6.278075
+            "climbGrad": 6.0602875
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1475.2413415,
+            "ldgDistUp": 1544.6496982,
             "vrefDown": 88.75,
-            "ldgDistDown": 867.78902439,
-            "missedClimb": 7.87
+            "ldgDistDown": 908.61746951,
+            "missedClimb": 7.74
           }
         }
       },
@@ -137,20 +137,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 474.20731707,
+            "tod": 797.98780488,
+            "asd": 919.20731707,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1660.3302927,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
           }
         }
       },
@@ -162,20 +162,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 520.1402439,
-            "tod": 893.23170732,
-            "asd": 987.80487805,
+            "tor": 550.76219512,
+            "tod": 972.80487805,
+            "asd": 1041.9969512,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.1887538462
+            "climbGrad": 4.7795230769
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1729.7386494,
+            "ldgDistUp": 1880.1234223,
             "vrefDown": 88.75,
-            "ldgDistDown": 1017.4933232,
-            "missedClimb": 6.52
+            "ldgDistDown": 1105.9549543,
+            "missedClimb": 6.43
           }
         }
       },
@@ -187,20 +187,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 717.47295732,
-            "tod": 1193.0817073,
-            "asd": 1407.0045732,
+            "tor": 753.98963415,
+            "tod": 1268.8006098,
+            "asd": 1461.5396341,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 2682.3258232,
+            "ldgDistUp": 2883.2082927,
             "vrefDown": 88.75,
-            "ldgDistDown": 1577.8387195,
-            "missedClimb": 7.22
+            "ldgDistDown": 1696.004878,
+            "missedClimb": 7.025
           }
         }
       },
@@ -212,20 +212,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 636.24960366,
-            "tod": 1058.0158537,
-            "asd": 1247.7210366,
+            "tor": 668.63231707,
+            "tod": 1125.1628049,
+            "asd": 1296.0823171,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 2497.3378354,
+            "ldgDistUp": 2684.3663415,
             "vrefDown": 88.75,
-            "ldgDistDown": 1469.0222561,
-            "missedClimb": 7.22
+            "ldgDistDown": 1579.0390244,
+            "missedClimb": 7.025
           }
         }
       },
@@ -237,20 +237,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 550.51384146,
-            "tod": 915.44634146,
-            "asd": 1079.5884146,
+            "tor": 578.53292683,
+            "tod": 973.54512195,
+            "asd": 1121.4329268,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 2219.8558537,
+            "ldgDistUp": 2386.1034146,
             "vrefDown": 88.75,
-            "ldgDistDown": 1305.797561,
-            "missedClimb": 7.22
+            "ldgDistDown": 1403.5902439,
+            "missedClimb": 7.025
           }
         }
       },
@@ -262,20 +262,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 514.41457317,
-            "tod": 855.41707317,
-            "asd": 1008.7957317,
+            "tor": 540.59634146,
+            "tod": 909.70609756,
+            "asd": 1047.8963415,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 2034.8678659,
+            "ldgDistUp": 2187.2614634,
             "vrefDown": 88.75,
-            "ldgDistDown": 1196.9810976,
-            "missedClimb": 7.22
+            "ldgDistDown": 1286.6243902,
+            "missedClimb": 7.025
           }
         }
       },
@@ -287,20 +287,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 482.82771341,
-            "tod": 802.89146341,
-            "asd": 946.85213415,
+            "tor": 507.40182927,
+            "tod": 853.84695122,
+            "asd": 983.55182927,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1849.879878,
+            "ldgDistUp": 1988.4195122,
             "vrefDown": 88.75,
-            "ldgDistDown": 1088.1646341,
-            "missedClimb": 7.22
+            "ldgDistDown": 1169.6585366,
+            "missedClimb": 7.025
           }
         }
       },
@@ -312,20 +312,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 474.20731707,
+            "tod": 797.98780488,
+            "asd": 919.20731707,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1660.3302927,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
           }
         }
       },
@@ -337,20 +337,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 474.20731707,
+            "tod": 797.98780488,
+            "asd": 919.20731707,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1826.363322,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 1074.3313659,
+            "missedClimb": 7.025
           }
         }
       },
@@ -362,20 +362,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 474.20731707,
+            "tod": 797.98780488,
+            "asd": 919.20731707,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1743.3468073,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 1025.498122,
+            "missedClimb": 7.025
           }
         }
       },
@@ -387,20 +387,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 474.20731707,
+            "tod": 797.98780488,
+            "asd": 919.20731707,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1660.3302927,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
           }
         }
       },
@@ -412,20 +412,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 497.91768293,
+            "tod": 837.88719512,
+            "asd": 965.16768293,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1660.3302927,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
           }
         }
       },
@@ -437,20 +437,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 521.62804878,
+            "tod": 877.78658537,
+            "asd": 1011.1280488,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1660.3302927,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
           }
         }
       },
@@ -463,20 +463,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 474.20731707,
+            "tod": 797.98780488,
+            "asd": 919.20731707,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1660.3302927,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
           }
         }
       },
@@ -489,20 +489,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 433.55691057,
+            "tod": 757.33739837,
+            "asd": 857.62195122,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 6.1011684783
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1371.0735844,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 806.51387317,
+            "missedClimb": 6.5046296296
           }
         }
       },
@@ -515,20 +515,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 536.87195122,
+            "tod": 858.96341463,
+            "asd": 1026.8292683,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.0116741071
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 2449.9292043,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 1425.429722,
+            "missedClimb": 6.2723214286
           }
         }
       },
@@ -540,20 +540,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.97765244,
-            "tod": 797.51158537,
-            "asd": 918.86432927,
+            "tor": 499.47042683,
+            "tod": 845.13353659,
+            "asd": 946.37195122,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.6152916667
+            "climbGrad": 5.4025769231
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1659.1734867,
+            "ldgDistUp": 1740.4969447,
             "vrefDown": 88.75,
-            "ldgDistDown": 975.98440396,
-            "missedClimb": 7.02695
+            "ldgDistDown": 1023.8217322,
+            "missedClimb": 6.83195
           }
         }
       },
@@ -565,20 +565,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 474.20731707,
+            "tod": 797.98780488,
+            "asd": 919.20731707,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1660.3302927,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
           }
         }
       },
@@ -590,20 +590,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 455.60448171,
+            "tod": 759.41402439,
+            "asd": 891.42530488,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.792625
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1566.6290111,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 921.54647713,
+            "missedClimb": 7.18295
           }
         }
       },
@@ -615,20 +615,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 474.20731707,
+            "tod": 797.98780488,
+            "asd": 919.20731707,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1660.3302927,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
           }
         }
       },
@@ -640,20 +640,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 474.20731707,
-            "tod": 774.65304878,
-            "asd": 884.90853659,
+            "tor": 499.72560976,
+            "tod": 826.56097561,
+            "asd": 919.20731707,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.613075
+            "climbGrad": 5.4005307692
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1660.3302927,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
           }
         }
       },
@@ -666,19 +666,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 410.67073171,
-            "tod": 609.75609756,
-            "asd": 845.45731707,
+            "tor": 429.87804878,
+            "tod": 621.98170732,
+            "asd": 872.43902439,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 8.5871833333
+            "climbGrad": 8.36385
           },
           "landing": {
             "vrefUp": 103,
-            "ldgDistUp": 1232.1692774,
+            "ldgDistUp": 1322.1430732,
             "vrefDown": 80,
-            "ldgDistDown": 724.80545732,
+            "ldgDistDown": 777.73121951,
             "missedClimb": 9.4
           }
         }
@@ -692,20 +692,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 490.85365854,
-            "tod": 975.6097561,
-            "asd": 937.5,
+            "tor": 518.29268293,
+            "tod": 1036.5853659,
+            "asd": 975.6097561,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 3.793
+            "climbGrad": 3.593
           },
           "landing": {
             "vrefUp": 121,
-            "ldgDistUp": 1937.9637195,
+            "ldgDistUp": 2080.7792683,
             "vrefDown": 97,
-            "ldgDistDown": 1139.9786585,
-            "missedClimb": 4.9
+            "ldgDistDown": 1223.9878049,
+            "missedClimb": 4.75
           }
         }
       },
@@ -717,20 +717,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 451.24085366,
-            "tod": 750.36585366,
-            "asd": 884.90853659,
+            "tor": 474.20731707,
+            "tod": 797.98780488,
+            "asd": 919.20731707,
             "v1": 94,
             "vr": 94,
             "v2": 103,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1660.3302927,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
           }
         }
       },
@@ -742,20 +742,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 461.38211382,
-            "tod": 1049.1269401,
-            "asd": 907.41869919,
+            "tor": 486.16192412,
+            "tod": 1104.2128603,
+            "asd": 949.79674797,
             "v1": 94,
             "vr": 94,
             "v2": 102.85,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 111.75,
-            "ldgDistUp": 1544.6496982,
+            "ldgDistUp": 1660.3302927,
             "vrefDown": 88.75,
-            "ldgDistDown": 908.61746951,
-            "missedClimb": 7.22
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
           }
         }
       }
@@ -794,19 +794,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 484.92547425,
+            "tod": 1333.3841463,
+            "asd": 911.39481707,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.9760818182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1194.6938901,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 925.02633038,
             "missedClimb": 7
           }
         }
@@ -819,19 +819,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 496.78184282,
+            "tod": 1367.1602787,
+            "asd": 932.54573171,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1214.236881,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 942.61502217,
             "missedClimb": 7
           }
         }
@@ -844,19 +844,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 508.63821138,
+            "tod": 1408.1010453,
+            "asd": 953.69664634,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.7019204545
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1229.8712737,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 956.68597561,
             "missedClimb": 7
           }
         }
@@ -869,19 +869,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 437.5,
+            "tor": 449.35636856,
             "tod": 1182.9268293,
-            "asd": 833.84146341,
+            "asd": 876.14329268,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.4597181818
+            "climbGrad": 7.2179
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1136.0649175,
+            "ldgDistUp": 1159.5165065,
             "vrefDown": 98.25,
-            "ldgDistDown": 872.26025499,
+            "ldgDistDown": 893.36668514,
             "missedClimb": 7
           }
         }
@@ -894,19 +894,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 496.78184282,
+            "tod": 1367.1602787,
+            "asd": 932.54573171,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1214.236881,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 942.61502217,
             "missedClimb": 7
           }
         }
@@ -919,19 +919,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 557.24932249,
-            "tod": 1545.2961672,
-            "asd": 1019.933835,
+            "tor": 596.37533875,
+            "tod": 1658.9721254,
+            "asd": 1063.0513752,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 6.3632
+            "climbGrad": 5.8832
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1272.8658537,
+            "ldgDistUp": 1305.7505358,
             "vrefDown": 98.25,
-            "ldgDistDown": 995.38109756,
+            "ldgDistDown": 1024.6955839,
             "missedClimb": 7
           }
         }
@@ -944,19 +944,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 752.17987805,
-            "tod": 2066.3767422,
-            "asd": 1415.4878049,
+            "tor": 789.88313008,
+            "tod": 2173.7848432,
+            "asd": 1482.7477134,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 2040.6812023,
+            "ldgDistUp": 2108.5550628,
             "vrefDown": 98.25,
-            "ldgDistDown": 1575.7899113,
+            "ldgDistDown": 1636.8763858,
             "missedClimb": 7
           }
         }
@@ -969,19 +969,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 667.02743902,
-            "tod": 1832.4472997,
-            "asd": 1255.2439024,
+            "tor": 700.46239837,
+            "tod": 1927.695993,
+            "asd": 1314.8894817,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1899.9445676,
+            "ldgDistUp": 1963.1374723,
             "vrefDown": 98.25,
-            "ldgDistDown": 1467.114745,
+            "ldgDistDown": 1523.9883592,
             "missedClimb": 7
           }
         }
@@ -994,19 +994,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 577.14430894,
-            "tod": 1585.521777,
-            "asd": 1086.097561,
+            "tor": 606.07384824,
+            "tod": 1667.9355401,
+            "asd": 1137.7057927,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1688.8396157,
+            "ldgDistUp": 1745.0110865,
             "vrefDown": 98.25,
-            "ldgDistDown": 1304.1019956,
+            "ldgDistDown": 1354.6563193,
             "missedClimb": 7
           }
         }
@@ -1019,19 +1019,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 539.29878049,
-            "tod": 1481.5531359,
-            "asd": 1014.8780488,
+            "tor": 566.33130081,
+            "tod": 1558.5627178,
+            "asd": 1063.1021341,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1548.102981,
+            "ldgDistUp": 1599.5934959,
             "vrefDown": 98.25,
-            "ldgDistDown": 1195.4268293,
+            "ldgDistDown": 1241.7682927,
             "missedClimb": 7
           }
         }
@@ -1044,19 +1044,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 506.18394309,
-            "tod": 1390.5805749,
-            "asd": 952.56097561,
+            "tor": 531.55657182,
+            "tod": 1462.8614983,
+            "asd": 997.82393293,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1407.3663464,
+            "ldgDistUp": 1454.1759054,
             "vrefDown": 98.25,
-            "ldgDistDown": 1086.751663,
+            "ldgDistDown": 1128.8802661,
             "missedClimb": 7
           }
         }
@@ -1069,19 +1069,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 496.78184282,
+            "tod": 1367.1602787,
+            "asd": 932.54573171,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1214.236881,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 942.61502217,
             "missedClimb": 7
           }
         }
@@ -1094,19 +1094,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 496.78184282,
+            "tod": 1367.1602787,
+            "asd": 932.54573171,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1319.8804268,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 1036.8765244,
             "missedClimb": 7
           }
         }
@@ -1119,19 +1119,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 496.78184282,
+            "tod": 1367.1602787,
+            "asd": 932.54573171,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1266.6043822,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 989.74577328,
             "missedClimb": 7
           }
         }
@@ -1144,19 +1144,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 496.78184282,
+            "tod": 1367.1602787,
+            "asd": 932.54573171,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1214.236881,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 942.61502217,
             "missedClimb": 7
           }
         }
@@ -1169,19 +1169,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 521.62093496,
+            "tod": 1435.5182927,
+            "asd": 979.17301829,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1214.236881,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 942.61502217,
             "missedClimb": 7
           }
         }
@@ -1194,19 +1194,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 546.4600271,
+            "tod": 1503.8763066,
+            "asd": 1025.8003049,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1214.236881,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 942.61502217,
             "missedClimb": 7
           }
         }
@@ -1220,19 +1220,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 496.78184282,
+            "tod": 1367.1602787,
+            "asd": 932.54573171,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1214.236881,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 942.61502217,
             "missedClimb": 7
           }
         }
@@ -1246,20 +1246,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 424.4467028,
+            "tod": 1220.6010453,
+            "asd": 786.68699187,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 7.4489748024
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1010.6772462,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
-            "missedClimb": 7
+            "ldgDistDown": 759.41135084,
+            "missedClimb": 6.4814814815
           }
         }
       },
@@ -1272,20 +1272,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 604.38685637,
+            "tod": 1629.5187282,
+            "asd": 1178.2393293,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.1188007305
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1554.254065,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
-            "missedClimb": 7
+            "ldgDistDown": 1238.9227642,
+            "missedClimb": 6.25
           }
         }
       },
@@ -1297,19 +1297,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 496.54471545,
-            "tod": 1366.4847561,
-            "asd": 932.12271341,
+            "tor": 520.25745257,
+            "tod": 1448.2229965,
+            "asd": 973.89951998,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 6.8560795455
+            "climbGrad": 6.5538068182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1213.8460212,
+            "ldgDistUp": 1245.1929786,
             "vrefDown": 98.25,
-            "ldgDistDown": 942.26324834,
+            "ldgDistDown": 970.47550998,
             "missedClimb": 7
           }
         }
@@ -1322,19 +1322,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 496.78184282,
+            "tod": 1367.1602787,
+            "asd": 932.54573171,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1214.236881,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 942.61502217,
             "missedClimb": 7
           }
         }
@@ -1347,19 +1347,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 477.57452575,
+            "tod": 1312.4429443,
+            "asd": 898.28125,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 7.0510454545
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1182.5772358,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 914.12134146,
             "missedClimb": 7
           }
         }
@@ -1372,19 +1372,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 496.78184282,
+            "tod": 1367.1602787,
+            "asd": 932.54573171,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1214.236881,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 942.61502217,
             "missedClimb": 7
           }
         }
@@ -1397,19 +1397,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 496.78184282,
-            "tod": 1340.1393728,
-            "asd": 890.24390244,
+            "tor": 529.9796748,
+            "tod": 1416.2891986,
+            "asd": 932.54573171,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 6.8551727273
+            "climbGrad": 6.6133545455
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1214.236881,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 942.61502217,
             "missedClimb": 7
           }
         }
@@ -1423,19 +1423,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 404.47154472,
-            "tod": 908.71080139,
-            "asd": 837.55081301,
+            "tor": 426.15176152,
+            "tod": 954.70383275,
+            "asd": 873.94563008,
             "v1": 95,
             "vr": 95,
             "v2": 108.6,
-            "climbGrad": 9.5947272727
+            "climbGrad": 9.3379545455
           },
           "landing": {
             "vrefUp": 117,
-            "ldgDistUp": 1085.8115123,
+            "ldgDistUp": 1123.5015662,
             "vrefDown": 93,
-            "ldgDistDown": 827.03219037,
+            "ldgDistDown": 860.95323883,
             "missedClimb": 7
           }
         }
@@ -1449,20 +1449,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 533.53658537,
-            "tod": 1881.097561,
-            "asd": 960.36585366,
+            "tor": 564.02439024,
+            "tod": 1981.7073171,
+            "asd": 1006.097561,
             "v1": 95,
             "vr": 95,
             "v2": 121,
-            "climbGrad": 5.093
+            "climbGrad": 4.89125
           },
           "landing": {
             "vrefUp": 132,
-            "ldgDistUp": 1253.3228628,
+            "ldgDistUp": 1302.3500554,
             "vrefDown": 103,
-            "ldgDistDown": 977.79240576,
-            "missedClimb": 4.7777777778
+            "ldgDistDown": 1021.7641353,
+            "missedClimb": 4.6666666667
           }
         }
       },
@@ -1474,19 +1474,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 473.06910569,
-            "tod": 1299.6080139,
-            "asd": 890.24390244,
+            "tor": 496.78184282,
+            "tod": 1367.1602787,
+            "asd": 932.54573171,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.0969909091
+            "climbGrad": 6.8530568182
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1214.236881,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 942.61502217,
             "missedClimb": 7
           }
         }
@@ -1499,19 +1499,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 461.38211382,
-            "tod": 1049.1269401,
-            "asd": 907.41869919,
+            "tor": 487.46612466,
+            "tod": 1104.2128603,
+            "asd": 949.79674797,
             "v1": 94,
             "vr": 94,
             "v2": 102.7,
-            "climbGrad": 5.8347416667
+            "climbGrad": 5.613075
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1175.1508992,
+            "ldgDistUp": 1214.236881,
             "vrefDown": 98.25,
-            "ldgDistDown": 907.43763858,
+            "ldgDistDown": 942.61502217,
             "missedClimb": 7
           }
         }
@@ -1551,20 +1551,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 481.8902439,
+            "tod": 1268.9962477,
+            "asd": 910.47865854,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 7.0489507011
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1201.4035279,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 930.18391669,
+            "missedClimb": 6.467220901
           }
         }
       },
@@ -1576,20 +1576,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 492.98780488,
+            "tod": 1308.3958724,
+            "asd": 927.95731707,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1222.1330575,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1601,20 +1601,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 505.19512195,
+            "tod": 1347.7954972,
+            "asd": 948.125,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.7787402844
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1236.6437282,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 962.22046246,
+            "missedClimb": 6.3801673295
           }
         }
       },
@@ -1626,20 +1626,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 437.5,
-            "tod": 1131.097561,
-            "asd": 833.84146341,
+            "tor": 448.59756098,
+            "tod": 1190.1969981,
+            "asd": 860.73170732,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.5810298678
+            "climbGrad": 7.2318715344
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1139.214939,
+            "ldgDistUp": 1159.9444686,
             "vrefDown": 98.25,
-            "ldgDistDown": 873.64883592,
-            "missedClimb": 6.6123101867
+            "ldgDistDown": 892.49386284,
+            "missedClimb": 6.5542744724
           }
         }
       },
@@ -1651,20 +1651,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 492.98780488,
+            "tod": 1308.3958724,
+            "asd": 927.95731707,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1222.1330575,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1676,20 +1676,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 548.47560976,
-            "tod": 1444.033101,
-            "asd": 1011.00271,
+            "tor": 590.89176829,
+            "tod": 1557.7090592,
+            "asd": 1061.7208672,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 6.2400248678
+            "climbGrad": 5.8348523678
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1284.3216463,
+            "ldgDistUp": 1323.7540386,
             "vrefDown": 98.25,
-            "ldgDistDown": 1005.5640244,
-            "missedClimb": 6.264095901
+            "ldgDistDown": 1039.4850729,
+            "missedClimb": 6.1051673295
           }
         }
       },
@@ -1701,20 +1701,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 748.56036585,
-            "tod": 1955.0586304,
-            "asd": 1419.87,
+            "tor": 783.85060976,
+            "tod": 2080.3494371,
+            "asd": 1475.4521341,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 2050.2722125,
+            "ldgDistUp": 2122.2669861,
             "vrefDown": 98.25,
-            "ldgDistDown": 1582.5645391,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 1648.0143332,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1726,20 +1726,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 663.81768293,
-            "tod": 1733.7312383,
-            "asd": 1259.13,
+            "tor": 695.11280488,
+            "tod": 1844.8381801,
+            "asd": 1308.4198171,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1908.8741289,
+            "ldgDistUp": 1975.9037456,
             "vrefDown": 98.25,
-            "ldgDistDown": 1473.4221571,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 1534.3581723,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1751,20 +1751,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 574.36707317,
-            "tod": 1500.1078799,
-            "asd": 1089.46,
+            "tor": 601.44512195,
+            "tod": 1596.2429644,
+            "asd": 1132.1079268,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1696.7770035,
+            "ldgDistUp": 1756.358885,
             "vrefDown": 98.25,
-            "ldgDistDown": 1309.7085841,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 1363.8739309,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1776,20 +1776,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 536.70365854,
-            "tod": 1401.7401501,
-            "asd": 1018.02,
+            "tor": 562.00609756,
+            "tod": 1491.5712946,
+            "asd": 1057.8713415,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1555.3789199,
+            "ldgDistUp": 1609.9956446,
             "vrefDown": 98.25,
-            "ldgDistDown": 1200.5662021,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 1250.21777,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1801,20 +1801,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 503.74817073,
-            "tod": 1315.6683865,
-            "asd": 955.51,
+            "tor": 527.49695122,
+            "tod": 1399.9835835,
+            "asd": 992.91432927,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1413.9808362,
+            "ldgDistUp": 1463.6324042,
             "vrefDown": 98.25,
-            "ldgDistDown": 1091.4238201,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 1136.5616091,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1826,20 +1826,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 492.98780488,
+            "tod": 1308.3958724,
+            "asd": 927.95731707,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1222.1330575,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1851,20 +1851,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 492.98780488,
+            "tod": 1308.3958724,
+            "asd": 927.95731707,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1329.0901568,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 1043.931838,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1876,20 +1876,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 492.98780488,
+            "tod": 1308.3958724,
+            "asd": 927.95731707,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1274.3296494,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 996.4803908,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1901,20 +1901,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 492.98780488,
+            "tod": 1308.3958724,
+            "asd": 927.95731707,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1222.1330575,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1926,20 +1926,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 517.63719512,
+            "tod": 1373.815666,
+            "asd": 974.35518293,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1222.1330575,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1951,20 +1951,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 542.28658537,
+            "tod": 1439.2354597,
+            "asd": 1020.7530488,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1222.1330575,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -1977,20 +1977,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 492.98780488,
+            "tod": 1308.3958724,
+            "asd": 927.95731707,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1222.1330575,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -2003,20 +2003,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 421.15853659,
+            "tod": 1158.434358,
+            "asd": 783.01626016,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 7.5301071932
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1016.5680832,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 762.33983242,
+            "missedClimb": 5.9612991146
           }
         }
       },
@@ -2029,20 +2029,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 600.21341463,
+            "tod": 1556.393419,
+            "asd": 1171.8597561,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.1854451944
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1589.2079871,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 1260.6966966,
+            "missedClimb": 5.7483955748
           }
         }
       },
@@ -2054,20 +2054,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 492.76585366,
-            "tod": 1307.6078799,
-            "asd": 927.6077439,
+            "tor": 517.15829268,
+            "tod": 1386.4071295,
+            "asd": 967.88932927,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 6.9306777844
+            "climbGrad": 6.6342507011
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1221.7184669,
+            "ldgDistUp": 1250.8641855,
             "vrefDown": 98.25,
-            "ldgDistDown": 948.65204308,
-            "missedClimb": 6.438783401
+            "ldgDistDown": 975.14815093,
+            "missedClimb": 6.3232923295
           }
         }
       },
@@ -2079,20 +2079,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 492.98780488,
+            "tod": 1308.3958724,
+            "asd": 927.95731707,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1222.1330575,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -2104,20 +2104,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 475.0097561,
+            "tod": 1244.5684803,
+            "asd": 899.64189024,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 7.1228340344
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1188.5512195,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 918.5,
+            "missedClimb": 6.4852119724
           }
         }
       },
@@ -2129,20 +2129,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 492.98780488,
+            "tod": 1308.3958724,
+            "asd": 927.95731707,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1222.1330575,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -2154,20 +2154,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 490.76829268,
-            "tod": 1276.8761726,
-            "asd": 893,
+            "tor": 515.18292683,
+            "tod": 1355.6754221,
+            "asd": 927.95731707,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 6.8702007011
+            "climbGrad": 6.6318673678
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1222.1330575,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -2180,19 +2180,19 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 404.63414634,
-            "tod": 862.10131332,
-            "asd": 840.26829268,
+            "tor": 423.17073171,
+            "tod": 912.75797373,
+            "asd": 870.54878049,
             "v1": 95,
             "vr": 95,
             "v2": 108.6,
-            "climbGrad": 9.718362218
+            "climbGrad": 9.439274718
           },
           "landing": {
             "vrefUp": 117,
-            "ldgDistUp": 1096.6648519,
+            "ldgDistUp": 1133.0324477,
             "vrefDown": 93,
-            "ldgDistDown": 834.96693855,
+            "ldgDistDown": 868.02838929,
             "missedClimb": 8.4551673295
           }
         }
@@ -2206,20 +2206,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 533.53658537,
-            "tod": 1768.2926829,
-            "asd": 966.46341463,
+            "tor": 564.02439024,
+            "tod": 1890.2439024,
+            "asd": 1006.097561,
             "v1": 95,
             "vr": 95,
             "v2": 121,
-            "climbGrad": 5.0981673295
+            "climbGrad": 4.8964173295
           },
           "landing": {
             "vrefUp": 132,
-            "ldgDistUp": 1263.9557927,
+            "ldgDistUp": 1316.3747228,
             "vrefDown": 103,
-            "ldgDistDown": 987.04961197,
-            "missedClimb": 4.4218339962
+            "ldgDistDown": 1033.335643,
+            "missedClimb": 4.3385006629
           }
         }
       },
@@ -2231,20 +2231,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 470.79268293,
-            "tod": 1229.5966229,
-            "asd": 893,
+            "tor": 492.98780488,
+            "tod": 1308.3958724,
+            "asd": 927.95731707,
             "v1": 95,
             "vr": 95,
             "v2": 114.4,
-            "climbGrad": 7.1681173678
+            "climbGrad": 6.9276986178
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1222.1330575,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
           }
         }
       },
@@ -2256,20 +2256,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 461.38211382,
-            "tod": 951.2195122,
-            "asd": 917.71680217,
+            "tor": 487.46612466,
+            "tod": 1015.2439024,
+            "asd": 944.41056911,
             "v1": 94,
             "vr": 94,
             "v2": 102.7,
-            "climbGrad": 6.1160337225
+            "climbGrad": 5.8955497939
           },
           "landing": {
             "vrefUp": 125,
-            "ldgDistUp": 1180.6739983,
+            "ldgDistUp": 1222.1330575,
             "vrefDown": 98.25,
-            "ldgDistDown": 911.33888977,
-            "missedClimb": 6.4962387581
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
           }
         }
       }
@@ -2308,20 +2308,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 613.49778271,
+            "tod": 1276.6768293,
+            "asd": 1208.8414634,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.2174
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1817.4300439,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1175.0690244,
+            "missedClimb": 6.62405
           }
         }
       },
@@ -2333,20 +2333,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2358,20 +2358,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 646.75720621,
+            "tod": 1369.6646341,
+            "asd": 1260.9478936,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 6.9216
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1864.8667116,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1207.5598927,
+            "missedClimb": 6.48345
           }
         }
       },
@@ -2389,7 +2389,7 @@
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.89
+            "climbGrad": 7.8858
           },
           "landing": {
             "vrefUp": 119.9,
@@ -2408,20 +2408,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2433,20 +2433,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 690.85365854,
-            "tod": 1485.8993902,
-            "asd": 1321.9235033,
+            "tor": 727.13414634,
+            "tod": 1563.7195122,
+            "asd": 1382.2831978,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 6.5900275
+            "climbGrad": 6.280185
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1928.5150306,
+            "ldgDistUp": 1964.830761,
             "vrefDown": 104.9,
-            "ldgDistDown": 1251.1546317,
-            "missedClimb": 5.7792
+            "ldgDistDown": 1276.4176585,
+            "missedClimb": 5.2224
           }
         }
       },
@@ -2458,20 +2458,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 947.25748337,
-            "tod": 1955.9908537,
-            "asd": 1883.277439,
+            "tor": 1003.6654656,
+            "tod": 2103.8414634,
+            "asd": 1960.8384146,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 2391.7311863,
+            "ldgDistUp": 2440.2385112,
             "vrefDown": 104.9,
-            "ldgDistDown": 1545.4557073,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1578.6799024,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2483,20 +2483,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 840.02078714,
-            "tod": 1734.5579268,
-            "asd": 1670.0762195,
+            "tor": 890.04296009,
+            "tod": 1865.6707317,
+            "asd": 1738.8567073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 2283.9955473,
+            "ldgDistUp": 2330.3178576,
             "vrefDown": 104.9,
-            "ldgDistDown": 1475.8405854,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1507.5681951,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2508,20 +2508,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 726.82649667,
-            "tod": 1500.8231707,
-            "asd": 1445.0304878,
+            "tor": 770.10809313,
+            "tod": 1614.2682927,
+            "asd": 1504.5426829,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 2122.3920888,
+            "ldgDistUp": 2165.4368771,
             "vrefDown": 104.9,
-            "ldgDistDown": 1371.4179024,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1400.9006341,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2533,20 +2533,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 679.16574279,
-            "tod": 1402.4085366,
-            "asd": 1350.2743902,
+            "tor": 719.60920177,
+            "tod": 1508.4146341,
+            "asd": 1405.8841463,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 2068.5242693,
+            "ldgDistUp": 2110.4765502,
             "vrefDown": 104.9,
-            "ldgDistDown": 1336.6103415,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1365.3447805,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2558,20 +2558,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 637.46258315,
-            "tod": 1316.2957317,
-            "asd": 1267.3628049,
+            "tor": 675.42267184,
+            "tod": 1415.7926829,
+            "asd": 1319.5579268,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1960.7886302,
+            "ldgDistUp": 2000.5558966,
             "vrefDown": 104.9,
-            "ldgDistDown": 1266.9952195,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1294.2330732,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2583,20 +2583,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2608,20 +2608,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 2003.7064873,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1306.3220634,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2633,20 +2633,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1922.3671985,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1246.9437878,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2658,20 +2658,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2683,20 +2683,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 662.797949,
+            "tod": 1389.3292683,
+            "asd": 1294.8932927,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2708,20 +2708,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 694.3597561,
+            "tod": 1455.4878049,
+            "asd": 1356.554878,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2734,20 +2734,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2760,20 +2760,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 567.39652624,
+            "tod": 1184.1463415,
+            "asd": 978.25203252,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.6539130435
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1656.9141093,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1065.1266034,
+            "missedClimb": 6.0990740741
           }
         }
       },
@@ -2786,20 +2786,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 740.09146341,
+            "tod": 1552.4390244,
+            "asd": 1526.9817073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 6.2871428571
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 2115.5828829,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1392.3808293,
+            "missedClimb": 5.88125
           }
         }
       },
@@ -2811,20 +2811,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 630.88137472,
-            "tod": 1322.2408537,
-            "asd": 1232.7439024,
+            "tor": 661.96784922,
+            "tod": 1415.2286585,
+            "asd": 1288.1097561,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.044
+            "climbGrad": 6.80346875
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1835.3100187,
+            "ldgDistUp": 1893.4746712,
             "vrefDown": 104.9,
-            "ldgDistDown": 1187.3155824,
-            "missedClimb": 6.587741
+            "ldgDistDown": 1227.1543856,
+            "missedClimb": 6.381971
           }
         }
       },
@@ -2836,20 +2836,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2861,20 +2861,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 602.5,
+            "tod": 1247.8506098,
+            "asd": 1193.7195122,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.329
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1806.1182231,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1167.321202,
+            "missedClimb": 6.647021
           }
         }
       },
@@ -2886,20 +2886,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2911,20 +2911,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 612.38913525,
-            "tod": 1285.9756098,
-            "asd": 1202.7439024,
+            "tor": 646.75720621,
+            "tod": 1378.9634146,
+            "asd": 1249.8614191,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 6.4974
+            "climbGrad": 6.1416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -2937,9 +2937,9 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 480.59866962,
-            "tod": 884.14634146,
-            "asd": 1085.3658537,
+            "tor": 505.43237251,
+            "tod": 945.12195122,
+            "asd": 1128.0487805,
             "v1": 107,
             "vr": 107,
             "v2": 118,
@@ -2947,9 +2947,9 @@
           },
           "landing": {
             "vrefUp": 107,
-            "ldgDistUp": 1576.8058537,
+            "ldgDistUp": 1600.4302439,
             "vrefDown": 93,
-            "ldgDistDown": 1010.1463415,
+            "ldgDistDown": 1026.4390244,
             "missedClimb": 6.9575
           }
         }
@@ -2963,20 +2963,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 792.68292683,
-            "tod": 1725.6097561,
-            "asd": 1432.9268293,
+            "tor": 841.46341463,
+            "tod": 1871.9512195,
+            "asd": 1493.902439,
             "v1": 112,
             "vr": 112,
             "v2": 120,
-            "climbGrad": 3.4895
+            "climbGrad": 3.193
           },
           "landing": {
             "vrefUp": 130,
-            "ldgDistUp": 2038.3164634,
+            "ldgDistUp": 2070.0871951,
             "vrefDown": 115,
-            "ldgDistDown": 1332.945122,
-            "missedClimb": 2.7875
+            "ldgDistDown": 1357.3841463,
+            "missedClimb": 2.645
           }
         }
       },
@@ -2988,20 +2988,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -3013,20 +3013,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 573.17073171,
-            "tod": 1160.9756098,
-            "asd": 1059.8867596,
+            "tor": 599.59349593,
+            "tod": 1233.6890244,
+            "asd": 1107.7961672,
             "v1": 102,
             "vr": 102,
             "v2": 112,
-            "climbGrad": 7.093665
+            "climbGrad": 6.73781
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -3038,20 +3038,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 555.27003484,
-            "tod": 1019.3597561,
-            "asd": 983.23170732,
+            "tor": 577.35627178,
+            "tod": 1099.0853659,
+            "asd": 1015.2439024,
             "v1": 99,
             "vr": 99,
             "v2": 108,
-            "climbGrad": 6.43393
+            "climbGrad": 6.028615
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -3063,20 +3063,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 443.32039911,
-            "tod": 1077.7439024,
-            "asd": 1032.0121951,
+            "tor": 478.79711752,
+            "tod": 1170.7317073,
+            "asd": 1080.7926829,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       },
@@ -3088,20 +3088,20 @@
         },
         "outputs": {
           "takeoff": {
-            "tor": 595.7594235,
-            "tod": 1230.1829268,
-            "asd": 1184.4512195,
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
             "v1": 107,
             "vr": 107,
             "v2": 118,
-            "climbGrad": 7.3974
+            "climbGrad": 7.0416
           },
           "landing": {
             "vrefUp": 119.9,
-            "ldgDistUp": 1799.1851717,
+            "ldgDistUp": 1835.6749161,
             "vrefDown": 104.9,
-            "ldgDistDown": 1162.5725366,
-            "missedClimb": 6.6611
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
           }
         }
       }
