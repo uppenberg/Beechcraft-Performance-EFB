@@ -7,6 +7,26 @@ const catalog = (input, pass, purpose) => ({ annotation: [
   { type: 'catalog-purpose', description: purpose },
 ] });
 
+test('manual arrival mass survives departure changes and reload', catalog(
+  'An edited destination mass and an automatically calculated alternate mass.',
+  'Manual mass remains unchanged while calculated mass updates, including after reload.',
+  'Keep manually entered landing masses independent of departure edits.'), async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T10:00:00Z'));
+  await openApp(page, 'SE-LTL');
+  const cards = page.locator('.dispatch-card');
+  const mass = (index) => cards.nth(index).locator('[data-field="mass"]');
+  await mass(1).fill('11800');
+  await mass(0).fill('12000');
+  await expect(mass(1)).toHaveValue('11800');
+  await expect(cards.nth(1).locator('[data-mass-status]')).toBeHidden();
+  await expect(mass(2)).toHaveValue('10910');
+  await expect(cards.nth(2).locator('[data-mass-status]')).toBeVisible();
+  await page.reload();
+  await expect(mass(1)).toHaveValue('11800');
+  await expect(cards.nth(1).locator('[data-mass-status]')).toBeHidden();
+  await expect(mass(2)).toHaveValue('10910');
+});
+
 test('Now updates the departure UTC date and time and recalculates arrivals', catalog(
   'A saved departure date differs from the current UTC date near midnight.',
   'Now sets the current UTC date and time, and automatic arrivals roll over to the next date.',
@@ -68,10 +88,10 @@ test('Clear starts a new Dispatch plan at the current UTC time and retains prese
   await expect(page.locator('.dispatch-card').first().locator('[data-field="icao"]')).toHaveValue('');
 });
 
-test('overnight Dispatch uses one explicit date for forecast and alternate advice', catalog(
+test('overnight Dispatch uses one explicit date for forecast and alternate performance', catalog(
   'Fresh Dispatch at 23:00 UTC, departure 23:30 and a TAF changing at midnight.',
   'Arrivals roll to tomorrow; both weather paths use that date and reload retains it.',
-  'Cover P2 dates and P3 fresh alternate weather together.'), async ({ page }) => {
+  'Cover overnight dates and alternate forecast performance together.'), async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-02T23:00:00Z'));
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url());
@@ -93,7 +113,7 @@ test('overnight Dispatch uses one explicit date for forecast and alternate advic
   }
   await expect(cards.nth(2).locator('.dispatch-taf-source')).toContainText('2026-12-03 01:30 UTC');
   await expect(cards.nth(2).locator('[data-field="windDir"]')).toHaveValue('20');
-  await expect(page.locator('.dispatch-alternate-assessment')).toHaveText('Possible alternate');
+  await expect(page.locator('.dispatch-alternate-assessment')).toHaveCount(0);
   await expect(page.locator('#dispatch-status')).toHaveText('All required locations pass.');
   await expect(page.locator('#to-airport-icao')).toHaveValue('');
   await expect(page.locator('#ldg-airport-icao')).toHaveValue('');

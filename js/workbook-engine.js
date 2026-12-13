@@ -6,6 +6,7 @@ import { AIRCRAFT_TYPE_BY_REGISTRATION, AIRPORT_LOOKUP_CELLS_BY_PAGE, AppState, 
 import { renderEngineOutCard, scheduleMaxTakeoffMassUpdate, updateC56xAntiIceOatWarning, updateC56xEngineOutCard, updateC56xTakeoffFieldLength, updateMaxTakeoffMass } from './c56x-ui.js';
 import { checkContaminationLogic, exceedsDistanceLimit, renderLandingChart, renderNotCalculatedPhase, renderTakeoffChart, safeSetText, safeSetValue, updateBadgeStatus, updateClimbCheckCard, updateEmergencyReturnCard, updateLandingVrefCard, updateRunwayExceedanceCard, updateTakeoffSpeedCard, updateWindCheckCard, updateWindCheckCardLdg } from './results-ui.js';
 import { getPerformanceInputIssue, getRunwayWindComponents, hasRequiredTakeoffInputs, isValidWindDirection, readPerformanceInputs } from './performance-inputs.js';
+import { setWindMetadata } from './metar-weather.js';
 
 
 // Workbook cell access and shared calculation outputs
@@ -131,9 +132,11 @@ export function updateC56xLanding() {
     crosswindKnots,
     crosswindLimitKnots
   );
-  setText('res-ldg-hwtw-kpi', formatKnots(headwindKnots));
-  setText('res-ldg-xw-kpi', formatKnots(crosswindKnots));
-  setText('res-ldg-xwlimit-kpi', formatKnots(crosswindLimitKnots));
+  if (document.getElementById('ldg-wind-spd')?.dataset.variableWind !== 'true') {
+    setText('res-ldg-hwtw-kpi', formatKnots(headwindKnots));
+    setText('res-ldg-xw-kpi', formatKnots(crosswindKnots));
+    setText('res-ldg-xwlimit-kpi', formatKnots(crosswindLimitKnots));
+  }
   setText('res-ldg-lda', Number.isFinite(ldaM) ? String(Math.round(ldaM)) : '-');
 
   const status = document.getElementById('landing-exceedance-status');
@@ -336,6 +339,11 @@ export function handleWeatherOverride(sheetType, paramOverrideKey, val) {
 
 // Ny funktion för manuell väderinmatning med amber-styling
 export function handleManualWeatherInput(sheetType, paramKey, inputElement) {
+    if (paramKey === 'windDir' || paramKey === 'windSpeed') {
+      setWindMetadata(sheetType === 'takeoff' ? 'to' : 'ldg');
+      const status = document.getElementById(`${sheetType === 'takeoff' ? 'to' : 'ldg'}-metar-weather-status`);
+      if (status?.dataset.kind === 'variable-wind') { status.textContent = ''; status.hidden = true; delete status.dataset.kind; }
+    }
     if (paramKey === 'windDir' && inputElement.value && !isValidWindDirection(inputElement.value)) {
       if (document.activeElement === inputElement) inputElement.reportValidity();
       inputElement.value = '';
@@ -464,9 +472,11 @@ const ldgXwLimit = getOutputVal(ldg.sheetName, ldg.outputs.xwLimit, false);
 
   // Kör vindkontrollen för landning
   updateWindCheckCardLdg(ldgHwTw, ldgXw, ldgXwLimit);
-safeSetText('res-ldg-hwtw-kpi', getOutputVal(ldg.sheetName, ldg.outputs.hwTw));
-safeSetText('res-ldg-xw-kpi', getOutputVal(ldg.sheetName, ldg.outputs.xw));
-safeSetText('res-ldg-xwlimit-kpi', getOutputVal(ldg.sheetName, ldg.outputs.xwLimit));
+if (document.getElementById('ldg-wind-spd')?.dataset.variableWind !== 'true') {
+  safeSetText('res-ldg-hwtw-kpi', getOutputVal(ldg.sheetName, ldg.outputs.hwTw));
+  safeSetText('res-ldg-xw-kpi', getOutputVal(ldg.sheetName, ldg.outputs.xw));
+  safeSetText('res-ldg-xwlimit-kpi', getOutputVal(ldg.sheetName, ldg.outputs.xwLimit));
+}
 
 updateWindCheckCard(hwTwValue, xwValue, xwLimitValue);
   if (document.activeElement?.id !== 'to-wind-dir') safeSetValue('to-wind-dir', getOutputVal(to.sheetName, to.inputs.windDir, false));

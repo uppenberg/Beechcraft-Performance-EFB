@@ -58,7 +58,7 @@ test('Take-off and Landing setup controls expose accessible names', {
 }, async ({ page, context, request }) => {
   await setServerMode(request, 'normal');
   await blockExternalRequests(context);
-  for (const registration of ['SE-LTL', 'SE-KVL', 'SE-MHU']) {
+  for (const registration of ['SE-LTL', 'SE-KVL', 'SE-MHU', 'SE-RIJ']) {
     await openApp(page, registration);
     for (const [phase, controls] of [
       ['Take-off', [

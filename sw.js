@@ -13,7 +13,7 @@ const ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './js/release-check.js',
+  './js/local-service-worker-cleanup.js',
   './js/app.js',
   './js/dispatch-ui.js',
   './js/dispatch-core.js',

@@ -1,5 +1,4 @@
-// This small bootstrap also runs when a legacy worker serves new HTML with an
-// older cached version.js. Do not expose a mixed-version calculator.
+// Remove stale service workers when running through Live Server locally.
 (() => {
   const hostname = window.location.hostname;
   const isLocalDevelopment = (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]') &&
@@ -15,5 +14,4 @@
       }
     }).catch((error) => console.warn('Could not remove the local development service worker:', error));
   }
-
 })();

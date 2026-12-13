@@ -43,6 +43,25 @@ async function stubMetar(page, wind) {
   }));
 }
 
+test('flight pages reject incomplete METAR weather without changing existing fields', dispatchCatalog(
+  'Take-off and landing weather inputs followed by METARs missing QNH, temperature or wind.',
+  'Both pages retain their existing fields and display an incomplete-weather warning.',
+  'Prevent partial METAR data from silently mixing with earlier inputs.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  for (const prefix of ['to', 'ldg']) {
+    await fillWeather(page, prefix, { direction: '090', speed: '7', oat: '3', qnh: '1009' });
+    const previousDirection = await page.locator(`#${prefix}-wind-dir`).inputValue();
+    for (const metar of ['ESSA 021000Z 02008KT 15/10 ', 'ESSA 021000Z 02008KT Q1013', 'ESSA 021000Z 15/10 Q1013']) {
+      const applied = await page.evaluate(({ phase, report }) => BeechcraftApp.results.populateWeatherFromMetar(report, phase),
+        { phase: prefix, report: metar });
+      expect(applied).toBe(false);
+      await expect(page.locator(`#${prefix}-qnh`)).toHaveValue('1009');
+      await expect(page.locator(`#${prefix}-wind-dir`)).toHaveValue(previousDirection);
+      await expect(page.locator(`#${prefix}-metar-weather-status`)).toContainText('incomplete');
+    }
+  }
+});
+
 test.beforeEach(async ({ context, request }) => {
   await setServerMode(request, 'normal');
   await blockExternalRequests(context);
@@ -68,10 +87,9 @@ test('fetching a report by ICAO does not change either live page', dispatchCatal
   }
 });
 
-test('shared METAR lookup uses the same source priority for all pages', dispatchCatalog('Three valid reports with different observation times.', 'The first available source supplies its latest report.', 'Keep Dispatch and flight-page METAR source selection consistent.'), async ({ page }) => {
+test('shared METAR lookup uses the same source priority for all pages', dispatchCatalog('Two valid reports with different observation times.', 'The first available source supplies its latest report.', 'Keep Dispatch and flight-page METAR source selection consistent.'), async ({ page }) => {
   await openApp(page, 'SE-LTL');
   await page.route('https://api.met.no/**', (route) => route.fulfill({ status: 200, body: makeTafmetarReport('ESSA', 25, '02008KT') }));
-  await page.route('https://metar-proxy.uppenberg1.workers.dev/**', (route) => route.fulfill({ status: 200, body: makeTafmetarReport('ESSA', 15, '03008KT') }));
   await page.route('**/api/reports/metar**', (route) => route.fulfill({ status: 200, body: makeTafmetarReport('ESSA', 5, '04008KT') }));
   const report = await page.evaluate(() => BeechcraftApp.results.fetchMetarForIcao('ESSA'));
   expect(report.sourceName).toBe('MET Norway');
@@ -93,7 +111,7 @@ test('MPS METAR leaves takeoff and landing weather fields unchanged', async ({ p
   await stubMetar(page, '02004G25MPS');
   for (const [prefix, card] of [['to', '#card-wind-check'], ['ldg', '#card-wind-check-ldg']]) {
     await page.evaluate((phase) => BeechcraftApp.results.fetchMetarForAirport(phase), prefix);
-    await expect(page.locator(card)).toHaveCSS('border-color', 'rgb(248, 81, 73)');
+    await expect(page.locator(card)).not.toHaveCSS('border-color', 'rgb(248, 81, 73)');
   }
 
   await expect(page.locator('#to-wind-dir')).toHaveValue('90');
@@ -110,6 +128,75 @@ test('MPS METAR leaves takeoff and landing weather fields unchanged', async ({ p
     .toContainText(/METAR suggests RWY|Runways have similar headwind components/);
   await expect(page.locator('#ldg-runway-suggestion-text'))
     .toContainText(/METAR suggests RWY|Runways have similar headwind components/);
+});
+
+for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
+test(`${registration} VRB wind cards use one runway-relative direction`, dispatchCatalog(
+  'Variable METAR wind with gust on take-off and landing runways.',
+  'Cards use the runway-relative direction, warn for gusts, and clear VRB on manual entry.',
+  'Verify shared variable wind-limit behavior.'), async ({ page }) => {
+  await openApp(page, registration);
+  await stubMetar(page, 'VRB08G20KT');
+  await chooseAirport(page, 'to', 'ESSA', '01L');
+  await page.locator('#landing-tab-button').click();
+  await chooseAirport(page, 'ldg', 'ESSA', '01L');
+  for (const [prefix, card] of [['to', '#card-wind-check'], ['ldg', '#card-wind-check-ldg']]) {
+    await page.getByRole('button', { name: prefix === 'to' ? 'Take-off' : 'Landing', exact: true }).click();
+    await page.evaluate((phase) => BeechcraftApp.results.fetchMetarForAirport(phase), prefix);
+    await expect(page.locator(`#res-${prefix}-hwtw${prefix === 'ldg' ? '-kpi' : ''}`)).toHaveText('-6');
+    await expect(page.locator(`#res-${prefix}-xw${prefix === 'ldg' ? '-kpi' : ''}`)).toHaveText('6');
+    await expect(page.locator(card)).toHaveCSS('border-color', 'rgb(210, 153, 34)');
+    await expect(page.locator(card)).toContainText('Gust exceeds limit');
+    await page.locator(`#${prefix}-wind-dir`).fill('20');
+    await expect(page.locator(`#${prefix}-wind-spd`)).not.toHaveAttribute('data-variable-wind');
+  }
+});
+test(`${registration} wind cards warn for METAR gust and respect manual wind overrides`, dispatchCatalog(
+  'METAR gust above the wind limit followed by a manual wind override.',
+  'Take-off and landing cards show a gust warning until the wind is manually changed.',
+  'Show gust limits without applying stale METAR wind to manual inputs.'), async ({ page }) => {
+  await openApp(page, registration);
+  await stubMetar(page, '02008G75KT');
+  await chooseAirport(page, 'to', 'ESSA', '01L');
+  await page.locator('#landing-tab-button').click();
+  await chooseAirport(page, 'ldg', 'ESSA', '01L');
+  for (const [prefix, card] of [['to', '#card-wind-check'], ['ldg', '#card-wind-check-ldg']]) {
+    await page.getByRole('button', { name: prefix === 'to' ? 'Take-off' : 'Landing', exact: true }).click();
+    await page.evaluate((phase) => BeechcraftApp.results.fetchMetarForAirport(phase), prefix);
+    await expect(page.locator(`#${prefix}-wind-spd`)).toHaveValue('8');
+    await expect(page.locator(card)).toHaveCSS('border-color', 'rgb(210, 153, 34)');
+    await expect(page.locator(card)).toContainText('Gust exceeds limit');
+    await page.locator(`#${prefix}-wind-spd`).fill('50');
+    await expect(page.locator(card)).toHaveCSS('border-color', 'rgb(248, 81, 73)');
+    await page.locator(`#${prefix}-wind-spd`).fill('8');
+    await expect(page.locator(card)).toHaveCSS('border-color', 'rgba(46, 160, 67, 0.5)');
+    await expect(page.locator(`#${prefix}-metar-display`)).toContainText('G75KT');
+  }
+});
+}
+
+test('VRB checks follow runway changes and survive a reload', dispatchCatalog(
+  'VRB08G20KT on the take-off and landing pages before and after changing runway and reloading.',
+  'Both cards retain 6 kt tailwind and crosswind and the gust warning for either runway and after reload.',
+  'Verify variable wind is runway-relative and retains its state.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await stubMetar(page, 'VRB08G20KT');
+  for (const prefix of ['to', 'ldg']) {
+    await chooseAirport(page, prefix, 'ESSA', '01L');
+    await page.locator(`#${prefix}-airport-rwy`).selectOption('19R');
+    await expect(page.locator(`#res-${prefix}-hwtw${prefix === 'ldg' ? '-kpi' : ''}`)).toHaveText('-6');
+    await expect(page.locator(`#res-${prefix}-xw${prefix === 'ldg' ? '-kpi' : ''}`)).toHaveText('6');
+  }
+  await page.route('**/api/reports/metar**', (route) => route.abort());
+  for (let reload = 0; reload < 2; reload += 1) {
+    await page.reload();
+    await expect(page.locator('#global-registration')).toBeEnabled({ timeout: 30000 });
+    for (const prefix of ['to', 'ldg']) {
+      await expect(page.locator(`#${prefix}-wind-spd`)).toHaveAttribute('data-variable-wind', 'true');
+      await expect(page.locator(`#res-${prefix}-hwtw${prefix === 'ldg' ? '-kpi' : ''}`)).toHaveText('-6');
+      await expect(page.locator(prefix === 'to' ? '#card-wind-check' : '#card-wind-check-ldg')).toContainText('Gust exceeds limit');
+    }
+  }
 });
 
 test('KT METAR continues to fill available takeoff and landing weather fields', async ({ page }) => {
@@ -297,11 +384,7 @@ test('MET Norway is tried first and its newest report is used without fallback',
       ].join('\n'),
     });
   });
-  await page.route('**/metar-proxy.uppenberg1.workers.dev/**', (route) => {
-    requests.push('Cloudflare Worker');
-    return route.fulfill({ status: 200, body: makeCurrentMetar('02008KT') });
-  });
-  await page.route('**/api/reports/metar**', (route) => {
+    await page.route('**/api/reports/metar**', (route) => {
     requests.push('Netlify Proxy');
     return route.fulfill({ status: 200, body: makeCurrentMetar('02008KT') });
   });
@@ -315,13 +398,12 @@ test('MET Norway is tried first and its newest report is used without fallback',
 
   await expect(page.locator('#to-metar-display')).toContainText('33008KT');
   expect(requests[0]).toBe('MET Norway');
-  expect(requests).not.toContain('Cloudflare Worker');
   expect(requests).not.toContain('Netlify Proxy');
 });
 
-test('stale MET Norway data and an invalid Worker report fall through to Netlify', {
+test('stale MET Norway data falls through to Netlify', {
   annotation: [
-    { type: 'catalog-input', description: 'En för gammal MET Norway-rapport, en Worker-rapport för fel station och en giltig Netlify-rapport.' },
+    { type: 'catalog-input', description: 'En för gammal MET Norway-rapport och en giltig Netlify-rapport.' },
     { type: 'catalog-pass', description: 'Källorna prövas i ordning och den giltiga Netlify-rapporten visas.' },
     { type: 'catalog-purpose', description: 'Verifierar reservkällor när tidigare METAR-svar är ogiltiga.' },
   ],
@@ -334,10 +416,6 @@ test('stale MET Norway data and an invalid Worker report fall through to Netlify
       contentType: 'text/plain',
       body: makeTafmetarReport('ESSA', 70, '01003KT'),
     });
-  });
-  await page.route('**/metar-proxy.uppenberg1.workers.dev/**', (route) => {
-    requests.push('Cloudflare Worker');
-    return route.fulfill({ status: 200, body: makeCurrentMetar('02008KT').replace('ESSA', 'EFHK') });
   });
   await page.route('**/api/reports/metar**', (route) => {
     requests.push('Netlify Proxy');
@@ -352,7 +430,7 @@ test('stale MET Norway data and an invalid Worker report fall through to Netlify
   });
 
   await expect(page.locator('#to-metar-display')).toContainText('09008KT');
-  expect(requests).toEqual(['MET Norway', 'Cloudflare Worker', 'Netlify Proxy']);
+  expect(requests).toEqual(['MET Norway', 'Netlify Proxy']);
 });
 
 test('runway suggestions handle variable, calm, pure crosswind and reciprocal runway wind', async ({ page }) => {
