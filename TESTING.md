@@ -130,7 +130,13 @@ workbook. A separate C56X case calls the calculators with fixed conditions and c
 numeric outputs. Run these five cases with `npx playwright test tests/engine-regression.spec.js --project=chromium`.
 The comparison allows floating-point differences below 0.0000005 in each output's native unit.
 
-`tests/references/app-update-regression.json` is the approved comparison baseline for app version 0.544. The user approved it on 2026-11-09 to compare future app updates. It stores fixed inputs, visible outputs for BE20, B190 and C56X, and direct C56X algorithm outputs.
+`tests/references/app-update-regression.json` is the historical v0.544 baseline used by pre-existing general UI/calculation regression checks. The new AFM scenario battery does not use or compare against it; its expected outputs are frozen in a separate current-engine fixture.
+
+`tests/afm-performance-battery.spec.js` declares a separate scenario test for each registration: SE-LTL, SE-KVL, SE-MJU, SE-MHU and SE-RIJ. It varies each requested axis independently, including elevation, temperature, RCC, slope, mass limits, wind, QNH, anti-ice, flap settings, and B190 static/rolling technique; C56X also covers reverser status and reports raw distance alongside factored distance. SE-KVL additionally asserts its corrected landing RCC factors. Every scenario compares engine outputs against the hard-coded values in [the AFM engine baseline](./tests/references/afm-performance-engine-baseline.json), captured from app v0.96.5 on 2026-12-13. These are frozen app-regression expectations, not independent AFM truth; intentional changes require explicit review and a deliberate fixture update.
+
+Each registration test attaches **AFM scenario results (HTML)** and **AFM scenario results (JSON)**. In the Playwright report, open the test's attachments and expand a scenario to see its complete conditions plus baseline, actual and delta columns for distances, speeds, factors and gradients.
+
+The v0.544 comparison in [the historical AFM review](./tests/references/AFM-HISTORICAL-PERFORMANCE-REVIEW-2026-12-13.md) was a one-time investigation to understand the current engine. The AFM battery does not repeat it in future CI. The normal `npm run test:e2e` Playwright job discovers this spec, so no workflow filter or separate CI job is required.
 
 ### Externally verified Excel workbooks
 
