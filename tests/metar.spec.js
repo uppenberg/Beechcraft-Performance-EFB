@@ -87,10 +87,9 @@ test('fetching a report by ICAO does not change either live page', dispatchCatal
   }
 });
 
-test('shared METAR lookup uses the same source priority for all pages', dispatchCatalog('Three valid reports with different observation times.', 'The first available source supplies its latest report.', 'Keep Dispatch and flight-page METAR source selection consistent.'), async ({ page }) => {
+test('shared METAR lookup uses the same source priority for all pages', dispatchCatalog('Two valid reports with different observation times.', 'The first available source supplies its latest report.', 'Keep Dispatch and flight-page METAR source selection consistent.'), async ({ page }) => {
   await openApp(page, 'SE-LTL');
   await page.route('https://api.met.no/**', (route) => route.fulfill({ status: 200, body: makeTafmetarReport('ESSA', 25, '02008KT') }));
-  await page.route('https://metar-proxy.uppenberg1.workers.dev/**', (route) => route.fulfill({ status: 200, body: makeTafmetarReport('ESSA', 15, '03008KT') }));
   await page.route('**/api/reports/metar**', (route) => route.fulfill({ status: 200, body: makeTafmetarReport('ESSA', 5, '04008KT') }));
   const report = await page.evaluate(() => BeechcraftApp.results.fetchMetarForIcao('ESSA'));
   expect(report.sourceName).toBe('MET Norway');
@@ -402,9 +401,9 @@ test('MET Norway is tried first and its newest report is used without fallback',
   expect(requests).not.toContain('Netlify Proxy');
 });
 
-test('stale MET Norway data and an invalid Worker report fall through to Netlify', {
+test('stale MET Norway data falls through to Netlify', {
   annotation: [
-    { type: 'catalog-input', description: 'En för gammal MET Norway-rapport, en Worker-rapport för fel station och en giltig Netlify-rapport.' },
+    { type: 'catalog-input', description: 'En för gammal MET Norway-rapport och en giltig Netlify-rapport.' },
     { type: 'catalog-pass', description: 'Källorna prövas i ordning och den giltiga Netlify-rapporten visas.' },
     { type: 'catalog-purpose', description: 'Verifierar reservkällor när tidigare METAR-svar är ogiltiga.' },
   ],

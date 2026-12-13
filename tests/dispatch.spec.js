@@ -673,6 +673,8 @@ for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
     }
     await page.locator('#dispatch-update').click();
     await expect(verify).toBeEnabled();
+    const speedRow = page.locator('.dispatch-result').first().locator('.runway-exceedance-card').filter({ hasText: 'V1 / VR / V2' }).first();
+    await expect(speedRow.locator('strong')).toHaveText(/^\d+ \/ \d+ \/ \d+(?: kt)?$/);
     await expect(page.locator('#to-airport-icao')).toHaveValue('');
     await expect(page.locator('#ldg-airport-icao')).toHaveValue('');
     const departureRunway = (await page.locator('.dispatch-result').nth(0).locator('strong').first().textContent()).match(/RWY (\S+)/)[1];

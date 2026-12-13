@@ -360,12 +360,12 @@
 
                 <section id="help-dispatch">
                     <h3>Dispatch</h3>
-                    <p>Use Dispatch to calculate and review performance for a departure, destination and up to two optional alternates in one plan. It uses the selected aircraft and the available airport/runway data. Dispatch does not replace operational planning, current weather/runway information, or the applicable aircraft manual and procedures.</p>
+                    <p>Use Dispatch to calculate and review performance for a departure, destination, required Alternate 1 and optional Alternate 2 in one plan. It uses the selected aircraft and the available airport/runway data. Dispatch does not replace operational planning, current weather/runway information, or the applicable aircraft manual and procedures.</p>
 
                     <h4>Build a plan</h4>
                     <dl class="help-dl">
                         <dt>Locations and runways</dt>
-                        <dd>Enter an ICAO for Departure, Destination and any alternate. Select a runway, or leave <strong>Auto-select</strong> to let Dispatch choose from the runway data available for that location. When Custom Airport is enabled, database and custom airports can be mixed in one plan. A <strong>Custom airport</strong> label identifies each field using saved custom runway data. Custom airports with an ICAO already in the database cannot be saved.</dd>
+                        <dd>Enter an ICAO for Departure, Destination and Alternate 1; Alternate 2 is optional. Select a runway, or leave <strong>Auto-select</strong> to let Dispatch choose from the runway data available for that location. When Custom Airport is enabled, database and custom airports can be mixed in one plan. A <strong>Custom airport</strong> label identifies each field using saved custom runway data. Custom airports with an ICAO already in the database cannot be saved.</dd>
 
                         <dt>UTC schedule</dt>
                         <dd>Enter the departure date and ETD in UTC. Arrival dates and ETAs are calculated from the schedule and trip time by default; review the calculated values, especially across midnight. An ETA can be entered manually. Confirm every date/time and any schedule warnings before calculating.</dd>
@@ -432,7 +432,7 @@
                         <dd>Wind direction in degrees magnetic from the METAR or entered manually. Used to compute headwind/tailwind and crosswind components.</dd>
 
                         <dt>Wind Spd (kt)</dt>
-                        <dd>Mean wind speed in knots. If the METAR reports a gust, only the mean speed is inserted — consider entering the gust value manually for a conservative crosswind assessment.</dd>
+                        <dd>Mean wind speed in knots. A METAR gust is retained separately for the wind-limit warning; review both the mean wind and any gust warning.</dd>
 
                         <dt>OAT °C</dt>
                         <dd>Outside Air Temperature at aerodrome elevation. Affects density altitude and all performance distances.</dd>
@@ -492,7 +492,7 @@
                         <dd>Calculated OEI climb gradient vs. minimum required (from the selected airport data). For C56X, the AFM correction for turning climb up to 15° bank is applied only for turning climbs (airport column Engine out climb path = Turning, or missing, shown in amber): take-off mass is multiplied by 1.035 at or below 19,323 lbs; above that, 1.2 percentage points are subtracted from the gradient. Straight-out departures use the chart value unchanged. The card shows which climb path was used. If actual &lt; required, the card turns red — take-off cannot legally proceed. The "Req" field is taken from the selected airport data (min climb gradient OEI).</dd>
 
                         <dt>WIND | XW (XWLimit)</dt>
-                        <dd>Headwind (+) / tailwind (−), crosswind, and crosswind limit. Red indicates that the crosswind limit is exceeded, tailwind exceeds 10 kt, or the displayed METAR reports wind or gusts above 45 kt. <span style="color:#d29922">Amber</span> indicates tailwind of 10 kt or less. Check the resulting distances.</dd>
+                        <dd>Headwind (+) / tailwind (−), crosswind, and crosswind limit. Red indicates that the mean wind exceeds the crosswind limit, tailwind exceeds 10 kt, or mean wind exceeds 45 kt. <span style="color:#d29922">Amber</span> indicates tailwind of 10 kt or less, or a gust exceeding a wind limit when the mean wind does not. Check the resulting distances and any gust warning.</dd>
 
                         <dt>EMG RETURN — VREF / LD</dt>
                         <dd>Reference speeds and landing distances for a return to the departure runway. “Within LDA” means the calculated landing distance fits the available landing distance for that runway direction, including after an intersection take-off. Green means every shown flap setting fits. Amber means some or none fit. The amber message identifies whether only some settings fit or a take-off alternate is needed. BE20 and B190 show flaps UP and DOWN. C56X shows flaps 35°. Assess other landing limits using the applicable emergency procedure.</dd>
@@ -575,8 +575,8 @@
                         <strong>&#9888;&#65039; Manual override:</strong> A METAR with wind in kt overwrites supported weather fields, including prior manual entries. A report in m/s leaves all weather fields unchanged; enter its wind manually in kt. Check the displayed units and values before relying on them.
                     </div>
                     <ul>
-                        <li><strong>Gusts:</strong> Only mean wind speed is extracted. Enter the gust speed manually for a conservative crosswind check.</li>
-                        <li><strong>VRB winds:</strong> Treated as 0° direction — assess crosswind manually.</li>
+                        <li><strong>Gusts:</strong> Mean wind is entered in the weather field; the gust is retained separately for the wind-limit warning.</li>
+                        <li><strong>VRB winds:</strong> Wind-limit checks use runway heading plus 135°. Performance calculations use the displayed wind direction; verify the conditions and their effect.</li>
                         <li><strong>Age limit:</strong> METARs older than 60 minutes are rejected. At exactly 60 minutes a report may still populate the fields, but is shown red. For actual operations always verify with the latest ATIS/D-ATIS.</li>
                     </ul>
                     <div class="help-note help-note--warn">

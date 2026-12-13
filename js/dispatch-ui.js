@@ -1338,7 +1338,7 @@ export function evaluateDispatchWorkbook(workbook, location, airport) {
   const checks = [dispatchWindCheck(inputs, getRunwayHeading(airport), xwLimit)];
   if (departure) {
     const speeds = ['v1', 'vr', 'v2'].map(getTakeoff);
-    checks.push(check('V1 / VR / V2', speeds.every((value) => value !== null) && speeds[0] <= speeds[1] && speeds[1] <= speeds[2], speeds.map(display).join(' / ')));
+    checks.push(check('V1 / VR / V2', speeds.every((value) => value !== null) && speeds[0] <= speeds[1] && speeds[1] <= speeds[2], speeds.map((value) => display(value)).join(' / ')));
     for (const [field, limit] of [['tor', 'tora'], ['tod', 'toda'], ['asd', 'asda']]) {
       const distance = getTakeoff(field); const available = output(limit);
       checks.push(check(`${field.toUpperCase()} / ${limit.toUpperCase()}`, distance === null || available === null ? null : distance <= available, `${display(distance)} / ${display(available)} m`));
@@ -1429,7 +1429,7 @@ export function evaluateDispatchC56x(location, airport) {
       const speeds = getC56xTakeoffSpeeds({ ...base, pressureAltitudeFt, headwindKnots });
       const climb = getC56xSecondSegmentClimbGradient({ ...base, pressureAltitudeFt, headwindKnots,
         turningClimb: getC56xEngineOutClimbPath(airport).turning });
-      checks.push(c56xCheck('V1 / VR / V2', 'green', `${speeds.v1} / ${speeds.vr} / ${speeds.v2} kt`));
+      checks.push(c56xCheck('V1 / VR / V2', 'green', `${display(speeds.v1)} / ${display(speeds.vr)} / ${display(speeds.v2)} kt`));
       checks.push(c56xCheck('Take-off distance', 'green', `${(field.selectedDistanceFt * 0.3048).toFixed(0)} m`));
       checks.push(c56xCheck('OEI climb', 'green', `${climb.toFixed(1)} / ${airportCellValue(airport['min climb gradient OEI(I6)'])} %`));
     }
@@ -1443,7 +1443,7 @@ export function evaluateDispatchC56x(location, airport) {
     runwayConditionCode: inputs.rwcc, antiIce: inputs.antiIce, reverserStatus: inputs.reversers,
   });
   const distance = Number.isFinite(result.requiredDistanceFt) ? result.requiredDistanceFt * 0.3048 : null;
-  checks.push(c56xCheck('VREF / VAPP', status(Number.isFinite(result.vref) && Number.isFinite(result.vapp)), `${result.vref ?? '-'} / ${result.vapp ?? '-'} kt`));
+  checks.push(c56xCheck('VREF / VAPP', status(Number.isFinite(result.vref) && Number.isFinite(result.vapp)), `${display(result.vref ?? null)} / ${display(result.vapp ?? null)} kt`));
   checks.push(c56xCheck('Landing distance / LDA', distance === null ? 'unavailable' : status(distance <= lda), `${distance === null ? '-' : distance.toFixed(0)} / ${Math.round(lda)} m`));
   checks.push(c56xCheck('Approach / landing climb', [result.approachClimbGradient, result.landingClimbGradient].every(Number.isFinite)
     ? status(result.approachClimbGradient >= 2.5 && result.landingClimbGradient >= 3.2) : 'unavailable',
@@ -1471,5 +1471,5 @@ export function dispatchC56xEmergencyReturn(location, airport) {
   const distance = Number.isFinite(result.requiredDistanceFt) ? result.requiredDistanceFt * 0.3048 : null;
   return { label: 'EM Return', informational: true,
     status: Number.isFinite(result.vref) && distance !== null && distance <= lda ? 'green' : 'amber',
-    detail: `35° ${result.vref ?? '-'} kt / ${distance === null ? '-' : distance.toFixed(0)} m · LDA ${Math.round(lda)} m` };
+    detail: `35° ${display(result.vref ?? null)} kt / ${distance === null ? '-' : distance.toFixed(0)} m · LDA ${Math.round(lda)} m` };
 }
