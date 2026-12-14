@@ -1,6 +1,8 @@
 /data/~$se-ltl.xlsx
 /.vscode
 /.venv
+__pycache__/
+*.pyc
 /tools/afm-audit/out/
 /node_modules/
 /playwright-report/
