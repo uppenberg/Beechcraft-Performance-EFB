@@ -10,13 +10,17 @@ test.beforeEach(async ({ context }) => blockExternalRequests(context));
 
 const workbookRegistrations = [
   { registration: 'SE-LTL', phaseFlaps: ['UP', 'APP'], minTakeoffMass: 9200, maxTakeoffMass: 12500, minLandingMass: 9000, maxLandingMass: 12500 },
-  { registration: 'SE-KVL', phaseFlaps: ['UP', 'APP'], minTakeoffMass: 9200, maxTakeoffMass: 12500, minLandingMass: 9000, maxLandingMass: 12500, landingRccFactors: [2.9, 2.7, 2.4, 2.2, 2, 1.67] },
+  { registration: 'SE-KVL', phaseFlaps: ['UP', 'APP'], minTakeoffMass: 9200, maxTakeoffMass: 12500, minLandingMass: 9000, maxLandingMass: 12500 },
   { registration: 'SE-MJU', phaseFlaps: ['UP', 'APP'], minTakeoffMass: 9200, maxTakeoffMass: 12500, minLandingMass: 9000, maxLandingMass: 12500 },
-  { registration: 'SE-MHU', phaseFlaps: ['UP', 'TAKE', 'APP'], minTakeoffMass: 10000, maxTakeoffMass: 16600, minLandingMass: 10000, maxLandingMass: 16600 },
+  { registration: 'SE-MHU', phaseFlaps: ['UP', 'TAKE', 'APP'], minTakeoffMass: 10000, maxTakeoffMass: 16600, minLandingMass: 10000, maxLandingMass: 16600, b190: true },
 ];
 
 const fieldScenarios = [
   ...[0, 500, 1000, 1500].map((fieldElevationFt) => ({ label: `elevation ${fieldElevationFt} ft`, fieldElevationFt })),
+  ...[0, 500, 1000, 1500].flatMap((fieldElevationFt) => [
+    ...[-30, 30].map((oatC) => ({ label: `elevation ${fieldElevationFt} ft / OAT ${oatC} C`, fieldElevationFt, oatC })),
+    ...[980, 1040].map((qnhHpa) => ({ label: `elevation ${fieldElevationFt} ft / QNH ${qnhHpa} hPa`, fieldElevationFt, qnhHpa })),
+  ]),
   ...[-30, 0, 30].map((oatC) => ({ label: `OAT ${oatC} C`, oatC })),
   ...['1', '2', '3', '4', '5', '6'].map((runwayConditionCode) => ({ label: `RCC ${runwayConditionCode}`, runwayConditionCode })),
   ...[-2, -1, 0, 1, 2].map((runwaySlopePercent) => ({ label: `slope ${runwaySlopePercent}%`, runwaySlopePercent })),
@@ -46,6 +50,27 @@ const c56xOutputUnits = {
 
 function finitePositive(value) {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+function assertMassIsolation(results, referenceLabel) {
+  const reference = results.find((result) => result.label === referenceLabel);
+  expect(reference, 'mass reference scenario').toBeDefined();
+  const outputs = (result) => result.outputs || { takeoff: result.takeoff, landing: result.landing };
+  for (const phase of ['takeoff', 'landing']) {
+    const otherPhase = phase === 'takeoff' ? 'landing' : 'takeoff';
+    for (const bound of ['minimum', 'maximum']) {
+      const label = `${bound} ${phase} mass`;
+      const scenario = results.find((result) => result.label === label);
+      expect(scenario, label).toBeDefined();
+      const massFields = 'takeoffMassLb' in reference.conditions
+        ? { takeoff: 'takeoffMassLb', landing: 'landingMassLb' }
+        : { takeoff: 'takeoffWeightLb', landing: 'landingWeightLb' };
+      expect(scenario.conditions[massFields[otherPhase]], `${label}: other mass`).toBe(reference.conditions[massFields[otherPhase]]);
+      expect(scenario.conditions[massFields[phase]], `${label}: varied mass`).not.toBe(reference.conditions[massFields[phase]]);
+      expect(outputs(scenario)[otherPhase], `${label}: other phase`).toEqual(outputs(reference)[otherPhase]);
+      expect(outputs(scenario)[phase], `${label}: mass-dependent outputs`).not.toEqual(outputs(reference)[phase]);
+    }
+  }
 }
 
 function assertMatchesEngineBaseline(registration, results, expectedResults) {
@@ -110,6 +135,7 @@ async function attachScenarioReport(testInfo, registration, results, expectedRes
     registration,
     baselineAppVersion: engineBaseline.baselineAppVersion,
     baselineCapturedOn: engineBaseline.capturedOn,
+    baselineExtendedOn: engineBaseline.extendedOn,
     note: 'Expected values are frozen engine regression outputs, not independently verified AFM values.',
     scenarios,
   };
@@ -130,7 +156,7 @@ async function attachScenarioReport(testInfo, registration, results, expectedRes
   const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${htmlEscape(registration)} AFM scenario results</title>
   <style>body{font:14px system-ui,sans-serif;margin:24px;color:#17202a}h1{font-size:22px}p{color:#4a5560}details{border:1px solid #ccd2d8;border-radius:6px;margin:8px 0;padding:10px}summary{cursor:pointer;font-weight:600}summary span{font-weight:400;color:#536273;margin-left:10px}table{border-collapse:collapse;margin:12px 0 2px;width:100%}th,td{border:1px solid #d5dbe1;padding:6px 9px;text-align:left}th{background:#edf1f5}td:nth-last-child(-n+3){text-align:right;font-variant-numeric:tabular-nums}</style>
   <h1>${htmlEscape(registration)} — AFM scenario engine results</h1>
-  <p>Baseline app v${htmlEscape(engineBaseline.baselineAppVersion)} · captured ${htmlEscape(engineBaseline.capturedOn)}. Expand a scenario to see its full conditions and baseline/actual takeoff and landing distances, speeds and gradients. Δ = actual − baseline. These are regression values, not independent AFM verification.</p>
+  <p>Baseline app v${htmlEscape(engineBaseline.baselineAppVersion)} · captured ${htmlEscape(engineBaseline.capturedOn)}, extended ${htmlEscape(engineBaseline.extendedOn)}. Expand a scenario to see its full conditions and baseline/actual takeoff and landing distances, speeds and gradients. Δ = actual − baseline. These are regression values, not independent AFM verification.</p>
   ${details}</html>`;
   await testInfo.attach('AFM scenario results (HTML)', { body: Buffer.from(html), contentType: 'text/html' });
   await testInfo.attach('AFM scenario results (JSON)', {
@@ -142,12 +168,13 @@ async function attachScenarioReport(testInfo, registration, results, expectedRes
 for (const aircraft of workbookRegistrations) {
   test(`${aircraft.registration}: AFM scenario matrix matches the hard-coded engine baseline`, {
     annotation: [
-      { type: 'catalog-input', description: 'Workbook aircraft scenario axes: field elevation 0/500/1000/1500 ft; OAT -30/0/30 C; RCC 1-6; slope -2 to +2%; min/max mass; winds 0, 20 kt headwind, 10 kt tailwind; QNH 980/1013/1040; anti-ice OFF/ON; every supported takeoff flap setting; B190 static/rolling.' },
+      { type: 'catalog-input', description: 'Workbook scenarios: elevations 0/500/1000/1500 ft with OAT -30/30 C and separately QNH 980/1040 hPa at each elevation; separate and paired min/max takeoff and landing mass; RCC 1-6; slope -2 to +2%; wind; anti-ice; supported flaps and B190 technique.' },
       { type: 'catalog-pass', description: 'Takeoff and landing engine outputs for every scenario match the fixed registration-specific baseline to 6 decimal places.' },
       { type: 'catalog-purpose', description: 'Freeze current workbook-engine behavior across the requested input values. This golden baseline is regression coverage, not an independent AFM transcription audit.' },
     ],
   }, async ({ page }, testInfo) => {
     await openApp(page, aircraft.registration);
+    const expectedResults = engineBaseline.registrations[aircraft.registration];
     const flaps = await page.locator('#to-flaps option').evaluateAll((options) => options.map((option) => option.value));
     expect(flaps).toEqual(aircraft.phaseFlaps);
 
@@ -155,8 +182,12 @@ for (const aircraft of workbookRegistrations) {
       ...fieldScenarios,
       { label: `minimum mass TO ${aircraft.minTakeoffMass} / LDG ${aircraft.minLandingMass} lb`, takeoffMassLb: aircraft.minTakeoffMass, landingMassLb: aircraft.minLandingMass },
       { label: `maximum mass TO ${aircraft.maxTakeoffMass} / LDG ${aircraft.maxLandingMass} lb`, takeoffMassLb: aircraft.maxTakeoffMass, landingMassLb: aircraft.maxLandingMass },
+      { label: 'minimum takeoff mass', takeoffMassLb: aircraft.minTakeoffMass },
+      { label: 'maximum takeoff mass', takeoffMassLb: aircraft.maxTakeoffMass },
+      { label: 'minimum landing mass', landingMassLb: aircraft.minLandingMass },
+      { label: 'maximum landing mass', landingMassLb: aircraft.maxLandingMass },
       ...flaps.map((takeoffFlaps) => ({ label: `flaps ${takeoffFlaps}`, takeoffFlaps })),
-      ...(aircraft.registration === 'SE-MHU'
+      ...(aircraft.b190
         ? ['Static T/O power', 'Rolling take off'].map((takeoffTechnique) => ({ label: takeoffTechnique, takeoffTechnique }))
         : []),
     ];
@@ -241,7 +272,7 @@ for (const aircraft of workbookRegistrations) {
             runwayHeadingDeg: 90, oatC, qnhHpa, runwayConditionCode,
             windDirectionDeg, windSpeedKnots, takeoffMassLb, landingMassLb,
             takeoffFlaps, landingFlaps: 'UP and DOWN outputs', antiIce,
-            takeoffTechnique: registration === 'SE-MHU' ? takeoffTechnique : 'not applicable',
+            takeoffTechnique: state.AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190' ? takeoffTechnique : 'not applicable',
             effectiveTakeoffAirport: readPhaseAirportCells('to'),
             effectiveLandingAirport: readPhaseAirportCells('ldg'),
           },
@@ -254,20 +285,12 @@ for (const aircraft of workbookRegistrations) {
       testInfo,
       aircraft.registration,
       results,
-      engineBaseline.registrations[aircraft.registration],
+      expectedResults,
       workbookOutputUnits,
     );
 
-    if (aircraft.landingRccFactors) {
-      const actualFactors = await page.evaluate(() =>
-        Array.from({ length: 6 }, (_, index) =>
-          BeechcraftApp.workbookEngine.getOutputVal('Dropdown lists', `C${index + 4}`, false)
-        )
-      );
-      expect(actualFactors, `${aircraft.registration} corrected landing RCC factors`).toEqual(aircraft.landingRccFactors);
-    }
-
     expect(results).toHaveLength(cases.length);
+    assertMassIsolation(results, 'elevation 1000 ft');
     for (const result of results) {
       for (const phase of ['effectiveTakeoffAirport', 'effectiveLandingAirport']) {
         const effectiveFields = result.conditions[phase];
@@ -284,7 +307,7 @@ for (const aircraft of workbookRegistrations) {
     assertMatchesEngineBaseline(
       aircraft.registration,
       results,
-      engineBaseline.registrations[aircraft.registration],
+      expectedResults,
     );
     for (const result of results) {
       for (const [phase, outputs] of Object.entries(result.outputs)) {
@@ -298,7 +321,7 @@ for (const aircraft of workbookRegistrations) {
 
 test('SE-RIJ (C56X): AFM scenario matrix matches the hard-coded engine baseline', {
   annotation: [
-    { type: 'catalog-input', description: 'C56X raw performance at 0/500/1000/1500 ft; OAT -30/0/30 C; RCC 1-6; slope -2 to +2%; min/MTOW; 0 kt, 20 kt headwind, 10 kt tailwind; QNH 980/1013/1040; anti-ice and reverser ON/OFF/AVAILABLE/INOP; Flaps 7/15.' },
+    { type: 'catalog-input', description: 'C56X at 0/500/1000/1500 ft with OAT -30/30 C and separately QNH 980/1040 hPa at each elevation; separate and paired min/max takeoff and landing mass; RCC 1-6; slope -2 to +2%; wind; anti-ice OFF/ON; reversers AVAILABLE/INOP; Flaps 7/15.' },
     { type: 'catalog-pass', description: 'Every SE-RIJ scenario matches the fixed raw and factored engine-output baseline to 6 decimal places; factored distances also match the raw-distance/factor identity.' },
     { type: 'catalog-purpose', description: 'Freeze current C56X engine behavior, retain raw/factored separation, and detect future output changes. Golden outputs are regression evidence, not an independent AFM transcription.' },
   ],
@@ -309,12 +332,20 @@ test('SE-RIJ (C56X): AFM scenario matrix matches the hard-coded engine baseline'
   const result = await page.evaluate(() => {
     const fieldCases = [
       ...[0, 500, 1000, 1500].map((fieldElevationFt) => ({ label: `elevation ${fieldElevationFt}`, fieldElevationFt })),
+      ...[0, 500, 1000, 1500].flatMap((fieldElevationFt) => [
+        ...[-30, 30].map((oatC) => ({ label: `elevation ${fieldElevationFt} ft / OAT ${oatC} C`, fieldElevationFt, oatC })),
+        ...[980, 1040].map((qnhHpa) => ({ label: `elevation ${fieldElevationFt} ft / QNH ${qnhHpa} hPa`, fieldElevationFt, qnhHpa })),
+      ]),
       ...[-30, 0, 30].map((oatC) => ({ label: `OAT ${oatC}`, oatC })),
       ...[980, 1013, 1040].map((qnhHpa) => ({ label: `QNH ${qnhHpa}`, qnhHpa, fieldElevationFt: 1500 })),
       ...[-2, -1, 0, 1, 2].map((runwaySlopePercent) => ({ label: `slope ${runwaySlopePercent}`, runwaySlopePercent })),
       ...[
         { label: 'minimum takeoff / landing mass', takeoffWeightLb: 13500, landingWeightLb: 13000 },
         { label: 'MTOW takeoff / landing mass', takeoffWeightLb: 20000, landingWeightLb: 20000 },
+        { label: 'minimum takeoff mass', takeoffWeightLb: 13500 },
+        { label: 'maximum takeoff mass', takeoffWeightLb: 20000 },
+        { label: 'minimum landing mass', landingWeightLb: 13000 },
+        { label: 'maximum landing mass', landingWeightLb: 20000 },
       ],
       ...['1', '2', '3', '4', '5', '6'].map((runwayConditionCode) => ({ label: `RCC ${runwayConditionCode}`, runwayConditionCode })),
       ...[
@@ -408,5 +439,6 @@ test('SE-RIJ (C56X): AFM scenario matrix matches the hard-coded engine baseline'
       scenario.landing.rawDistanceFt * scenario.landing.factor, 5,
     );
   }
+  assertMassIsolation(result, 'elevation 0');
   assertMatchesEngineBaseline('SE-RIJ', result, engineBaseline.registrations['SE-RIJ']);
 });

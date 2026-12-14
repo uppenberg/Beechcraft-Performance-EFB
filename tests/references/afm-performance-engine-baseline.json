@@ -1,6 +1,7 @@
 {
   "baselineAppVersion": "0.96.5",
   "capturedOn": "2026-12-13",
+  "extendedOn": "2026-12-14",
   "provenance": "Hard-coded outputs captured from the application engine for the per-registration AFM scenario matrix. App-regression baseline only; not independent AFM truth.",
   "registrations": {
     "SE-LTL": [
@@ -101,6 +102,422 @@
             "vrefDown": 88.75,
             "ldgDistDown": 1000.481471,
             "missedClimb": 6.9275
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 0 ft / OAT -30 C",
+          "fieldElevationFt": 0,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 395.30487805,
+            "tod": 632.77439024,
+            "asd": 805.85365854,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 6.278075
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1475.2413415,
+            "vrefDown": 88.75,
+            "ldgDistDown": 867.78902439,
+            "missedClimb": 7.87
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 0 ft / OAT 30 C",
+          "fieldElevationFt": 0,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 520.1402439,
+            "tod": 893.23170732,
+            "asd": 987.80487805,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 5.1887538462
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1729.7386494,
+            "vrefDown": 88.75,
+            "ldgDistDown": 1017.4933232,
+            "missedClimb": 6.52
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 0 ft / QNH 980 hPa",
+          "fieldElevationFt": 0,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 473.97765244,
+            "tod": 797.51158537,
+            "asd": 918.86432927,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 5.6152916667
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1659.1734867,
+            "vrefDown": 88.75,
+            "ldgDistDown": 975.98440396,
+            "missedClimb": 7.02695
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 0 ft / QNH 1040 hPa",
+          "fieldElevationFt": 0,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 451.24085366,
+            "tod": 750.36585366,
+            "asd": 884.90853659,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 5.8347416667
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1544.6496982,
+            "vrefDown": 88.75,
+            "ldgDistDown": 908.61746951,
+            "missedClimb": 7.22
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 500 ft / OAT -30 C",
+          "fieldElevationFt": 500,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 407.8445122,
+            "tod": 644.43597561,
+            "asd": 820.47256098,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 6.1672416667
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1509.9455198,
+            "vrefDown": 88.75,
+            "ldgDistDown": 888.20324695,
+            "missedClimb": 7.805
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 500 ft / OAT 30 C",
+          "fieldElevationFt": 500,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 535.45121951,
+            "tod": 940.85365854,
+            "asd": 1015.0152439,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 4.9841384615
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1804.9310358,
+            "vrefDown": 88.75,
+            "ldgDistDown": 1061.7241387,
+            "missedClimb": 6.475
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 500 ft / QNH 980 hPa",
+          "fieldElevationFt": 500,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 486.71128049,
+            "tod": 821.32256098,
+            "asd": 932.65243902,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 5.5048846154
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1700.0087366,
+            "vrefDown": 88.75,
+            "ldgDistDown": 1000.0051392,
+            "missedClimb": 6.92945
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 500 ft / QNH 1040 hPa",
+          "fieldElevationFt": 500,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 451.24085366,
+            "tod": 750.36585366,
+            "asd": 884.90853659,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 5.8347416667
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1544.6496982,
+            "vrefDown": 88.75,
+            "ldgDistDown": 908.61746951,
+            "missedClimb": 7.22
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 1000 ft / OAT -30 C",
+          "fieldElevationFt": 1000,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 420.38414634,
+            "tod": 656.09756098,
+            "asd": 835.09146341,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 6.0602875
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1544.6496982,
+            "vrefDown": 88.75,
+            "ldgDistDown": 908.61746951,
+            "missedClimb": 7.74
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 1000 ft / OAT 30 C",
+          "fieldElevationFt": 1000,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 550.76219512,
+            "tod": 972.80487805,
+            "asd": 1041.9969512,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 4.7795230769
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1880.1234223,
+            "vrefDown": 88.75,
+            "ldgDistDown": 1105.9549543,
+            "missedClimb": 6.43
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 1000 ft / QNH 980 hPa",
+          "fieldElevationFt": 1000,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 499.47042683,
+            "tod": 845.13353659,
+            "asd": 946.37195122,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 5.4025769231
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1740.4969447,
+            "vrefDown": 88.75,
+            "ldgDistDown": 1023.8217322,
+            "missedClimb": 6.83195
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 1000 ft / QNH 1040 hPa",
+          "fieldElevationFt": 1000,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 455.60448171,
+            "tod": 759.41402439,
+            "asd": 891.42530488,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 5.792625
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1566.6290111,
+            "vrefDown": 88.75,
+            "ldgDistDown": 921.54647713,
+            "missedClimb": 7.18295
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 1500 ft / OAT -30 C",
+          "fieldElevationFt": 1500,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 428.27439024,
+            "tod": 667.75914634,
+            "asd": 849.71036585,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 6.0048708333
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1579.3538765,
+            "vrefDown": 88.75,
+            "ldgDistDown": 929.03169207,
+            "missedClimb": 7.61
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 1500 ft / OAT 30 C",
+          "fieldElevationFt": 1500,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 567.15091463,
+            "tod": 1004.7560976,
+            "asd": 1062.2332317,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 4.5749076923
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1932.1796898,
+            "vrefDown": 88.75,
+            "ldgDistDown": 1136.5762881,
+            "missedClimb": 6.385
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 1500 ft / QNH 980 hPa",
+          "fieldElevationFt": 1500,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 512.22957317,
+            "tod": 880.61189024,
+            "asd": 972.19207317,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 5.3002692308
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1809.3268984,
+            "vrefDown": 88.75,
+            "ldgDistDown": 1064.3099402,
+            "missedClimb": 6.7026
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 1500 ft / QNH 1040 hPa",
+          "fieldElevationFt": 1500,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 467.08771341,
+            "tod": 783.225,
+            "asd": 908.57469512,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 5.6817916667
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1624.4693084,
+            "vrefDown": 88.75,
+            "ldgDistDown": 955.5701814,
+            "missedClimb": 7.08545
           }
         }
       },
@@ -710,6 +1127,106 @@
         }
       },
       {
+        "label": "minimum takeoff mass",
+        "inputs": {
+          "label": "minimum takeoff mass",
+          "takeoffMassLb": 9200
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 429.87804878,
+            "tod": 621.98170732,
+            "asd": 872.43902439,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 8.36385
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1660.3302927,
+            "vrefDown": 88.75,
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
+          }
+        }
+      },
+      {
+        "label": "maximum takeoff mass",
+        "inputs": {
+          "label": "maximum takeoff mass",
+          "takeoffMassLb": 12500
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 518.29268293,
+            "tod": 1036.5853659,
+            "asd": 975.6097561,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 3.593
+          },
+          "landing": {
+            "vrefUp": 111.75,
+            "ldgDistUp": 1660.3302927,
+            "vrefDown": 88.75,
+            "ldgDistDown": 976.66487805,
+            "missedClimb": 7.025
+          }
+        }
+      },
+      {
+        "label": "minimum landing mass",
+        "inputs": {
+          "label": "minimum landing mass",
+          "landingMassLb": 9000
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 474.20731707,
+            "tod": 797.98780488,
+            "asd": 919.20731707,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 5.613075
+          },
+          "landing": {
+            "vrefUp": 103,
+            "ldgDistUp": 1322.1430732,
+            "vrefDown": 80,
+            "ldgDistDown": 777.73121951,
+            "missedClimb": 9.4
+          }
+        }
+      },
+      {
+        "label": "maximum landing mass",
+        "inputs": {
+          "label": "maximum landing mass",
+          "landingMassLb": 12500
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 474.20731707,
+            "tod": 797.98780488,
+            "asd": 919.20731707,
+            "v1": 94,
+            "vr": 94,
+            "v2": 103,
+            "climbGrad": 5.613075
+          },
+          "landing": {
+            "vrefUp": 121,
+            "ldgDistUp": 2080.7792683,
+            "vrefDown": 97,
+            "ldgDistDown": 1223.9878049,
+            "missedClimb": 4.75
+          }
+        }
+      },
+      {
         "label": "flaps UP",
         "inputs": {
           "label": "flaps UP",
@@ -857,6 +1374,422 @@
             "ldgDistUp": 1229.8712737,
             "vrefDown": 98.25,
             "ldgDistDown": 956.68597561,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 0 ft / OAT -30 C",
+          "fieldElevationFt": 0,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 437.5,
+            "tod": 1182.9268293,
+            "asd": 833.84146341,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.4597181818
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1136.0649175,
+            "vrefDown": 98.25,
+            "ldgDistDown": 872.26025499,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 0 ft / OAT 30 C",
+          "fieldElevationFt": 0,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 557.24932249,
+            "tod": 1545.2961672,
+            "asd": 1019.933835,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.3632
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1272.8658537,
+            "vrefDown": 98.25,
+            "ldgDistDown": 995.38109756,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 0 ft / QNH 980 hPa",
+          "fieldElevationFt": 0,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 496.54471545,
+            "tod": 1366.4847561,
+            "asd": 932.12271341,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.8560795455
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1213.8460212,
+            "vrefDown": 98.25,
+            "ldgDistDown": 942.26324834,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 0 ft / QNH 1040 hPa",
+          "fieldElevationFt": 0,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 473.06910569,
+            "tod": 1299.6080139,
+            "asd": 890.24390244,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.0969909091
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1175.1508992,
+            "vrefDown": 98.25,
+            "ldgDistDown": 907.43763858,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 500 ft / OAT -30 C",
+          "fieldElevationFt": 500,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 443.42818428,
+            "tod": 1182.9268293,
+            "asd": 854.99237805,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.3388090909
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1147.790712,
+            "vrefDown": 98.25,
+            "ldgDistDown": 882.81347007,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 500 ft / OAT 30 C",
+          "fieldElevationFt": 500,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 576.81233062,
+            "tod": 1602.1341463,
+            "asd": 1041.4926051,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.1232
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1289.1516794,
+            "vrefDown": 98.25,
+            "ldgDistDown": 1010.0383407,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 500 ft / QNH 980 hPa",
+          "fieldElevationFt": 500,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 508.40108401,
+            "tod": 1407.28223,
+            "asd": 953.27362805,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.7049431818
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1229.5585859,
+            "vrefDown": 98.25,
+            "ldgDistDown": 956.40455654,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 500 ft / QNH 1040 hPa",
+          "fieldElevationFt": 500,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 473.06910569,
+            "tod": 1299.6080139,
+            "asd": 890.24390244,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.0969909091
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1175.1508992,
+            "vrefDown": 98.25,
+            "ldgDistDown": 907.43763858,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 1000 ft / OAT -30 C",
+          "fieldElevationFt": 1000,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 449.35636856,
+            "tod": 1182.9268293,
+            "asd": 876.14329268,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.2179
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1159.5165065,
+            "vrefDown": 98.25,
+            "ldgDistDown": 893.36668514,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 1000 ft / OAT 30 C",
+          "fieldElevationFt": 1000,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 596.37533875,
+            "tod": 1658.9721254,
+            "asd": 1063.0513752,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 5.8832
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1305.7505358,
+            "vrefDown": 98.25,
+            "ldgDistDown": 1024.6955839,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 1000 ft / QNH 980 hPa",
+          "fieldElevationFt": 1000,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 520.25745257,
+            "tod": 1448.2229965,
+            "asd": 973.89951998,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.5538068182
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1245.1929786,
+            "vrefDown": 98.25,
+            "ldgDistDown": 970.47550998,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 1000 ft / QNH 1040 hPa",
+          "fieldElevationFt": 1000,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 477.57452575,
+            "tod": 1312.4429443,
+            "asd": 898.28125,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.0510454545
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1182.5772358,
+            "vrefDown": 98.25,
+            "ldgDistDown": 914.12134146,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 1500 ft / OAT -30 C",
+          "fieldElevationFt": 1500,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 461.21273713,
+            "tod": 1223.8675958,
+            "asd": 886.71875,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.0969909091
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1167.3337029,
+            "vrefDown": 98.25,
+            "ldgDistDown": 900.40216186,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 1500 ft / OAT 30 C",
+          "fieldElevationFt": 1500,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 615.93834688,
+            "tod": 1725.283101,
+            "asd": 1088.4146341,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 5.6432
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1317.6522173,
+            "vrefDown": 98.25,
+            "ldgDistDown": 1034.9556541,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 1500 ft / QNH 980 hPa",
+          "fieldElevationFt": 1500,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 537.92344173,
+            "tod": 1496.983885,
+            "asd": 992.92196419,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.4026704545
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1258.9121582,
+            "vrefDown": 98.25,
+            "ldgDistDown": 982.82277162,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 1500 ft / QNH 1040 hPa",
+          "fieldElevationFt": 1500,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 489.43089431,
+            "tod": 1346.2190767,
+            "asd": 919.43216463,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.9301363636
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1202.1202267,
+            "vrefDown": 98.25,
+            "ldgDistDown": 931.71003326,
             "missedClimb": 7
           }
         }
@@ -1467,6 +2400,106 @@
         }
       },
       {
+        "label": "minimum takeoff mass",
+        "inputs": {
+          "label": "minimum takeoff mass",
+          "takeoffMassLb": 9200
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 426.15176152,
+            "tod": 954.70383275,
+            "asd": 873.94563008,
+            "v1": 95,
+            "vr": 95,
+            "v2": 108.6,
+            "climbGrad": 9.3379545455
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1214.236881,
+            "vrefDown": 98.25,
+            "ldgDistDown": 942.61502217,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "maximum takeoff mass",
+        "inputs": {
+          "label": "maximum takeoff mass",
+          "takeoffMassLb": 12500
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 564.02439024,
+            "tod": 1981.7073171,
+            "asd": 1006.097561,
+            "v1": 95,
+            "vr": 95,
+            "v2": 121,
+            "climbGrad": 4.89125
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1214.236881,
+            "vrefDown": 98.25,
+            "ldgDistDown": 942.61502217,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "minimum landing mass",
+        "inputs": {
+          "label": "minimum landing mass",
+          "landingMassLb": 9000
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 496.78184282,
+            "tod": 1367.1602787,
+            "asd": 932.54573171,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.8530568182
+          },
+          "landing": {
+            "vrefUp": 117,
+            "ldgDistUp": 1123.5015662,
+            "vrefDown": 93,
+            "ldgDistDown": 860.95323883,
+            "missedClimb": 7
+          }
+        }
+      },
+      {
+        "label": "maximum landing mass",
+        "inputs": {
+          "label": "maximum landing mass",
+          "landingMassLb": 12500
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 496.78184282,
+            "tod": 1367.1602787,
+            "asd": 932.54573171,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.8530568182
+          },
+          "landing": {
+            "vrefUp": 132,
+            "ldgDistUp": 1302.3500554,
+            "vrefDown": 103,
+            "ldgDistDown": 1021.7641353,
+            "missedClimb": 4.6666666667
+          }
+        }
+      },
+      {
         "label": "flaps UP",
         "inputs": {
           "label": "flaps UP",
@@ -1615,6 +2648,422 @@
             "vrefDown": 98.25,
             "ldgDistDown": 962.22046246,
             "missedClimb": 6.3801673295
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 0 ft / OAT -30 C",
+          "fieldElevationFt": 0,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 437.5,
+            "tod": 1131.097561,
+            "asd": 833.84146341,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.5810298678
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1139.214939,
+            "vrefDown": 98.25,
+            "ldgDistDown": 873.64883592,
+            "missedClimb": 6.6123101867
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 0 ft / OAT 30 C",
+          "fieldElevationFt": 0,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 548.47560976,
+            "tod": 1444.033101,
+            "asd": 1011.00271,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.2400248678
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1284.3216463,
+            "vrefDown": 98.25,
+            "ldgDistDown": 1005.5640244,
+            "missedClimb": 6.264095901
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 0 ft / QNH 980 hPa",
+          "fieldElevationFt": 0,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 492.76585366,
+            "tod": 1307.6078799,
+            "asd": 927.6077439,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.9306777844
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1221.7184669,
+            "vrefDown": 98.25,
+            "ldgDistDown": 948.65204308,
+            "missedClimb": 6.438783401
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 0 ft / QNH 1040 hPa",
+          "fieldElevationFt": 0,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 470.79268293,
+            "tod": 1229.5966229,
+            "asd": 893,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.1681173678
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1180.6739983,
+            "vrefDown": 98.25,
+            "ldgDistDown": 911.33888977,
+            "missedClimb": 6.4962387581
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 500 ft / OAT -30 C",
+          "fieldElevationFt": 500,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 443.04878049,
+            "tod": 1160.6472795,
+            "asd": 847.28658537,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.4022798678
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1149.5797038,
+            "vrefDown": 98.25,
+            "ldgDistDown": 883.07134938,
+            "missedClimb": 6.5832923295
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 500 ft / OAT 30 C",
+          "fieldElevationFt": 500,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 569.68368902,
+            "tod": 1500.8710801,
+            "asd": 1036.3617886,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.0397748678
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1303.4014096,
+            "vrefDown": 98.25,
+            "ldgDistDown": 1022.5245486,
+            "missedClimb": 6.1864173295
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 500 ft / QNH 980 hPa",
+          "fieldElevationFt": 500,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 504.95097561,
+            "tod": 1347.0075047,
+            "asd": 947.72164634,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.7817194511
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1236.3535148,
+            "vrefDown": 98.25,
+            "ldgDistDown": 961.95663209,
+            "missedClimb": 6.3813280438
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 500 ft / QNH 1040 hPa",
+          "fieldElevationFt": 500,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 470.79268293,
+            "tod": 1229.5966229,
+            "asd": 893,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.1681173678
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1180.6739983,
+            "vrefDown": 98.25,
+            "ldgDistDown": 911.33888977,
+            "missedClimb": 6.4962387581
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 1000 ft / OAT -30 C",
+          "fieldElevationFt": 1000,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 448.59756098,
+            "tod": 1190.1969981,
+            "asd": 860.73170732,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.2318715344
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1159.9444686,
+            "vrefDown": 98.25,
+            "ldgDistDown": 892.49386284,
+            "missedClimb": 6.5542744724
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 1000 ft / OAT 30 C",
+          "fieldElevationFt": 1000,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 590.89176829,
+            "tod": 1557.7090592,
+            "asd": 1061.7208672,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 5.8348523678
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1323.7540386,
+            "vrefDown": 98.25,
+            "ldgDistDown": 1039.4850729,
+            "missedClimb": 6.1051673295
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 1000 ft / QNH 980 hPa",
+          "fieldElevationFt": 1000,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 517.15829268,
+            "tod": 1386.4071295,
+            "asd": 967.88932927,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.6342507011
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1250.8641855,
+            "vrefDown": 98.25,
+            "ldgDistDown": 975.14815093,
+            "missedClimb": 6.3232923295
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 1000 ft / QNH 1040 hPa",
+          "fieldElevationFt": 1000,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 475.0097561,
+            "tod": 1244.5684803,
+            "asd": 899.64189024,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.1228340344
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1188.5512195,
+            "vrefDown": 98.25,
+            "ldgDistDown": 918.5,
+            "missedClimb": 6.4852119724
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 1500 ft / OAT -30 C",
+          "fieldElevationFt": 1500,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 459.69512195,
+            "tod": 1209.8968105,
+            "asd": 874.17682927,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.1722882011
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1170.3092334,
+            "vrefDown": 98.25,
+            "ldgDistDown": 901.91637631,
+            "missedClimb": 6.5252566152
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 1500 ft / OAT 30 C",
+          "fieldElevationFt": 1500,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 612.09984756,
+            "tod": 1619.2835366,
+            "asd": 1088.4146341,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 5.5678523678
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1341.8452645,
+            "vrefDown": 98.25,
+            "ldgDistDown": 1054.5610944,
+            "missedClimb": 5.9301673295
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 1500 ft / QNH 980 hPa",
+          "fieldElevationFt": 1500,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 532.62829268,
+            "tod": 1424.3292683,
+            "asd": 990.52859079,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.5143673678
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1267.4063502,
+            "vrefDown": 98.25,
+            "ldgDistDown": 990.18648242,
+            "missedClimb": 6.2936941152
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 1500 ft / QNH 1040 hPa",
+          "fieldElevationFt": 1500,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 486.10731707,
+            "tod": 1283.9681051,
+            "asd": 917.12054878,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 7.0036673678
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1209.2807491,
+            "vrefDown": 98.25,
+            "ldgDistDown": 937.34502692,
+            "missedClimb": 6.4561941152
           }
         }
       },
@@ -2224,6 +3673,106 @@
         }
       },
       {
+        "label": "minimum takeoff mass",
+        "inputs": {
+          "label": "minimum takeoff mass",
+          "takeoffMassLb": 9200
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 423.17073171,
+            "tod": 912.75797373,
+            "asd": 870.54878049,
+            "v1": 95,
+            "vr": 95,
+            "v2": 108.6,
+            "climbGrad": 9.439274718
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1222.1330575,
+            "vrefDown": 98.25,
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
+          }
+        }
+      },
+      {
+        "label": "maximum takeoff mass",
+        "inputs": {
+          "label": "maximum takeoff mass",
+          "takeoffMassLb": 12500
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 564.02439024,
+            "tod": 1890.2439024,
+            "asd": 1006.097561,
+            "v1": 95,
+            "vr": 95,
+            "v2": 121,
+            "climbGrad": 4.8964173295
+          },
+          "landing": {
+            "vrefUp": 125,
+            "ldgDistUp": 1222.1330575,
+            "vrefDown": 98.25,
+            "ldgDistDown": 949.02894362,
+            "missedClimb": 6.4382030438
+          }
+        }
+      },
+      {
+        "label": "minimum landing mass",
+        "inputs": {
+          "label": "minimum landing mass",
+          "landingMassLb": 9000
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 492.98780488,
+            "tod": 1308.3958724,
+            "asd": 927.95731707,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.9276986178
+          },
+          "landing": {
+            "vrefUp": 117,
+            "ldgDistUp": 1133.0324477,
+            "vrefDown": 93,
+            "ldgDistDown": 868.02838929,
+            "missedClimb": 8.4551673295
+          }
+        }
+      },
+      {
+        "label": "maximum landing mass",
+        "inputs": {
+          "label": "maximum landing mass",
+          "landingMassLb": 12500
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 492.98780488,
+            "tod": 1308.3958724,
+            "asd": 927.95731707,
+            "v1": 95,
+            "vr": 95,
+            "v2": 114.4,
+            "climbGrad": 6.9276986178
+          },
+          "landing": {
+            "vrefUp": 132,
+            "ldgDistUp": 1316.3747228,
+            "vrefDown": 103,
+            "ldgDistDown": 1033.335643,
+            "missedClimb": 4.3385006629
+          }
+        }
+      },
+      {
         "label": "flaps UP",
         "inputs": {
           "label": "flaps UP",
@@ -2372,6 +3921,422 @@
             "vrefDown": 104.9,
             "ldgDistDown": 1207.5598927,
             "missedClimb": 6.48345
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 0 ft / OAT -30 C",
+          "fieldElevationFt": 0,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 562.5,
+            "tod": 1044.2073171,
+            "asd": 1111.2804878,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 7.89
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1762.6954273,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1137.579561,
+            "missedClimb": 6.8093
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 0 ft / OAT 30 C",
+          "fieldElevationFt": 0,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 690.85365854,
+            "tod": 1485.8993902,
+            "asd": 1321.9235033,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 6.5900275
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1928.5150306,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1251.1546317,
+            "missedClimb": 5.7792
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 0 ft / QNH 980 hPa",
+          "fieldElevationFt": 0,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 630.88137472,
+            "tod": 1322.2408537,
+            "asd": 1232.7439024,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 7.044
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1835.3100187,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1187.3155824,
+            "missedClimb": 6.587741
+          }
+        }
+      },
+      {
+        "label": "elevation 0 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 0 ft / QNH 1040 hPa",
+          "fieldElevationFt": 0,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 595.7594235,
+            "tod": 1230.1829268,
+            "asd": 1184.4512195,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 7.3974
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1799.1851717,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1162.5725366,
+            "missedClimb": 6.6611
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 500 ft / OAT -30 C",
+          "fieldElevationFt": 500,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 562.5,
+            "tod": 1044.2073171,
+            "asd": 1111.2804878,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 7.89
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1762.6954273,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1137.579561,
+            "missedClimb": 6.8093
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 500 ft / OAT 30 C",
+          "fieldElevationFt": 500,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 708.99390244,
+            "tod": 1522.7896341,
+            "asd": 1349.6396896,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 6.4332775
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1946.9570402,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1263.7861451,
+            "missedClimb": 5.493
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 500 ft / QNH 980 hPa",
+          "fieldElevationFt": 500,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 646.44678492,
+            "tod": 1368.7347561,
+            "asd": 1260.3935698,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 6.924
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1864.2828757,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1207.1600051,
+            "missedClimb": 6.485521
+          }
+        }
+      },
+      {
+        "label": "elevation 500 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 500 ft / QNH 1040 hPa",
+          "fieldElevationFt": 500,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 595.7594235,
+            "tod": 1230.1829268,
+            "asd": 1184.4512195,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 7.3974
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1799.1851717,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1162.5725366,
+            "missedClimb": 6.6611
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 1000 ft / OAT -30 C",
+          "fieldElevationFt": 1000,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 562.5,
+            "tod": 1044.2073171,
+            "asd": 1111.2804878,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 7.8858
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1762.6954273,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1137.579561,
+            "missedClimb": 6.8093
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 1000 ft / OAT 30 C",
+          "fieldElevationFt": 1000,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 727.13414634,
+            "tod": 1563.7195122,
+            "asd": 1382.2831978,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 6.280185
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1964.830761,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1276.4176585,
+            "missedClimb": 5.2224
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 1000 ft / QNH 980 hPa",
+          "fieldElevationFt": 1000,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 661.96784922,
+            "tod": 1415.2286585,
+            "asd": 1288.1097561,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 6.80346875
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1893.4746712,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1227.1543856,
+            "missedClimb": 6.381971
+          }
+        }
+      },
+      {
+        "label": "elevation 1000 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 1000 ft / QNH 1040 hPa",
+          "fieldElevationFt": 1000,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 602.5,
+            "tod": 1247.8506098,
+            "asd": 1193.7195122,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 7.329
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1806.1182231,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1167.321202,
+            "missedClimb": 6.647021
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 1500 ft / OAT -30 C",
+          "fieldElevationFt": 1500,
+          "oatC": -30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 564.7172949,
+            "tod": 1090.7012195,
+            "asd": 1123.4756098,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 7.8258
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1762.6954273,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1137.579561,
+            "missedClimb": 6.8093
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 1500 ft / OAT 30 C",
+          "fieldElevationFt": 1500,
+          "oatC": 30
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 748.47560976,
+            "tod": 1604.6493902,
+            "asd": 1416.1585366,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 6.175685
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1977.4622744,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1286.1342073,
+            "missedClimb": 4.7624
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 1500 ft / QNH 980 hPa",
+          "fieldElevationFt": 1500,
+          "qnhHpa": 980
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 684.00776053,
+            "tod": 1438.9405488,
+            "asd": 1310.3935698,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 6.67284375
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1916.7688891,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1243.1093293,
+            "missedClimb": 6.278421
+          }
+        }
+      },
+      {
+        "label": "elevation 1500 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 1500 ft / QNH 1040 hPa",
+          "fieldElevationFt": 1500,
+          "qnhHpa": 1040
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 620.2383592,
+            "tod": 1294.3445122,
+            "asd": 1218.1097561,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 7.149
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1824.3630953,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1179.8176898,
+            "missedClimb": 6.609971
           }
         }
       },
@@ -2981,6 +4946,106 @@
         }
       },
       {
+        "label": "minimum takeoff mass",
+        "inputs": {
+          "label": "minimum takeoff mass",
+          "takeoffMassLb": 10000
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 505.43237251,
+            "tod": 945.12195122,
+            "asd": 1128.0487805,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 12
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1835.6749161,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
+          }
+        }
+      },
+      {
+        "label": "maximum takeoff mass",
+        "inputs": {
+          "label": "maximum takeoff mass",
+          "takeoffMassLb": 16600
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 841.46341463,
+            "tod": 1871.9512195,
+            "asd": 1493.902439,
+            "v1": 112,
+            "vr": 112,
+            "v2": 120,
+            "climbGrad": 3.193
+          },
+          "landing": {
+            "vrefUp": 119.9,
+            "ldgDistUp": 1835.6749161,
+            "vrefDown": 104.9,
+            "ldgDistDown": 1187.5655122,
+            "missedClimb": 6.587
+          }
+        }
+      },
+      {
+        "label": "minimum landing mass",
+        "inputs": {
+          "label": "minimum landing mass",
+          "landingMassLb": 10000
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 7.0416
+          },
+          "landing": {
+            "vrefUp": 107,
+            "ldgDistUp": 1600.4302439,
+            "vrefDown": 93,
+            "ldgDistDown": 1026.4390244,
+            "missedClimb": 6.9575
+          }
+        }
+      },
+      {
+        "label": "maximum landing mass",
+        "inputs": {
+          "label": "maximum landing mass",
+          "landingMassLb": 16600
+        },
+        "outputs": {
+          "takeoff": {
+            "tor": 631.23614191,
+            "tod": 1323.1707317,
+            "asd": 1233.2317073,
+            "v1": 107,
+            "vr": 107,
+            "v2": 118,
+            "climbGrad": 7.0416
+          },
+          "landing": {
+            "vrefUp": 130,
+            "ldgDistUp": 2070.0871951,
+            "vrefDown": 115,
+            "ldgDistDown": 1357.3841463,
+            "missedClimb": 2.645
+          }
+        }
+      },
+      {
         "label": "flaps UP",
         "inputs": {
           "label": "flaps UP",
@@ -3205,6 +5270,422 @@
           "vapp": 118,
           "missedApproachClimbGradient": 9.3,
           "landingClimbGradient": 24.75
+        }
+      },
+      {
+        "label": "elevation 0 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 0 ft / OAT -30 C",
+          "fieldElevationFt": 0,
+          "oatC": -30
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 2920,
+          "selectedDistanceFt": 3212.0000000000005,
+          "factor": 1.1,
+          "v1": 98,
+          "vr": 102,
+          "v2": 119,
+          "secondSegmentClimbGradient": 9
+        },
+        "landing": {
+          "rawDistanceFt": 2670,
+          "factoredDistanceFt": 4458.9,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.6,
+          "landingClimbGradient": 25.3
+        }
+      },
+      {
+        "label": "elevation 0 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 0 ft / OAT 30 C",
+          "fieldElevationFt": 0,
+          "oatC": 30
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3700,
+          "selectedDistanceFt": 4070.0000000000005,
+          "factor": 1.1,
+          "v1": 100,
+          "vr": 102,
+          "v2": 118,
+          "secondSegmentClimbGradient": 7.4
+        },
+        "landing": {
+          "rawDistanceFt": 3090,
+          "factoredDistanceFt": 5160.3,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 8,
+          "landingClimbGradient": 22
+        }
+      },
+      {
+        "label": "elevation 0 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 0 ft / QNH 980 hPa",
+          "fieldElevationFt": 0,
+          "qnhHpa": 980
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3276.7075,
+          "selectedDistanceFt": 3604.37825,
+          "factor": 1.1,
+          "v1": 97.89775,
+          "vr": 102,
+          "v2": 119,
+          "secondSegmentClimbGradient": 8.820450000000001
+        },
+        "landing": {
+          "rawDistanceFt": 2922.8425,
+          "factoredDistanceFt": 4881.146975000001,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.42045,
+          "landingClimbGradient": 25.0409
+        }
+      },
+      {
+        "label": "elevation 0 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 0 ft / QNH 1040 hPa",
+          "fieldElevationFt": 0,
+          "qnhHpa": 1040
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3160,
+          "selectedDistanceFt": 3476.0000000000005,
+          "factor": 1.1,
+          "v1": 97,
+          "vr": 102,
+          "v2": 119,
+          "secondSegmentClimbGradient": 9
+        },
+        "landing": {
+          "rawDistanceFt": 2860,
+          "factoredDistanceFt": 4776.2,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.6,
+          "landingClimbGradient": 25.4
+        }
+      },
+      {
+        "label": "elevation 500 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 500 ft / OAT -30 C",
+          "fieldElevationFt": 500,
+          "oatC": -30
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 2975,
+          "selectedDistanceFt": 3272.5000000000005,
+          "factor": 1.1,
+          "v1": 98,
+          "vr": 102,
+          "v2": 119,
+          "secondSegmentClimbGradient": 8.9
+        },
+        "landing": {
+          "rawDistanceFt": 2705,
+          "factoredDistanceFt": 4517.349999999999,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.5,
+          "landingClimbGradient": 25.1
+        }
+      },
+      {
+        "label": "elevation 500 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 500 ft / OAT 30 C",
+          "fieldElevationFt": 500,
+          "oatC": 30
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3835,
+          "selectedDistanceFt": 4218.5,
+          "factor": 1.1,
+          "v1": 100.5,
+          "vr": 102,
+          "v2": 118,
+          "secondSegmentClimbGradient": 7.050000000000001
+        },
+        "landing": {
+          "rawDistanceFt": 3130,
+          "factoredDistanceFt": 5227.099999999999,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 7.6,
+          "landingClimbGradient": 21.2
+        }
+      },
+      {
+        "label": "elevation 500 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 500 ft / QNH 980 hPa",
+          "fieldElevationFt": 500,
+          "qnhHpa": 980
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3345.685,
+          "selectedDistanceFt": 3680.2535000000003,
+          "factor": 1.1,
+          "v1": 98,
+          "vr": 102,
+          "v2": 119,
+          "secondSegmentClimbGradient": 8.72045
+        },
+        "landing": {
+          "rawDistanceFt": 2961.82,
+          "factoredDistanceFt": 4946.2394,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.32045,
+          "landingClimbGradient": 24.801125
+        }
+      },
+      {
+        "label": "elevation 500 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 500 ft / QNH 1040 hPa",
+          "fieldElevationFt": 500,
+          "qnhHpa": 1040
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3160,
+          "selectedDistanceFt": 3476.0000000000005,
+          "factor": 1.1,
+          "v1": 97,
+          "vr": 102,
+          "v2": 119,
+          "secondSegmentClimbGradient": 9
+        },
+        "landing": {
+          "rawDistanceFt": 2860,
+          "factoredDistanceFt": 4776.2,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.6,
+          "landingClimbGradient": 25.4
+        }
+      },
+      {
+        "label": "elevation 1000 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 1000 ft / OAT -30 C",
+          "fieldElevationFt": 1000,
+          "oatC": -30
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3030,
+          "selectedDistanceFt": 3333.0000000000005,
+          "factor": 1.1,
+          "v1": 98,
+          "vr": 102,
+          "v2": 119,
+          "secondSegmentClimbGradient": 8.8
+        },
+        "landing": {
+          "rawDistanceFt": 2740,
+          "factoredDistanceFt": 4575.8,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.4,
+          "landingClimbGradient": 24.9
+        }
+      },
+      {
+        "label": "elevation 1000 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 1000 ft / OAT 30 C",
+          "fieldElevationFt": 1000,
+          "oatC": 30
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3970,
+          "selectedDistanceFt": 4367,
+          "factor": 1.1,
+          "v1": 101,
+          "vr": 102,
+          "v2": 118,
+          "secondSegmentClimbGradient": 6.7
+        },
+        "landing": {
+          "rawDistanceFt": 3170,
+          "factoredDistanceFt": 5293.9,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 7.2,
+          "landingClimbGradient": 20.4
+        }
+      },
+      {
+        "label": "elevation 1000 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 1000 ft / QNH 980 hPa",
+          "fieldElevationFt": 1000,
+          "qnhHpa": 980
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3415.685,
+          "selectedDistanceFt": 3757.2535000000003,
+          "factor": 1.1,
+          "v1": 98,
+          "vr": 102,
+          "v2": 119,
+          "secondSegmentClimbGradient": 8.62045
+        },
+        "landing": {
+          "rawDistanceFt": 3001.82,
+          "factoredDistanceFt": 5013.0394,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.22045,
+          "landingClimbGradient": 24.551125
+        }
+      },
+      {
+        "label": "elevation 1000 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 1000 ft / QNH 1040 hPa",
+          "fieldElevationFt": 1000,
+          "qnhHpa": 1040
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3196.1075,
+          "selectedDistanceFt": 3515.7182500000004,
+          "factor": 1.1,
+          "v1": 97.27775,
+          "vr": 102,
+          "v2": 119,
+          "secondSegmentClimbGradient": 8.94445
+        },
+        "landing": {
+          "rawDistanceFt": 2879.4425,
+          "factoredDistanceFt": 4808.668975,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.54445,
+          "landingClimbGradient": 25.288899999999998
+        }
+      },
+      {
+        "label": "elevation 1500 ft / OAT -30 C",
+        "inputs": {
+          "label": "elevation 1500 ft / OAT -30 C",
+          "fieldElevationFt": 1500,
+          "oatC": -30
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3095,
+          "selectedDistanceFt": 3404.5000000000005,
+          "factor": 1.1,
+          "v1": 98,
+          "vr": 102,
+          "v2": 118.5,
+          "secondSegmentClimbGradient": 8.7
+        },
+        "landing": {
+          "rawDistanceFt": 2755,
+          "factoredDistanceFt": 4600.849999999999,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.3,
+          "landingClimbGradient": 24.65
+        }
+      },
+      {
+        "label": "elevation 1500 ft / OAT 30 C",
+        "inputs": {
+          "label": "elevation 1500 ft / OAT 30 C",
+          "fieldElevationFt": 1500,
+          "oatC": 30
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 4130,
+          "selectedDistanceFt": 4543,
+          "factor": 1.1,
+          "v1": 101.5,
+          "vr": 102,
+          "v2": 118,
+          "secondSegmentClimbGradient": 6.300000000000001
+        },
+        "landing": {
+          "rawDistanceFt": 3215,
+          "factoredDistanceFt": 5369.05,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 6.85,
+          "landingClimbGradient": 19.549999999999997
+        }
+      },
+      {
+        "label": "elevation 1500 ft / QNH 980 hPa",
+        "inputs": {
+          "label": "elevation 1500 ft / QNH 980 hPa",
+          "fieldElevationFt": 1500,
+          "qnhHpa": 980
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3489.6625,
+          "selectedDistanceFt": 3838.6287500000003,
+          "factor": 1.1,
+          "v1": 98,
+          "vr": 102,
+          "v2": 118.60225,
+          "secondSegmentClimbGradient": 8.480675
+        },
+        "landing": {
+          "rawDistanceFt": 3045.7975,
+          "factoredDistanceFt": 5086.481825,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.080675,
+          "landingClimbGradient": 24.26135
+        }
+      },
+      {
+        "label": "elevation 1500 ft / QNH 1040 hPa",
+        "inputs": {
+          "label": "elevation 1500 ft / QNH 1040 hPa",
+          "fieldElevationFt": 1500,
+          "qnhHpa": 1040
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3261.1075,
+          "selectedDistanceFt": 3587.2182500000004,
+          "factor": 1.1,
+          "v1": 97.77775,
+          "vr": 102,
+          "v2": 119,
+          "secondSegmentClimbGradient": 8.84445
+        },
+        "landing": {
+          "rawDistanceFt": 2914.4425,
+          "factoredDistanceFt": 4867.118975,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.44445,
+          "landingClimbGradient": 25.0889
         }
       },
       {
@@ -3526,6 +6007,106 @@
           "vr": 109,
           "v2": 126,
           "secondSegmentClimbGradient": 6.6
+        },
+        "landing": {
+          "rawDistanceFt": 3220,
+          "factoredDistanceFt": 5377.4,
+          "factor": 1.67,
+          "vref": 121,
+          "vapp": 128,
+          "missedApproachClimbGradient": 6.6,
+          "landingClimbGradient": 19
+        }
+      },
+      {
+        "label": "minimum takeoff mass",
+        "inputs": {
+          "label": "minimum takeoff mass",
+          "takeoffWeightLb": 13500
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 2570,
+          "selectedDistanceFt": 2827.0000000000005,
+          "factor": 1.1,
+          "v1": 88,
+          "vr": 89,
+          "v2": 106,
+          "secondSegmentClimbGradient": 15
+        },
+        "landing": {
+          "rawDistanceFt": 2860,
+          "factoredDistanceFt": 4776.2,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.6,
+          "landingClimbGradient": 25.4
+        }
+      },
+      {
+        "label": "maximum takeoff mass",
+        "inputs": {
+          "label": "maximum takeoff mass",
+          "takeoffWeightLb": 20000
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3980,
+          "selectedDistanceFt": 4378,
+          "factor": 1.1,
+          "v1": 108,
+          "vr": 109,
+          "v2": 126,
+          "secondSegmentClimbGradient": 6.6
+        },
+        "landing": {
+          "rawDistanceFt": 2860,
+          "factoredDistanceFt": 4776.2,
+          "factor": 1.67,
+          "vref": 112,
+          "vapp": 118,
+          "missedApproachClimbGradient": 9.6,
+          "landingClimbGradient": 25.4
+        }
+      },
+      {
+        "label": "minimum landing mass",
+        "inputs": {
+          "label": "minimum landing mass",
+          "landingWeightLb": 13000
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3160,
+          "selectedDistanceFt": 3476.0000000000005,
+          "factor": 1.1,
+          "v1": 97,
+          "vr": 102,
+          "v2": 119,
+          "secondSegmentClimbGradient": 9
+        },
+        "landing": {
+          "rawDistanceFt": 2370,
+          "factoredDistanceFt": 3957.8999999999996,
+          "factor": 1.67,
+          "vref": 99,
+          "vapp": 104,
+          "missedApproachClimbGradient": 16,
+          "landingClimbGradient": 39.9
+        }
+      },
+      {
+        "label": "maximum landing mass",
+        "inputs": {
+          "label": "maximum landing mass",
+          "landingWeightLb": 20000
+        },
+        "takeoff": {
+          "rawDryDistanceFt": 3160,
+          "selectedDistanceFt": 3476.0000000000005,
+          "factor": 1.1,
+          "v1": 97,
+          "vr": 102,
+          "v2": 119,
+          "secondSegmentClimbGradient": 9
         },
         "landing": {
           "rawDistanceFt": 3220,

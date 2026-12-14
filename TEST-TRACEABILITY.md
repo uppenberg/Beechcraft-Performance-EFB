@@ -128,11 +128,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 **[Appbaslinje](tests/references/app-update-regression.json)**
 - **Innehåll och avgränsning:** Godkänd regressionsbaslinje observerad i appversion 0.544. Filen säger uttryckligen att den inte är oberoende AFM-verifierad.
 
-**[Historisk prestandajämförelse](tests/references/AFM-HISTORICAL-PERFORMANCE-REVIEW-2026-12-13.md)**
-- **Innehåll och avgränsning:** Engångsundersökning av app v0.64 och v0.544 för att förstå dåvarande skillnader; ingår inte som återkommande CI-jämförelse och är inte ett AFM-facit.
-
 **[Hårdkodad AFM engine-baslinje](tests/references/afm-performance-engine-baseline.json)**
-- **Innehåll och avgränsning:** Frysta engine-utdata från app v0.96.5 för 155 scenarier över fem registreringar; varje AFM-batteritest jämför mot dessa resultat. App-regression, inte oberoende AFM-verifiering.
+- **Innehåll och avgränsning:** Frysta engine-utdata från app v0.96.5 för 255 scenarier över fem registreringar; ursprungliga 155 insamlades 2026-12-13 och 100 tillkom 2026-12-14. App-regression, inte oberoende AFM-verifiering.
 
 
 ## 1. Start, flygplansval och indata
@@ -1506,7 +1503,7 @@ Katalogen nedan återger testdeklarationer i den granskade arbetskopian. `${...}
 **AFM-03**
 - **Exakt deklarerad titel:** SE-LTL / SE-KVL / SE-MJU / SE-MHU / SE-RIJ: AFM scenario matrix matches the hard-coded engine baseline
 - **Krav som hänvisar hit:** CALC-05, CALC-07, CALC-08, CALC-09, C56-01, C56-02, C56-09, C56-11, C56-12
-- **Avgränsning:** Separat testdeklaration per registrering; varje uppgiven axel varieras oberoende, inte hela kartesiska produkten. Resultat jämförs med hårdkodad engine-baslinje. SE-KVL kontrollerar även korrigerade RCC-landningsfaktorer. C56X jämför råa distanser före RCC/faktor separat från faktorerad distans. Endast reglage som modellen stöder provas. Baslinjen är inte oberoende AFM-transkription.
+- **Avgränsning:** De tre BE20-arbetsböckerna provas separat; B190-arbetsboken delas av SE-MHU och SE-MJV och provas en gång med SE-MHU. Registreringarnas initiering provas separat. Start- och landningsmassa varieras även separat. Hög/låg temperatur respektive högt/lågt QNH provas på varje specificerad höjd, inte som en full kartesisk produkt. Resultat jämförs med hårdkodad engine-baslinje. C56X jämför råa distanser före RCC/faktor separat från faktorerad distans. Baslinjen är inte oberoende AFM-transkription.
 
 
 ### UI – [ui-feature-coverage.spec.js](tests/ui-feature-coverage.spec.js)
