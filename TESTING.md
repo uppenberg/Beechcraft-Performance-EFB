@@ -130,7 +130,15 @@ workbook. A separate C56X case calls the calculators with fixed conditions and c
 numeric outputs. Run these five cases with `npx playwright test tests/engine-regression.spec.js --project=chromium`.
 The comparison allows floating-point differences below 0.0000005 in each output's native unit.
 
-`tests/references/app-update-regression.json` is the approved comparison baseline for app version 0.544. The user approved it on 2026-11-09 to compare future app updates. It stores fixed inputs, visible outputs for BE20, B190 and C56X, and direct C56X algorithm outputs.
+`tests/references/app-update-regression.json` is the historical v0.544 baseline used by pre-existing general UI/calculation regression checks. The new AFM scenario battery does not use or compare against it; its expected outputs are frozen in a separate current-engine fixture.
+
+`tests/afm-performance-battery.spec.js` runs the three distinct BE20 workbooks for SE-LTL, SE-KVL and SE-MJU, the shared B190 workbook once using SE-MHU, and the C56X engine using SE-RIJ. SE-MHU and SE-MJV both use the same B190 workbook; their individual initialization is checked separately. It varies elevation, temperature, RCC, slope, mass limits, wind, QNH, anti-ice, flap settings, and B190 static/rolling technique; C56X also covers reverser status and reports raw distance alongside factored distance. Every scenario compares engine outputs against [the AFM engine baseline](./tests/references/afm-performance-engine-baseline.json). These are frozen app-regression expectations, not independent AFM truth; intentional changes require explicit review and a deliberate fixture update.
+
+The 255-scenario battery also varies takeoff and landing mass separately at their minimum and maximum, checks the other phase remains unchanged, and checks the varied phase responds. At each specified elevation (0, 500, 1000 and 1500 ft), it separately exercises both temperature extremes (-30 and +30 °C) and both QNH extremes (980 and 1040 hPa), with the other atmospheric input held at its baseline. These are not the full temperature × QNH combinations. The additional 100 engine-output expectations were captured on 2026-12-14; the original 155 are unchanged.
+
+Each registration test attaches **AFM scenario results (HTML)** and **AFM scenario results (JSON)**. In the Playwright report, open the test's attachments and expand a scenario to see its complete conditions plus baseline, actual and delta columns for distances, speeds, factors and gradients.
+
+The v0.544 historical comparison was a one-time investigation to understand the current engine. The AFM battery does not repeat it in future CI. The normal `npm run test:e2e` Playwright job discovers this spec, so no workflow filter or separate CI job is required.
 
 ### Externally verified Excel workbooks
 
