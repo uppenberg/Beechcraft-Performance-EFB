@@ -82,13 +82,15 @@ export async function applyAirportSource() {
   if (revision !== airportSourceRevision) return;
   AppState.globalData.airports = airports;
   populateAirportSelects({ preserveCurrent: true });
+  let selectionSaveFailed = false;
   ['to', 'ldg'].forEach((prefix) => {
-    persistAirportSelection(prefix);
+    try { persistAirportSelection(prefix); } catch { selectionSaveFailed = true; }
     clearAirportMetar(prefix);
     restoreSavedMetar(prefix);
     updateRunwaySuggestion(prefix, '');
   });
-  showAirportSelectionError('');
+  showAirportSelectionError(selectionSaveFailed
+    ? 'Airport source changed, but airport selections could not be saved. Allow device storage and select them again.' : '');
   updateCustomAirportIndicator();
   document.dispatchEvent(new Event('airport-source-changed'));
 }
@@ -124,13 +126,17 @@ export function setupCustomAirportUi() {
     return rows.some((row) => row.ICAO === selection.icao && row.RWY === selection.runway);
   }).map((prefix) => prefix === 'to' ? 'Take-off' : 'Landing');
 
-  const confirmSourceChange = async (action, rows) => {
+  const confirmSourceChange = async (action, rows, recovery = false) => {
     const dispatchAffected = rows.some((row) => dispatchUsesAirport(row.ICAO));
     const pages = flightPagesUsing(rows);
-    if (!dispatchAffected && !pages.length) return true;
+    const savedLanding = { rows, affected: false };
+    document.dispatchEvent(new CustomEvent('dispatch-saved-landing-query', { detail: savedLanding }));
+    if (!dispatchAffected && !pages.length && !savedLanding.affected && !recovery) return true;
     const details = [];
+    if (recovery) details.push('Saved custom airport data could not be read. Disable Custom Airport and reload to use the database. The saved data will be kept.');
     if (pages.length) details.push(`${pages.join(' and ')} uses a selected runway that will no longer be available. Review those pages and select a runway again.`);
     if (dispatchAffected) details.push('Dispatch uses this airport and will no longer be verified. Recalculate and verify the plan again.');
+    if (savedLanding.affected) details.push('Saved verified Landing choices will be cleared. Recalculate and verify Dispatch to restore them.');
     if (action === 'Disable Custom Airport?') details.push('Saved custom airports will be kept.');
     confirmTitle.textContent = action;
     confirmDetails.replaceChildren(...details.map((detail) => {
@@ -260,16 +266,20 @@ export function setupCustomAirportUi() {
   checkbox.addEventListener('change', async () => {
     const previous = !checkbox.checked;
     let rows = [];
+    let recovery = false;
     try {
       if (!checkbox.checked) rows = loadCustomAirports({ strict: true });
-    } catch {
-      checkbox.checked = previous;
-      showAirportSelectionError('Could not read saved custom airports. Allow device storage and retry.');
-      return;
+    } catch (error) {
+      if (AppState.appInitializationFailed && error.name === 'InvalidCustomAirportDataError') recovery = true;
+      else {
+        checkbox.checked = previous;
+        showAirportSelectionError('Could not read saved custom airports. Allow device storage and retry.');
+        return;
+      }
     }
     if (!checkbox.checked) {
       checkbox.checked = previous;
-      if (!await confirmSourceChange('Disable Custom Airport?', rows)) return;
+      if (!await confirmSourceChange('Disable Custom Airport?', rows, recovery)) return;
       checkbox.checked = false;
     }
     try {
@@ -281,6 +291,7 @@ export function setupCustomAirportUi() {
       return;
     }
     syncEditButton();
+    if (recovery) { window.location.reload(); return; }
     try {
       await applyAirportSource();
     } catch (error) {

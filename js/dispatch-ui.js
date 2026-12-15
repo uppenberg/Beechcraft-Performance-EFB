@@ -428,6 +428,11 @@ function clearResults(requireFreshWeather = true) {
   });
 }
 
+document.addEventListener('dispatch-saved-landing-query', (event) => {
+  event.detail.affected = verifiedLanding.some((location) => location &&
+    event.detail.rows.some((row) => row.ICAO === String(location.icao || '').trim().toUpperCase()));
+});
+
 document.addEventListener('airport-source-changing', () => {
   if (!dispatchRegistration || !document.querySelector('.dispatch-card')) return;
   const affected = dispatchAirportSourceChanged(activeDispatchAirportSource, airportSourceSnapshot());
@@ -1219,7 +1224,8 @@ function verifyDispatch() {
   }
   const result = state.getResult();
   if (!result?.passed || hasExpiredWeather(result)) return;
-  if (!airportSourceReady || freshWeatherRequired || resultAirportSource === null || resultAirportSource !== airportSourceSnapshot()) {
+  if (!airportSourceReady || freshWeatherRequired || resultAirportSource === null ||
+      dispatchAirportSourceChanged(resultAirportSource, airportSourceSnapshot())) {
     clearResults();
     document.getElementById('dispatch-status').textContent = 'Airport data changed. Update Dispatch calculations.';
     return;

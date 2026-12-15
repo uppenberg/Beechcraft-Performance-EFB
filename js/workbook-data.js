@@ -108,10 +108,23 @@ export function isCustomAirportEnabled() {
 
 export function loadCustomAirports({ strict = false } = {}) {
   try {
-    const rows = JSON.parse(localStorage.getItem(CUSTOM_AIRPORTS_KEY) || '[]');
-    if (strict && !Array.isArray(rows)) throw new Error('Invalid saved custom airport data.');
+    const raw = localStorage.getItem(CUSTOM_AIRPORTS_KEY);
+    let rows;
+    try { rows = JSON.parse(raw === null ? '[]' : raw); }
+    catch {
+      const error = new Error('Invalid saved custom airport data.');
+      error.name = 'InvalidCustomAirportDataError';
+      throw error;
+    }
+    const validRow = (row) => row && typeof row === 'object' && !Array.isArray(row) &&
+      /^[A-Z0-9]{4}$/.test(row.ICAO) && String(row.RWY || '').trim();
+    if (strict && (!Array.isArray(rows) || rows.some((row) => !validRow(row)))) {
+      const error = new Error('Invalid saved custom airport data.');
+      error.name = 'InvalidCustomAirportDataError';
+      throw error;
+    }
     return Array.isArray(rows)
-      ? rows.filter((row) => row && /^[A-Z0-9]{4}$/.test(row.ICAO) && String(row.RWY || '').trim())
+      ? rows.filter(validRow)
       : [];
   } catch (error) {
     if (strict) throw error;
@@ -260,10 +273,9 @@ export function restoreSavedMetar(prefix) {
   const icao = AppState.airportSelection[prefix].icao;
   if (!/^[A-Z0-9]{4}$/.test(icao) || !getAirportRows(icao).length) return;
 
-  const savedMetar = localStorage.getItem(metarStorageKey(prefix, icao));
-  if (!savedMetar) return;
-
   try {
+    const savedMetar = localStorage.getItem(metarStorageKey(prefix, icao));
+    if (!savedMetar) return;
     const metar = JSON.parse(savedMetar);
     if (typeof metar.text !== 'string' || !Number.isFinite(metar.ageMinutes) ||
         !Number.isFinite(metar.savedAt)) {
@@ -289,10 +301,10 @@ export function restoreSavedMetar(prefix) {
 export function populateAirportSelects({ preserveCurrent = false } = {}) {
   ['to', 'ldg'].forEach((prefix) => {
     const selection = AppState.airportSelection[prefix];
-    const legacyIcao = localStorage.getItem('selected_airport_icao') || '';
-    const savedIcao = localStorage.getItem(`selected_${prefix}_airport_icao`);
-    const savedRunway = localStorage.getItem(`selected_${prefix}_airport_runway`);
-    const savedIntersection = localStorage.getItem(`selected_${prefix}_airport_intersection`);
+    const legacyIcao = preserveCurrent ? '' : localStorage.getItem('selected_airport_icao') || '';
+    const savedIcao = preserveCurrent ? null : localStorage.getItem(`selected_${prefix}_airport_icao`);
+    const savedRunway = preserveCurrent ? null : localStorage.getItem(`selected_${prefix}_airport_runway`);
+    const savedIntersection = preserveCurrent ? null : localStorage.getItem(`selected_${prefix}_airport_intersection`);
     selection.icao = preserveCurrent ? selection.icao : (savedIcao === null
       ? legacyIcao
       : savedIcao).toUpperCase();

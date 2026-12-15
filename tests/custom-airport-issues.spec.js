@@ -145,6 +145,10 @@ test('#37 invalidates Dispatch when a selected custom source is disabled', catal
   await expect(page.locator('#custom-airport-list')).toContainText('ZZZY RWY 09');
   await page.locator('#custom-airport-close').click();
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  await page.locator('#dispatch-verify').click();
+  await page.locator('#dispatch-verify').click();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#settings-toggle').click();
   await page.locator('#custom-airport-checkbox').click();
   const confirmation = page.locator('#custom-airport-confirm-dialog');
@@ -293,4 +297,223 @@ test('#48 blocks disabling when custom-airport storage cannot be read', catalog(
   await expect(page.locator('#custom-airport-checkbox')).toBeChecked();
   await expect(page.locator('#airport-selection-error')).toContainText('Could not read saved custom airports');
   await page.evaluate(() => { Storage.prototype.getItem = window.originalAirportGetItem; });
+});
+
+test('#48 recovers from malformed saved airport data without deleting it', catalog(
+  'Malformed custom-airport data enabled during app startup.',
+  'The user can confirm disabling the source and reload while the original data remains unchanged.',
+  'Permit recovery from corrupt saved data without silently discarding it.'), async ({ page }) => {
+  await openApp(page);
+  await page.evaluate(() => {
+    localStorage.setItem('custom_airports', '{invalid');
+    localStorage.setItem('custom_airport_enabled', 'true');
+  });
+  await page.reload();
+  await expect(page.locator('main')).toBeHidden();
+  await page.locator('#settings-toggle').click();
+  await page.locator('#custom-airport-checkbox').click();
+  const confirmation = page.locator('#custom-airport-confirm-dialog');
+  await expect(confirmation).toContainText('saved data will be kept');
+  await confirmation.getByRole('button', { name: 'Yes, disable' }).click();
+  await expect(page.locator('#global-registration')).toBeEnabled();
+  expect(await page.evaluate(() => localStorage.getItem('custom_airports'))).toBe('{invalid');
+  expect(await page.evaluate(() => localStorage.getItem('custom_airport_enabled'))).toBe('false');
+});
+
+test('#48 refuses to overwrite a malformed saved row', catalog(
+  'A saved airport list containing a malformed entry and a new valid runway.',
+  'Saving is rejected and the original list and entered runway are preserved.',
+  'Avoid silently discarding malformed saved entries.'), async ({ page }) => {
+  await openApp(page);
+  await openEditor(page);
+  const raw = '[{"ICAO":"ZZZZ","RWY":"09"},{"ICAO":"bad","RWY":"10"}]';
+  await page.evaluate((value) => localStorage.setItem('custom_airports', value), raw);
+  await fillRunway(page, '11');
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(page.locator('#custom-airport-error')).toContainText('Could not read');
+  await expect(page.locator('#ca-rwy')).toHaveValue('11');
+  expect(await page.evaluate(() => localStorage.getItem('custom_airports'))).toBe(raw);
+});
+
+test('#48 completes a source change when saving airport selection fails', catalog(
+  'Enabling custom airports when saving a flight-page selection fails.',
+  'The source remains enabled, Dispatch controls recover, and the user sees the persistence error.',
+  'Avoid a partially applied source transition after a storage failure.'), async ({ page }) => {
+  await openApp(page);
+  await page.evaluate(() => {
+    window.originalAirportSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) {
+      if (key === 'selected_to_airport_icao') throw new DOMException('Full', 'QuotaExceededError');
+      return window.originalAirportSetItem.call(this, key, value);
+    };
+  });
+  await page.locator('#settings-toggle').click();
+  await page.locator('#custom-airport-checkbox').check();
+  await expect(page.locator('#airport-selection-error')).toContainText('selections could not be saved');
+  await expect(page.locator('#dispatch-update')).toBeEnabled();
+  expect(await page.evaluate(() => localStorage.getItem('custom_airport_enabled'))).toBe('true');
+  await page.evaluate(() => { Storage.prototype.setItem = window.originalAirportSetItem; });
+});
+
+test('#37 warns before deleting an airport in saved Landing choices', catalog(
+  'A previously verified custom alternate no longer present in the editable Dispatch inputs.',
+  'Deleting the airport warns that saved verified Landing choices will be cleared.',
+  'Explain the effect of deleting an airport used by a saved verified Landing choice.'), async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T10:00:00Z'));
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    const icao = url.searchParams.get('icao') || url.searchParams.get('ids');
+    if (url.pathname.endsWith('/taf.txt')) return route.fulfill({ body: `TAF ${icao} 020900Z 0209/0318 09005KT 9999 SCT030` });
+    if (icao && /metar/i.test(`${url.hostname}${url.pathname}`)) return route.fulfill({ body: `${icao} 021000Z 09005KT 15/10 Q1013` });
+    return route.fallback();
+  });
+  await openApp(page);
+  await openEditor(page);
+  await fillRunway(page);
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
+  await page.locator('#custom-airport-close').click();
+  const cards = page.locator('.dispatch-card');
+  for (const index of [0, 1, 2]) {
+    await cards.nth(index).locator('[data-field="icao"]').fill(index === 2 ? 'ZZZZ' : 'ESSA');
+    await cards.nth(index).locator('[data-field="rwcc"]').selectOption('6');
+  }
+  await expect(page.locator('#dispatch-verify')).toBeEnabled({ timeout: 30000 });
+  await page.locator('#dispatch-verify').click();
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  await page.locator('#dispatch-verify').click();
+  await cards.nth(2).locator('[data-field="icao"]').fill('ESSA');
+  await page.locator('#settings-toggle').click();
+  await page.locator('#edit-custom-airports-button').click();
+  await page.locator('.custom-airport-item').getByText('Delete').click();
+  const confirmation = page.locator('#custom-airport-confirm-dialog');
+  await expect(confirmation).toContainText('Saved verified Landing choices will be cleared');
+  await confirmation.getByRole('button', { name: 'No' }).click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
+});
+
+test('#35 deletes only the matching airport when runway identifiers coincide', catalog(
+  'Two custom airports with runway 09 and a second browser tab.',
+  'Deleting one runway preserves the other airport and runway.',
+  'Ensure runway deletion uses the airport as well as runway identifier.'), async ({ page, context }) => {
+  await openApp(page);
+  await openEditor(page);
+  await fillRunway(page);
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
+  await fillRunway(page);
+  await page.locator('#ca-icao').fill('ZZZY');
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZY RWY 09');
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(other.locator('#global-registration')).toBeEnabled();
+  await other.locator('#settings-toggle').click();
+  await other.locator('#edit-custom-airports-button').click();
+  await other.locator('.custom-airport-item').filter({ hasText: 'ZZZZ' }).getByText('Delete').click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('custom_airports')).map(row => row.ICAO))).toEqual(['ZZZY']);
+});
+
+test('#46 treats legacy runway markup as text in Dispatch options', catalog(
+  'A legacy custom runway containing HTML markup characters.',
+  'The runway appears as literal option text and creates no injected element.',
+  'Safely display legacy runway names while accepting existing saved data.'), async ({ page }) => {
+  await openApp(page);
+  await page.evaluate(() => localStorage.setItem('custom_airports', JSON.stringify([{ ICAO: 'ZZZZ', RWY: '09"><img src=x>' }])));
+  await page.locator('#settings-toggle').click();
+  await page.locator('#custom-airport-checkbox').check();
+  const card = page.locator('.dispatch-card').first();
+  await card.locator('[data-field="icao"]').fill('ZZZZ');
+  await expect(card.locator('[data-field="runway"]')).toContainText('09"><img src=x>');
+  await expect(card.locator('img')).toHaveCount(0);
+});
+
+test('#48 preserves a runway when deleting it fails in storage', catalog(
+  'A saved custom runway and a storage quota failure while deleting it.',
+  'The error is shown and the original runway remains in storage and the editor.',
+  'Prevent data loss or false success when deletion cannot be saved.'), async ({ page }) => {
+  await openApp(page);
+  await openEditor(page);
+  await fillRunway(page);
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
+  await page.evaluate(() => {
+    window.originalAirportSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) {
+      if (key === 'custom_airports') throw new DOMException('Full', 'QuotaExceededError');
+      return window.originalAirportSetItem.call(this, key, value);
+    };
+  });
+  await page.locator('.custom-airport-item').getByText('Delete').click();
+  await expect(page.locator('#custom-airport-error')).toContainText('Could not delete');
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('custom_airports')).length)).toBe(1);
+  await page.evaluate(() => { Storage.prototype.setItem = window.originalAirportSetItem; });
+});
+
+test('#48 restores the source setting when its storage write fails', catalog(
+  'An attempt to enable custom airports while the setting cannot be written.',
+  'The checkbox remains disabled and an actionable error is displayed.',
+  'Prevent the interface from claiming that an unsaved source setting was applied.'), async ({ page }) => {
+  await openApp(page);
+  await page.evaluate(() => {
+    window.originalAirportSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) {
+      if (key === 'custom_airport_enabled') throw new DOMException('Full', 'QuotaExceededError');
+      return window.originalAirportSetItem.call(this, key, value);
+    };
+  });
+  await page.locator('#settings-toggle').click();
+  await page.locator('#custom-airport-checkbox').click();
+  await expect(page.locator('#custom-airport-checkbox')).not.toBeChecked();
+  await expect(page.locator('#airport-selection-error')).toContainText('Could not change custom airport setting');
+  await page.evaluate(() => { Storage.prototype.setItem = window.originalAirportSetItem; });
+});
+
+test('#37 ignores delayed weather from a superseded airport source', catalog(
+  'A custom airport source is disabled while its Dispatch weather request is pending.',
+  'A late weather response cannot restore verification for the removed source.',
+  'Prevent obsolete asynchronous weather from validating a changed runway source.'), async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T10:00:00Z'));
+  let release;
+  let requested;
+  let delivered;
+  const pending = new Promise((resolve) => { release = resolve; });
+  const started = new Promise((resolve) => { requested = resolve; });
+  const finished = new Promise((resolve) => { delivered = resolve; });
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    const icao = url.searchParams.get('icao') || url.searchParams.get('ids');
+    if (icao === 'ZZZZ' && /metar/i.test(`${url.hostname}${url.pathname}`)) {
+      requested();
+      await pending;
+      await route.fulfill({ body: 'ZZZZ 021000Z 09005KT 15/10 Q1013' }).catch(() => {});
+      delivered();
+      return;
+    }
+    if (url.pathname.endsWith('/taf.txt')) return route.fulfill({ body: `TAF ${icao} 020900Z 0209/0318 09005KT 9999 SCT030` });
+    if (icao && /metar/i.test(`${url.hostname}${url.pathname}`)) return route.fulfill({ body: `${icao} 021000Z 09005KT 15/10 Q1013` });
+    return route.fallback();
+  });
+  await openApp(page);
+  await openEditor(page);
+  await fillRunway(page);
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
+  await page.locator('#custom-airport-close').click();
+  const cards = page.locator('.dispatch-card');
+  for (const index of [0, 1, 2]) {
+    await cards.nth(index).locator('[data-field="icao"]').fill(index ? 'ESSA' : 'ZZZZ');
+    await cards.nth(index).locator('[data-field="rwcc"]').selectOption('6');
+  }
+  await started;
+  await page.locator('#settings-toggle').click();
+  await page.locator('#custom-airport-checkbox').click();
+  await page.locator('#custom-airport-confirm-dialog').getByRole('button', { name: 'Yes, disable' }).click();
+  release();
+  await finished;
+  await expect(page.locator('#custom-airport-checkbox')).not.toBeChecked();
+  await expect(page.locator('#dispatch-verify')).toBeDisabled();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.dispatch-result').first()).not.toContainText('Departure passes');
 });
