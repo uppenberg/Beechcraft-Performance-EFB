@@ -170,6 +170,20 @@ export function setupCustomAirportUi() {
     errorElement.hidden = !message;
   };
 
+  const refreshAfterMutation = async () => {
+    try {
+      if (isCustomAirportEnabled()) await applyAirportSource();
+      return true;
+    } catch (error) {
+      // Storage may fail before applyAirportSource can signal the transition.
+      document.dispatchEvent(new Event('airport-source-changing'));
+      document.dispatchEvent(new Event('airport-source-failed'));
+      console.error('Could not refresh airport source after saving:', error);
+      showError('The runway change was saved, but airport data could not be refreshed. Allow device storage and reload the app before using it.');
+      return false;
+    }
+  };
+
   const renderList = () => {
     let rows;
     try {
@@ -238,9 +252,9 @@ export function setupCustomAirportUi() {
           showError('Could not delete the runway from device storage. Free space or allow storage, then retry.');
           return;
         }
+        if (!await refreshAfterMutation()) return;
         showError('');
         renderList();
-        if (isCustomAirportEnabled()) await applyAirportSource();
       });
       actions.append(editRow, deleteRow);
       item.append(label, actions);
@@ -366,10 +380,10 @@ export function setupCustomAirportUi() {
       showError('Could not save the runway to device storage. Free space or allow storage, then retry.');
       return;
     }
+    if (!await refreshAfterMutation()) return;
     showError('');
     form.reset();
     renderList();
-    if (isCustomAirportEnabled()) await applyAirportSource();
   });
 }
 

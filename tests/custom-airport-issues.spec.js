@@ -315,6 +315,51 @@ test('#48 retains form data after storage rejects a save and permits retry', cat
   await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
 });
 
+for (const operation of ['save', 'delete']) {
+  test(`#48 reports a source refresh failure after a successful ${operation}`, catalog(
+    `A custom runway ${operation} succeeds but subsequent reads of saved airports are denied.`,
+    'The saved change is retained, Dispatch is blocked, the editor explains recovery, and no unhandled error occurs.',
+    'Keep source changes safe and recoverable when storage fails after a successful write.'), async ({ page }) => {
+    await openApp(page);
+    await openEditor(page);
+    if (operation === 'delete') {
+      await fillRunway(page);
+      await page.locator('#custom-airport-form button[type=submit]').click();
+      await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
+    } else await fillRunway(page);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.evaluate(() => {
+      window.originalAirportSetItem = Storage.prototype.setItem;
+      window.originalAirportGetItem = Storage.prototype.getItem;
+      let blocked = false;
+      Storage.prototype.setItem = function(key, value) {
+        const result = window.originalAirportSetItem.call(this, key, value);
+        if (key === 'custom_airports') blocked = true;
+        return result;
+      };
+      Storage.prototype.getItem = function(key) {
+        if (blocked && key === 'custom_airports') throw new DOMException('Denied', 'SecurityError');
+        return window.originalAirportGetItem.call(this, key);
+      };
+    });
+    if (operation === 'save') await page.locator('#custom-airport-form button[type=submit]').click();
+    else await page.locator('.custom-airport-item').getByText('Delete').click();
+    await expect(page.locator('#custom-airport-error')).toContainText('change was saved');
+    await expect(page.locator('#dispatch-update')).toBeDisabled();
+    if (operation === 'save') await expect(page.locator('#ca-rwy')).toHaveValue('09');
+    expect(await page.evaluate(() => JSON.parse(window.originalAirportGetItem.call(localStorage, 'custom_airports')).length)).toBe(operation === 'save' ? 1 : 0);
+    expect(errors).toEqual([]);
+    await page.evaluate(() => {
+      Storage.prototype.setItem = window.originalAirportSetItem;
+      Storage.prototype.getItem = window.originalAirportGetItem;
+    });
+    await page.reload();
+    await expect(page.locator('#global-registration')).toBeEnabled();
+    await expect(page.locator('#dispatch-update')).toBeEnabled();
+  });
+}
+
 test('#48 does not overwrite stored runways when reading storage fails', catalog(
   'A saved custom runway and a new runway while reading custom-airports storage is denied.',
   'An error is displayed, the form remains filled, and the existing saved runway is unchanged.',
