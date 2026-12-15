@@ -515,6 +515,8 @@ function initPresets(root, model) {
   const form = document.getElementById('dispatch-preset-form');
   const editorError = document.getElementById('dispatch-preset-editor-error');
   const airports = document.getElementById('dispatch-preset-airports');
+  const deleteDialog = document.getElementById('dispatch-preset-delete-dialog');
+  let pendingDeleteName = null;
   let editingName = null;
   let editingTriptimes = {};
   let centralPresets = [];
@@ -761,8 +763,22 @@ function initPresets(root, model) {
   document.getElementById('dispatch-preset-clear').addEventListener('click', clearPreset);
   document.getElementById('dispatch-preset-delete').addEventListener('click', () => {
     const preset = selectedLocal();
-    if (!preset || !window.confirm(`Delete preset ${preset.name}?`)) return;
-    try { deleteDispatchPreset(localStorage, preset.name); search.value = ''; render(); }
+    if (!preset) return;
+    pendingDeleteName = preset.name;
+    document.getElementById('dispatch-preset-delete-description').textContent = `Delete the local preset ${preset.name}? This does not change the current Dispatch plan.`;
+    deleteDialog.showModal();
+  });
+  document.getElementById('dispatch-preset-delete-cancel').addEventListener('click', () => {
+    pendingDeleteName = null;
+    deleteDialog.close();
+  });
+  deleteDialog.addEventListener('cancel', () => { pendingDeleteName = null; });
+  document.getElementById('dispatch-preset-delete-confirm').addEventListener('click', () => {
+    const name = pendingDeleteName;
+    if (!name) return;
+    pendingDeleteName = null;
+    deleteDialog.close();
+    try { deleteDispatchPreset(localStorage, name); search.value = ''; render(); }
     catch { showError(error, 'Could not delete the preset from this device.'); }
   });
   render();

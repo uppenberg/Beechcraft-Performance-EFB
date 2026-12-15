@@ -920,8 +920,17 @@ test('presets save before calculation, edit independently and load with reset', 
   await expect(cards.nth(1).locator('[data-field="mass"]')).toHaveValue('11410');
   await expect(cards.nth(3).locator('[data-field="icao"]')).toHaveValue('');
   await expect(page.locator('.dispatch-result').nth(1)).toHaveText('Destination: Not calculated');
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Delete Preset' }).click();
+  const deleteDialog = page.locator('#dispatch-preset-delete-dialog');
+  await expect(deleteDialog).toBeVisible();
+  await expect(deleteDialog).toHaveClass(/next-leg-dialog/);
+  await expect(deleteDialog).toContainText('HOME');
+  await expect(deleteDialog.getByRole('button', { name: 'No' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(deleteDialog).toBeHidden();
+  await expect(page.getByRole('combobox', { name: 'Search presets' })).toHaveValue('HOME');
+  await page.getByRole('button', { name: 'Delete Preset' }).click();
+  await deleteDialog.getByRole('button', { name: 'Yes, delete' }).click();
   await page.getByRole('combobox', { name: 'Search presets' }).fill('HOME');
   await expect(page.getByRole('option', { name: 'HOME · LOCAL' })).toHaveCount(0);
 });

@@ -583,8 +583,8 @@ test('custom airports can be created, selected, reused after reload, edited and 
   await expect.poll(async () => page.evaluate(() =>
     JSON.parse(localStorage.getItem('custom_airports') || '[]')[0]?.['TORA [m] (C6)']
   )).toBe('600');
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.locator('#custom-airport-confirm-dialog').getByRole('button', { name: 'Yes, delete' }).click();
   await expect(page.locator('#custom-airport-list')).toContainText('No custom runways saved yet');
 });
 

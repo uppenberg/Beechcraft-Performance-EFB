@@ -71,23 +71,24 @@ test('#37 warns before removing a runway selected on Take-off and Landing', cata
   await chooseAirport(page, 'to', 'ZZZZ', '09');
   await chooseAirport(page, 'ldg', 'ZZZZ', '09');
   await page.locator('#settings-toggle').click();
-  page.once('dialog', async (dialog) => {
-    expect(dialog.message()).toContain('Take-off and Landing');
-    expect(dialog.message()).toContain('Saved custom airports will be kept');
-    await dialog.dismiss();
-  });
   await page.locator('#custom-airport-checkbox').click();
+  const confirmation = page.locator('#custom-airport-confirm-dialog');
+  await expect(confirmation).toBeVisible();
+  await expect(confirmation).toHaveClass(/next-leg-dialog/);
+  await expect(confirmation.getByRole('button', { name: 'No' })).toBeFocused();
+  await expect(confirmation).toContainText('Take-off and Landing');
+  await expect(confirmation).toContainText('Saved custom airports will be kept');
+  await page.keyboard.press('Escape');
+  await expect(confirmation).toBeHidden();
   await expect(page.locator('#custom-airport-checkbox')).toBeChecked();
   await page.locator('#edit-custom-airports-button').click();
-  page.once('dialog', async (dialog) => {
-    expect(dialog.message()).toContain('Take-off and Landing');
-    await dialog.dismiss();
-  });
   await page.locator('.custom-airport-item').getByText('Delete').click();
+  await expect(confirmation).toContainText('Take-off and Landing');
+  await confirmation.getByRole('button', { name: 'No' }).click();
   await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
   await expect(page.locator('#to-airport-icao')).toHaveValue('ZZZZ');
-  page.once('dialog', (dialog) => dialog.accept());
   await page.locator('.custom-airport-item').getByText('Delete').click();
+  await confirmation.getByRole('button', { name: 'Yes, delete' }).click();
   await expect(page.locator('#custom-airport-list')).toContainText('No custom runways');
   await expect(page.locator('#to-airport-icao')).toHaveValue('');
   await expect(page.locator('#ldg-airport-icao')).toHaveValue('');
@@ -145,15 +146,15 @@ test('#37 invalidates Dispatch when a selected custom source is disabled', catal
   await page.locator('#custom-airport-close').click();
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#settings-toggle').click();
-  page.once('dialog', async (dialog) => {
-    expect(dialog.message()).toContain('Saved custom airports will be kept');
-    await dialog.dismiss();
-  });
   await page.locator('#custom-airport-checkbox').click();
+  const confirmation = page.locator('#custom-airport-confirm-dialog');
+  await expect(confirmation).toContainText('Saved custom airports will be kept');
+  await confirmation.getByRole('button', { name: 'No' }).click();
   await expect(page.locator('#custom-airport-checkbox')).toBeChecked();
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.locator('#custom-airport-checkbox').uncheck();
+  await page.locator('#custom-airport-checkbox').click();
+  await confirmation.getByRole('button', { name: 'Yes, disable' }).click();
+  await expect(page.locator('#custom-airport-checkbox')).not.toBeChecked();
   await expect(page.locator('#dispatch-verify')).toBeDisabled();
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#landing-dispatch-selection')).toBeHidden();
@@ -202,15 +203,13 @@ test('#37 invalidates Dispatch when a selected custom source is disabled', catal
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#settings-toggle').click();
   await page.locator('#edit-custom-airports-button').click();
-  page.once('dialog', (dialog) => dialog.dismiss());
   await page.locator('.custom-airport-item').filter({ hasText: 'ZZZZ' }).getByText('Delete').click();
+  await confirmation.getByRole('button', { name: 'No' }).click();
   await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
-  page.once('dialog', async (dialog) => {
-    expect(dialog.message()).toContain('Dispatch uses this airport');
-    await dialog.accept();
-  });
   await page.locator('.custom-airport-item').filter({ hasText: 'ZZZZ' }).getByText('Delete').click();
+  await expect(confirmation).toContainText('Dispatch uses this airport');
+  await confirmation.getByRole('button', { name: 'Yes, delete' }).click();
   await expect(page.locator('#custom-airport-list')).not.toContainText('ZZZZ RWY 09');
   await expect(page.locator('#custom-airport-list')).toContainText('ZZZY RWY 09');
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
