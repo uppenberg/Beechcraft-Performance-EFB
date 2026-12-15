@@ -387,7 +387,10 @@ test('#48 recovers from malformed saved airport data without deleting it', catal
   await page.locator('#custom-airport-checkbox').click();
   const confirmation = page.locator('#custom-airport-confirm-dialog');
   await expect(confirmation).toContainText('saved data will be kept');
-  await confirmation.getByRole('button', { name: 'Yes, disable' }).click();
+  await Promise.all([
+    page.waitForEvent('load'),
+    confirmation.getByRole('button', { name: 'Yes, disable' }).click(),
+  ]);
   await expect(page.locator('#global-registration')).toBeEnabled();
   expect(await page.evaluate(() => localStorage.getItem('custom_airports'))).toBe('{invalid');
   expect(await page.evaluate(() => localStorage.getItem('custom_airport_enabled'))).toBe('false');
