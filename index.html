@@ -224,6 +224,22 @@
             <div id="custom-airport-list" class="custom-airport-list"></div>
         </form>
     </dialog>
+    <dialog id="custom-airport-confirm-dialog" class="aircraft-change-dialog next-leg-dialog" aria-labelledby="custom-airport-confirm-title" aria-describedby="custom-airport-confirm-details">
+        <h2 id="custom-airport-confirm-title"></h2>
+        <div id="custom-airport-confirm-details"></div>
+        <div class="aircraft-change-actions">
+            <button type="button" id="custom-airport-confirm-cancel" class="next-leg-cancel" autofocus>No</button>
+            <button type="button" id="custom-airport-confirm-accept" class="next-leg-confirm">Yes</button>
+        </div>
+    </dialog>
+    <dialog id="dispatch-preset-delete-dialog" class="aircraft-change-dialog next-leg-dialog" aria-labelledby="dispatch-preset-delete-title" aria-describedby="dispatch-preset-delete-description">
+        <h2 id="dispatch-preset-delete-title">Delete preset?</h2>
+        <p id="dispatch-preset-delete-description"></p>
+        <div class="aircraft-change-actions">
+            <button type="button" id="dispatch-preset-delete-cancel" class="next-leg-cancel" autofocus>No</button>
+            <button type="button" id="dispatch-preset-delete-confirm" class="next-leg-confirm">Yes, delete</button>
+        </div>
+    </dialog>
     <p id="registration-error" role="alert" aria-live="assertive" hidden style="margin: 0 0 12px; padding: 8px 10px; color: #ff7b72; background: #3d1414; border: 1px solid #f85149; border-radius: 6px; font-size: 12px;"></p>
     <dialog id="aircraft-change-dialog" class="aircraft-change-dialog" aria-labelledby="aircraft-change-title" aria-describedby="aircraft-change-message">
         <div class="aircraft-change-warning" role="alert">

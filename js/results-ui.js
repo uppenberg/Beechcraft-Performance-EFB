@@ -226,13 +226,13 @@ export function safeSetValue(elementId, value) {
 }
 
 // Uppdaterad METAR-hämtning med färglogik (<35 min grön, 35-60 min amber, >60 min eller icao-fel röd)
-export async function fetchMetarText(targetUrl, sourceName) {
+export async function fetchMetarText(targetUrl, sourceName, { fresh = false } = {}) {
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 sekunder
 
   try {
-    const response = await fetch(targetUrl, { signal: controller.signal });
+    const response = await fetch(targetUrl, { signal: controller.signal, ...(fresh ? { cache: 'no-store' } : {}) });
     if (!response.ok) {
       throw new Error(`${sourceName} returned HTTP ${response.status}`);
     }
@@ -321,7 +321,7 @@ export function validateLatestMetar(metarText, expectedIcao) {
 }
 
 // Fetching a report is separate from applying it to either live page.
-export async function fetchMetarForIcao(icaoCode) {
+export async function fetchMetarForIcao(icaoCode, { fresh = false } = {}) {
   if (!/^[A-Z0-9]{4}$/.test(icaoCode)) throw new Error('Invalid ICAO code');
   const encoded = encodeURIComponent(icaoCode);
   const sources = [
@@ -330,7 +330,7 @@ export async function fetchMetarForIcao(icaoCode) {
     { url: `/api/reports/metar?ids=${encoded}&format=raw`, name: 'Netlify Proxy' },
   ];
   const fetchSource = async (source) => {
-    const text = await fetchMetarText(source.url, source.name);
+    const text = await fetchMetarText(source.url, source.name, { fresh });
     const metar = source.multipleReports
       ? validateLatestMetar(text, icaoCode)
       : validateMetar(text, icaoCode);

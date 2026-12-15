@@ -549,7 +549,7 @@ test('flight pages remain accessible before Dispatch is used', catalog('Fresh BE
   await expect(page.locator('#to-airport-icao')).toBeEditable();
 });
 
-test('Dispatch automatically calculates entered airports and recalculates edits without transferring', catalog('Enter one airport, then complete required locations and change weather.', 'Each completed airport calculates automatically, changes disable verification until recalculated, and flight inputs remain unchanged.', 'Verify automatic calculation and the verification boundary.'), async ({ page, context }) => {
+test('Dispatch automatically calculates entered airports and recalculates edits without transferring', catalog('Enter one airport, then complete required locations and change weather.', 'Each completed airport calculates automatically, edits trigger a fresh weather request and disable verification until recalculated, and flight inputs remain unchanged.', 'Verify automatic calculation and the verification boundary.'), async ({ page, context }) => {
   const requests = [];
   await stubMetarRequests(context, (icao) => requests.push(icao));
   await openApp(page, 'SE-LTL');
@@ -576,7 +576,7 @@ test('Dispatch automatically calculates entered airports and recalculates edits 
   await cards.nth(0).locator('[data-field="mass"]').fill('12000');
   await expect(page.locator('#dispatch-verify')).toBeDisabled();
   await expect(page.locator('#dispatch-verify')).toBeEnabled({ timeout: 30000 });
-  expect(requests).toHaveLength(beforeEdit);
+  expect(requests.length).toBeGreaterThan(beforeEdit);
   await cards.nth(1).locator('[data-field="useManual"]').check();
   await cards.nth(1).locator('[data-field="oat"]').fill('10');
   await expect(page.locator('#dispatch-verify')).toBeDisabled();
@@ -920,8 +920,17 @@ test('presets save before calculation, edit independently and load with reset', 
   await expect(cards.nth(1).locator('[data-field="mass"]')).toHaveValue('11410');
   await expect(cards.nth(3).locator('[data-field="icao"]')).toHaveValue('');
   await expect(page.locator('.dispatch-result').nth(1)).toHaveText('Destination: Not calculated');
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Delete Preset' }).click();
+  const deleteDialog = page.locator('#dispatch-preset-delete-dialog');
+  await expect(deleteDialog).toBeVisible();
+  await expect(deleteDialog).toHaveClass(/next-leg-dialog/);
+  await expect(deleteDialog).toContainText('HOME');
+  await expect(deleteDialog.getByRole('button', { name: 'No' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(deleteDialog).toBeHidden();
+  await expect(page.getByRole('combobox', { name: 'Search presets' })).toHaveValue('HOME');
+  await page.getByRole('button', { name: 'Delete Preset' }).click();
+  await deleteDialog.getByRole('button', { name: 'Yes, delete' }).click();
   await page.getByRole('combobox', { name: 'Search presets' }).fill('HOME');
   await expect(page.getByRole('option', { name: 'HOME · LOCAL' })).toHaveCount(0);
 });

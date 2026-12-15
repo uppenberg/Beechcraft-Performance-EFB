@@ -9,6 +9,7 @@ import { CUSTOM_AIRPORT_ENABLED_KEY, isCustomAirportEnabled, loadAirportDatabase
 let activeSettingsTasks = 0;
 let offlineIndicatorStatus = { message: '', state: '' };
 let appUpdateAvailable = false;
+let airportSourceRevision = 0;
 function setSettingsTaskActive(active) {
   activeSettingsTasks = Math.max(0, activeSettingsTasks + (active ? 1 : -1));
   document.getElementById('settings-toggle')?.classList.toggle('is-loading', activeSettingsTasks > 0);
@@ -69,16 +70,29 @@ export function updateCustomAirportIndicator() {
 }
 
 export async function applyAirportSource() {
-  AppState.globalData.airports = await loadAirportDatabase();
-  populateAirportSelects();
+  const revision = ++airportSourceRevision;
+  document.dispatchEvent(new Event('airport-source-changing'));
+  let airports;
+  try {
+    airports = await loadAirportDatabase();
+  } catch (error) {
+    if (revision === airportSourceRevision) document.dispatchEvent(new Event('airport-source-failed'));
+    throw error;
+  }
+  if (revision !== airportSourceRevision) return;
+  AppState.globalData.airports = airports;
+  populateAirportSelects({ preserveCurrent: true });
+  let selectionSaveFailed = false;
   ['to', 'ldg'].forEach((prefix) => {
-    persistAirportSelection(prefix);
+    try { persistAirportSelection(prefix); } catch { selectionSaveFailed = true; }
     clearAirportMetar(prefix);
     restoreSavedMetar(prefix);
     updateRunwaySuggestion(prefix, '');
   });
-  showAirportSelectionError('');
+  showAirportSelectionError(selectionSaveFailed
+    ? 'Airport source changed, but airport selections could not be saved. Allow device storage and select them again.' : '');
   updateCustomAirportIndicator();
+  document.dispatchEvent(new Event('airport-source-changed'));
 }
 
 export function setupCustomAirportUi() {
@@ -90,7 +104,55 @@ export function setupCustomAirportUi() {
   const errorElement = document.getElementById('custom-airport-error');
   const panel = document.getElementById('settings-panel');
   const toggle = document.getElementById('settings-toggle');
-  if (!checkbox || !editButton || !dialog || !form || !list) return;
+  const confirmDialog = document.getElementById('custom-airport-confirm-dialog');
+  const confirmTitle = document.getElementById('custom-airport-confirm-title');
+  const confirmDetails = document.getElementById('custom-airport-confirm-details');
+  const confirmCancel = document.getElementById('custom-airport-confirm-cancel');
+  const confirmAccept = document.getElementById('custom-airport-confirm-accept');
+  if (!checkbox || !editButton || !dialog || !form || !list || !confirmDialog ||
+      !confirmTitle || !confirmDetails || !confirmCancel || !confirmAccept) return;
+
+  confirmCancel.addEventListener('click', () => confirmDialog.close('cancel'));
+  confirmAccept.addEventListener('click', () => confirmDialog.close('confirm'));
+  confirmDialog.addEventListener('click', (event) => event.stopPropagation());
+  confirmDialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') event.stopPropagation();
+  });
+
+  const dispatchUsesAirport = (icao) => [...document.querySelectorAll('.dispatch-card [data-field="icao"]')]
+    .some((input) => input.value.trim().toUpperCase() === icao);
+  const flightPagesUsing = (rows) => ['to', 'ldg'].filter((prefix) => {
+    const selection = AppState.airportSelection[prefix];
+    return rows.some((row) => row.ICAO === selection.icao && row.RWY === selection.runway);
+  }).map((prefix) => prefix === 'to' ? 'Take-off' : 'Landing');
+
+  const confirmSourceChange = async (action, rows, recovery = false, editing = false) => {
+    const dispatchAffected = rows.some((row) => dispatchUsesAirport(row.ICAO));
+    const pages = flightPagesUsing(rows);
+    const savedLanding = { rows, affected: false };
+    document.dispatchEvent(new CustomEvent('dispatch-saved-landing-query', { detail: savedLanding }));
+    if (!dispatchAffected && !pages.length && !savedLanding.affected && !recovery) return true;
+    const details = [];
+    if (recovery) details.push('Saved custom airport data could not be read. Disable Custom Airport and reload to use the database. The saved data will be kept.');
+    if (pages.length) details.push(editing
+      ? `${pages.join(' and ')} uses this runway. Its performance data will change; review those pages and recalculate.`
+      : `${pages.join(' and ')} uses a selected runway that will no longer be available. Review those pages and select a runway again.`);
+    if (dispatchAffected) details.push('Dispatch uses this airport and will no longer be verified. Recalculate and verify the plan again.');
+    if (savedLanding.affected) details.push('Saved verified Landing choices will be cleared. Recalculate and verify Dispatch to restore them.');
+    if (action === 'Disable Custom Airport?') details.push('Saved custom airports will be kept.');
+    confirmTitle.textContent = action;
+    confirmDetails.replaceChildren(...details.map((detail) => {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = detail;
+      return paragraph;
+    }));
+    confirmAccept.textContent = editing ? 'Yes, save' : action === 'Disable Custom Airport?' ? 'Yes, disable' : 'Yes, delete';
+    confirmDialog.returnValue = '';
+    return new Promise((resolve) => {
+      confirmDialog.addEventListener('close', () => resolve(confirmDialog.returnValue === 'confirm'), { once: true });
+      confirmDialog.showModal();
+    });
+  };
 
   const fields = {
     'ICAO': 'ca-icao',
@@ -110,8 +172,28 @@ export function setupCustomAirportUi() {
     errorElement.hidden = !message;
   };
 
+  const refreshAfterMutation = async () => {
+    try {
+      if (isCustomAirportEnabled()) await applyAirportSource();
+      return true;
+    } catch (error) {
+      // Storage may fail before applyAirportSource can signal the transition.
+      document.dispatchEvent(new Event('airport-source-changing'));
+      document.dispatchEvent(new Event('airport-source-failed'));
+      console.error('Could not refresh airport source after saving:', error);
+      showError('The runway change was saved, but airport data could not be refreshed. Allow device storage and reload the app before using it.');
+      return false;
+    }
+  };
+
   const renderList = () => {
-    const rows = loadCustomAirports();
+    let rows;
+    try {
+      rows = loadCustomAirports({ strict: true });
+    } catch {
+      showError('Could not read saved runways from device storage. Allow storage and retry.');
+      return;
+    }
     list.replaceChildren();
     if (!rows.length) {
       const empty = document.createElement('div');
@@ -120,7 +202,7 @@ export function setupCustomAirportUi() {
       list.appendChild(empty);
       return;
     }
-    rows.forEach((row, index) => {
+    rows.forEach((row) => {
       const item = document.createElement('div');
       item.className = 'custom-airport-item';
       const label = document.createElement('span');
@@ -141,11 +223,40 @@ export function setupCustomAirportUi() {
       deleteRow.type = 'button';
       deleteRow.textContent = 'Delete';
       deleteRow.addEventListener('click', async () => {
-        const current = loadCustomAirports();
+        let current;
+        try {
+          current = loadCustomAirports({ strict: true });
+        } catch {
+          showError('Could not read saved runways from device storage. Allow storage and retry.');
+          return;
+        }
+        let index = current.findIndex((item) => item.ICAO === row.ICAO && item.RWY === row.RWY);
+        if (index < 0) {
+          renderList();
+          return;
+        }
+        if (isCustomAirportEnabled() && !await confirmSourceChange(`Delete ${row.ICAO} runway ${row.RWY}?`, [row])) return;
+        try {
+          current = loadCustomAirports({ strict: true });
+        } catch {
+          showError('Could not read saved runways from device storage. Allow storage and retry.');
+          return;
+        }
+        index = current.findIndex((item) => item.ICAO === row.ICAO && item.RWY === row.RWY);
+        if (index < 0) {
+          renderList();
+          return;
+        }
         current.splice(index, 1);
-        saveCustomAirports(current);
+        try {
+          saveCustomAirports(current);
+        } catch {
+          showError('Could not delete the runway from device storage. Free space or allow storage, then retry.');
+          return;
+        }
+        if (!await refreshAfterMutation()) return;
+        showError('');
         renderList();
-        if (isCustomAirportEnabled()) await applyAirportSource();
       });
       actions.append(editRow, deleteRow);
       item.append(label, actions);
@@ -159,14 +270,50 @@ export function setupCustomAirportUi() {
   };
   syncEditButton();
 
-  checkbox.addEventListener('change', async () => {
-    localStorage.setItem(CUSTOM_AIRPORT_ENABLED_KEY, String(checkbox.checked));
+  window.addEventListener('storage', (event) => {
+    if (![CUSTOM_AIRPORT_ENABLED_KEY, 'custom_airports'].includes(event.key)) return;
     syncEditButton();
+    renderList();
+    applyAirportSource().catch((error) => {
+      showAirportSelectionError(`Could not switch airport source: ${error.message}`);
+    });
+  });
+
+  checkbox.addEventListener('change', async () => {
+    const previous = !checkbox.checked;
+    let rows = [];
+    let recovery = false;
+    try {
+      if (!checkbox.checked) rows = loadCustomAirports({ strict: true });
+    } catch (error) {
+      if (AppState.appInitializationFailed && error.name === 'InvalidCustomAirportDataError') recovery = true;
+      else {
+        checkbox.checked = previous;
+        showAirportSelectionError('Could not read saved custom airports. Allow device storage and retry.');
+        return;
+      }
+    }
+    if (!checkbox.checked) {
+      checkbox.checked = previous;
+      if (!await confirmSourceChange('Disable Custom Airport?', rows, recovery)) return;
+      checkbox.checked = false;
+    }
+    try {
+      localStorage.setItem(CUSTOM_AIRPORT_ENABLED_KEY, String(checkbox.checked));
+    } catch {
+      checkbox.checked = previous;
+      syncEditButton();
+      showAirportSelectionError('Could not change custom airport setting. Free space or allow device storage, then retry.');
+      return;
+    }
+    syncEditButton();
+    if (recovery) { window.location.reload(); return; }
     try {
       await applyAirportSource();
     } catch (error) {
-      localStorage.setItem(CUSTOM_AIRPORT_ENABLED_KEY, 'false');
+      localStorage.setItem(CUSTOM_AIRPORT_ENABLED_KEY, String(previous));
       syncEditButton();
+      document.dispatchEvent(new Event('airport-source-failed'));
       console.error('Could not switch airport source:', error);
       showAirportSelectionError(`Could not switch airport source: ${error.message}`);
     }
@@ -202,6 +349,10 @@ export function setupCustomAirportUi() {
       showError('ICAO must be 4 letters or digits.');
       return;
     }
+    if (!/^[A-Z0-9][A-Z0-9./-]*$/.test(row.RWY) || /^[1-9][LCR]?$/.test(row.RWY)) {
+      showError('Enter a valid runway identifier (for example 09 or 09L).');
+      return;
+    }
     let databaseAirports;
     try {
       databaseAirports = await loadAirportDatabaseRows();
@@ -215,15 +366,48 @@ export function setupCustomAirportUi() {
     }
     row['Engine out climb path'] = document.getElementById('ca-turning').checked ? 'Turning' : 'Straight';
 
-    const rows = loadCustomAirports();
-    const existing = rows.findIndex((item) => item.ICAO === row.ICAO && item.RWY === row.RWY);
+    let rows;
+    try {
+      rows = loadCustomAirports({ strict: true });
+    } catch {
+      showError('Could not read saved runways from device storage. Allow storage and retry.');
+      return;
+    }
+    let existing = rows.findIndex((item) => item.ICAO === row.ICAO && item.RWY === row.RWY);
+    const sameRow = (left, right) => left && right &&
+      [...new Set([...Object.keys(left), ...Object.keys(right)])].every((key) => left[key] === right[key]);
+    if (existing >= 0 && sameRow(rows[existing], row)) {
+      showError('');
+      form.reset();
+      return;
+    }
+    if (existing >= 0 && isCustomAirportEnabled()) {
+      const previous = rows[existing];
+      if (!await confirmSourceChange(`Save changes to ${row.ICAO} runway ${row.RWY}?`, [previous], false, true)) return;
+      try { rows = loadCustomAirports({ strict: true }); }
+      catch {
+        showError('Could not read saved runways from device storage. Allow storage and retry.');
+        return;
+      }
+      existing = rows.findIndex((item) => item.ICAO === row.ICAO && item.RWY === row.RWY);
+      if (existing < 0 || !sameRow(rows[existing], previous)) {
+        showError('The saved runway changed while the confirmation was open. Review it and retry.');
+        renderList();
+        return;
+      }
+    }
     if (existing >= 0) rows[existing] = row;
     else rows.push(row);
-    saveCustomAirports(rows);
+    try {
+      saveCustomAirports(rows);
+    } catch {
+      showError('Could not save the runway to device storage. Free space or allow storage, then retry.');
+      return;
+    }
+    if (!await refreshAfterMutation()) return;
     showError('');
     form.reset();
     renderList();
-    if (isCustomAirportEnabled()) await applyAirportSource();
   });
 }
 
