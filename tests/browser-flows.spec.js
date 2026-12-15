@@ -579,6 +579,7 @@ test('custom airports can be created, selected, reused after reload, edited and 
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.locator('#ca-tora').fill('600');
   await page.locator('#custom-airport-form button[type="submit"]').click();
+  await page.locator('#custom-airport-confirm-dialog').getByRole('button', { name: 'Yes, save' }).click();
   await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
   await expect.poll(async () => page.evaluate(() =>
     JSON.parse(localStorage.getItem('custom_airports') || '[]')[0]?.['TORA [m] (C6)']

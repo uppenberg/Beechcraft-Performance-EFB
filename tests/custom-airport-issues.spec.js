@@ -168,6 +168,7 @@ test('#37 manual departure weather permits verification after invalidation', cat
   await page.locator('#ca-tora').fill('2900');
   customWeatherUnavailable = true;
   await page.locator('#custom-airport-form button[type=submit]').click();
+  await page.locator('#custom-airport-confirm-dialog').getByRole('button', { name: 'Yes, save' }).click();
   await expect(verify).toHaveAttribute('aria-pressed', 'false');
   await page.locator('#custom-airport-close').click();
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
@@ -217,6 +218,39 @@ test('#37 warns before removing a runway selected on Take-off and Landing', cata
   await expect(page.locator('#custom-airport-list')).toContainText('No custom runways');
   await expect(page.locator('#to-airport-icao')).toHaveValue('');
   await expect(page.locator('#ldg-airport-icao')).toHaveValue('');
+});
+
+test('#37 confirms changes to a runway used on both flight pages', catalog(
+  'An unchanged and then edited custom runway selected on Take-off and Landing.',
+  'Unchanged data needs no confirmation; cancellation preserves values and confirmation saves the edit.',
+  'Warn before changing runway performance data used on flight pages.'), async ({ page }) => {
+  await openApp(page);
+  await openEditor(page);
+  await fillRunway(page);
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
+  await page.locator('#custom-airport-close').click();
+  await chooseAirport(page, 'to', 'ZZZZ', '09');
+  await chooseAirport(page, 'ldg', 'ZZZZ', '09');
+  await page.locator('#settings-toggle').click();
+  await page.locator('#edit-custom-airports-button').click();
+  await page.locator('.custom-airport-item').getByText('Edit').click();
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  const confirmation = page.locator('#custom-airport-confirm-dialog');
+  await expect(confirmation).toBeHidden();
+  await page.locator('.custom-airport-item').getByText('Edit').click();
+  await page.locator('#ca-tora').fill('2900');
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(confirmation).toHaveClass(/next-leg-dialog/);
+  await expect(confirmation).toContainText('Take-off and Landing');
+  await expect(confirmation).toContainText('performance data will change');
+  await expect(confirmation.getByRole('button', { name: 'No' })).toBeFocused();
+  await confirmation.getByRole('button', { name: 'No' }).click();
+  await expect(page.locator('#ca-tora')).toHaveValue('2900');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('custom_airports'))[0]['TORA [m] (C6)'])).toBe('3000');
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await confirmation.getByRole('button', { name: 'Yes, save' }).click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('custom_airports'))[0]['TORA [m] (C6)'])).toBe('2900');
 });
 
 test('#37 invalidates Dispatch when a selected custom source is disabled', catalog(
@@ -305,6 +339,12 @@ test('#37 invalidates Dispatch when a selected custom source is disabled', catal
   weatherUnavailable = true;
   await page.locator('#ca-tora').fill('2900');
   await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(confirmation).toContainText('Dispatch uses this airport');
+  await confirmation.getByRole('button', { name: 'No' }).click();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#ca-tora')).toHaveValue('2900');
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await confirmation.getByRole('button', { name: 'Yes, save' }).click();
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#landing-dispatch-selection')).toBeHidden();
   await page.locator('#custom-airport-close').click();
@@ -558,8 +598,13 @@ test('#37 warns before deleting an airport in saved Landing choices', catalog(
   await cards.nth(2).locator('[data-field="icao"]').fill('ESSA');
   await page.locator('#settings-toggle').click();
   await page.locator('#edit-custom-airports-button').click();
-  await page.locator('.custom-airport-item').getByText('Delete').click();
+  await page.locator('.custom-airport-item').getByText('Edit').click();
+  await page.locator('#ca-tora').fill('2900');
+  await page.locator('#custom-airport-form button[type=submit]').click();
   const confirmation = page.locator('#custom-airport-confirm-dialog');
+  await expect(confirmation).toContainText('Saved verified Landing choices will be cleared');
+  await confirmation.getByRole('button', { name: 'No' }).click();
+  await page.locator('.custom-airport-item').getByText('Delete').click();
   await expect(confirmation).toContainText('Saved verified Landing choices will be cleared');
   await confirmation.getByRole('button', { name: 'No' }).click();
   await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
