@@ -100,6 +100,21 @@ export function setupCustomAirportUi() {
 
   const dispatchUsesAirport = (icao) => [...document.querySelectorAll('.dispatch-card [data-field="icao"]')]
     .some((input) => input.value.trim().toUpperCase() === icao);
+  const flightPagesUsing = (rows) => ['to', 'ldg'].filter((prefix) => {
+    const selection = AppState.airportSelection[prefix];
+    return rows.some((row) => row.ICAO === selection.icao && row.RWY === selection.runway);
+  }).map((prefix) => prefix === 'to' ? 'Take-off' : 'Landing');
+
+  const confirmSourceChange = (action, rows) => {
+    const dispatchAffected = rows.some((row) => dispatchUsesAirport(row.ICAO));
+    const pages = flightPagesUsing(rows);
+    if (!dispatchAffected && !pages.length) return true;
+    const details = [];
+    if (pages.length) details.push(`${pages.join(' and ')} uses a selected runway that will no longer be available. Review those pages and select a runway again.`);
+    if (dispatchAffected) details.push('Dispatch uses this airport and will no longer be verified. Recalculate and verify the plan again.');
+    if (action === 'Disable Custom Airport?') details.push('Saved custom airports will be kept.');
+    return window.confirm([action, ...details].join('\n\n'));
+  };
 
   const fields = {
     'ICAO': 'ca-icao',
@@ -168,8 +183,7 @@ export function setupCustomAirportUi() {
           renderList();
           return;
         }
-        if (isCustomAirportEnabled() && dispatchUsesAirport(row.ICAO) &&
-            !window.confirm(`Delete ${row.ICAO} runway ${row.RWY}? Dispatch uses this airport and will no longer be verified. Recalculate and verify the plan again.`)) return;
+        if (isCustomAirportEnabled() && !confirmSourceChange(`Delete ${row.ICAO} runway ${row.RWY}?`, [row])) return;
         current.splice(index, 1);
         try {
           saveCustomAirports(current);
@@ -204,8 +218,7 @@ export function setupCustomAirportUi() {
 
   checkbox.addEventListener('change', async () => {
     const previous = !checkbox.checked;
-    if (!checkbox.checked && loadCustomAirports().some((row) => dispatchUsesAirport(row.ICAO)) &&
-        !window.confirm('Disable Custom Airport? Custom airports will no longer be available to Dispatch, and Dispatch will no longer be verified. Saved custom airports will be kept. Recalculate and verify the plan again.')) {
+    if (!checkbox.checked && !confirmSourceChange('Disable Custom Airport?', loadCustomAirports())) {
       checkbox.checked = previous;
       return;
     }

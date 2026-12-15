@@ -1,5 +1,5 @@
 const { test, expect } = require('./support/coverage-test');
-const { openApp, blockExternalRequests, setServerMode } = require('./support/app-helpers');
+const { openApp, blockExternalRequests, setServerMode, chooseAirport } = require('./support/app-helpers');
 
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ context, request }) => {
@@ -44,6 +44,38 @@ test('#46 rejects malformed runway identifiers', async ({ page }) => {
   await page.locator('#custom-airport-form button[type=submit]').click();
   await expect(page.locator('#custom-airport-error')).toContainText('valid runway identifier');
   await expect(page.locator('#custom-airport-list')).toContainText('No custom runways');
+});
+
+test('#37 warns before removing a runway selected on Take-off and Landing', async ({ page }) => {
+  await openApp(page);
+  await openEditor(page);
+  await fillRunway(page);
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
+  await page.locator('#custom-airport-close').click();
+  await chooseAirport(page, 'to', 'ZZZZ', '09');
+  await chooseAirport(page, 'ldg', 'ZZZZ', '09');
+  await page.locator('#settings-toggle').click();
+  page.once('dialog', async (dialog) => {
+    expect(dialog.message()).toContain('Take-off and Landing');
+    expect(dialog.message()).toContain('Saved custom airports will be kept');
+    await dialog.dismiss();
+  });
+  await page.locator('#custom-airport-checkbox').click();
+  await expect(page.locator('#custom-airport-checkbox')).toBeChecked();
+  await page.locator('#edit-custom-airports-button').click();
+  page.once('dialog', async (dialog) => {
+    expect(dialog.message()).toContain('Take-off and Landing');
+    await dialog.dismiss();
+  });
+  await page.locator('.custom-airport-item').getByText('Delete').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
+  await expect(page.locator('#to-airport-icao')).toHaveValue('ZZZZ');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.locator('.custom-airport-item').getByText('Delete').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('No custom runways');
+  await expect(page.locator('#to-airport-icao')).toHaveValue('');
+  await expect(page.locator('#ldg-airport-icao')).toHaveValue('');
 });
 
 test('#37 invalidates Dispatch when a selected custom source is disabled', async ({ page }) => {
