@@ -332,6 +332,7 @@ test('#37 invalidates Dispatch when a selected custom source is disabled', catal
   expect(weatherRequests.taf).toBeGreaterThan(requestsBeforeSourceChange.taf);
   await page.locator('#dispatch-verify').click();
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#page-takeoff')).toBeVisible();
   await page.locator('#settings-toggle').click();
   await page.locator('#edit-custom-airports-button').click();
   await page.locator('.custom-airport-item').filter({ hasText: 'ZZZZ' }).getByText('Edit').click();
@@ -348,6 +349,7 @@ test('#37 invalidates Dispatch when a selected custom source is disabled', catal
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#landing-dispatch-selection')).toBeHidden();
   await page.locator('#custom-airport-close').click();
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   await expect(page.locator('.dispatch-result-summary').first()).toContainText('METAR unavailable', { timeout: 30000 });
   await expect(page.locator('#dispatch-verify')).toBeDisabled();
   weatherUnavailable = false;
