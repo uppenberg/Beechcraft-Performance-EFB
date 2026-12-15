@@ -97,12 +97,22 @@ test('#37 invalidates Dispatch when a selected custom source is disabled', catal
   'A verified Dispatch plan using a custom airport and a separate unused custom airport.',
   'Unrelated changes preserve verification; cancellation preserves state; disabling or deleting the used airport removes verification.',
   'Prevent verification based on unavailable custom runway data.'), async ({ page }) => {
+  const weatherRequests = { metar: 0, taf: 0 };
+  let weatherUnavailable = false;
   await page.clock.setFixedTime(new Date('2026-12-02T10:00:00Z'));
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url());
     const icao = url.searchParams.get('icao') || url.searchParams.get('ids');
-    if (url.pathname.endsWith('/taf.txt')) return route.fulfill({ body: `TAF ${icao} 020900Z 0209/0318 09005KT 9999 SCT030` });
-    if (icao && /metar/i.test(`${url.hostname}${url.pathname}`)) return route.fulfill({ body: `${icao} 021000Z 09005KT 15/10 Q1013` });
+    if (url.pathname.endsWith('/taf.txt')) {
+      weatherRequests.taf += 1;
+      if (weatherUnavailable) return route.fulfill({ status: 503, body: 'Unavailable' });
+      return route.fulfill({ body: `TAF ${icao} 020900Z 0209/0318 09005KT 9999 SCT030` });
+    }
+    if (icao && /metar/i.test(`${url.hostname}${url.pathname}`)) {
+      weatherRequests.metar += 1;
+      if (weatherUnavailable) return route.fulfill({ status: 503, body: 'Unavailable' });
+      return route.fulfill({ body: `${icao} 021000Z 09005KT 15/10 Q1013` });
+    }
     return route.fallback();
   });
   await openApp(page);
@@ -118,8 +128,14 @@ test('#37 invalidates Dispatch when a selected custom source is disabled', catal
     await card.locator('[data-field="rwcc"]').selectOption('6');
   }
   await expect(page.locator('#dispatch-verify')).toBeEnabled({ timeout: 30000 });
+  const requestsBeforeInputChange = { ...weatherRequests };
+  await cards.nth(0).locator('[data-field="rwcc"]').selectOption('5');
+  await expect(page.locator('#dispatch-verify')).toBeEnabled({ timeout: 30000 });
+  expect(weatherRequests.metar).toBeGreaterThan(requestsBeforeInputChange.metar);
+  expect(weatherRequests.taf).toBeGreaterThan(requestsBeforeInputChange.taf);
   await page.locator('#dispatch-verify').click();
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
+  const requestsBeforeSourceChange = { ...weatherRequests };
   await page.locator('#settings-toggle').click();
   await page.locator('#edit-custom-airports-button').click();
   await fillRunway(page);
@@ -140,12 +156,47 @@ test('#37 invalidates Dispatch when a selected custom source is disabled', catal
   await page.locator('#custom-airport-checkbox').uncheck();
   await expect(page.locator('#dispatch-verify')).toBeDisabled();
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#landing-dispatch-selection')).toBeHidden();
   await expect(page.locator('#dispatch-status')).not.toHaveText('All required locations pass.');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('custom_airports')).length)).toBe(2);
   await page.reload();
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
   await page.locator('#settings-toggle').click();
   await page.locator('#custom-airport-checkbox').check();
+  await expect(page.locator('#dispatch-verify')).toBeEnabled({ timeout: 30000 });
+  expect(weatherRequests.metar).toBeGreaterThan(requestsBeforeSourceChange.metar);
+  expect(weatherRequests.taf).toBeGreaterThan(requestsBeforeSourceChange.taf);
+  await page.locator('#dispatch-verify').click();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#settings-toggle').click();
+  await page.locator('#edit-custom-airports-button').click();
+  await page.locator('.custom-airport-item').filter({ hasText: 'ZZZZ' }).getByText('Edit').click();
+  const requestsBeforeEdit = { ...weatherRequests };
+  weatherUnavailable = true;
+  await page.locator('#ca-tora').fill('2900');
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#landing-dispatch-selection')).toBeHidden();
+  await page.locator('#custom-airport-close').click();
+  await expect(page.locator('.dispatch-result-summary').first()).toContainText('METAR unavailable', { timeout: 30000 });
+  await expect(page.locator('#dispatch-verify')).toBeDisabled();
+  weatherUnavailable = false;
+  await page.locator('#dispatch-update').click();
+  await expect(page.locator('#dispatch-verify')).toBeEnabled({ timeout: 30000 });
+  expect(weatherRequests.metar).toBeGreaterThan(requestsBeforeEdit.metar);
+  expect(weatherRequests.taf).toBeGreaterThan(requestsBeforeEdit.taf);
+  await page.locator('#dispatch-verify').click();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
+  // Simulate a saved plan being reopened after its custom runway was changed
+  // while another registration was active.
+  await page.evaluate(() => {
+    const rows = JSON.parse(localStorage.getItem('custom_airports'));
+    rows.find((row) => row.ICAO === 'ZZZZ')['TORA [m] (C6)'] = '2800';
+    localStorage.setItem('custom_airports', JSON.stringify(rows));
+  });
+  await page.reload();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#landing-dispatch-selection')).toBeHidden();
   await expect(page.locator('#dispatch-verify')).toBeEnabled({ timeout: 30000 });
   await page.locator('#dispatch-verify').click();
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
@@ -210,4 +261,37 @@ test('#48 does not overwrite stored runways when reading storage fails', catalog
   await expect(page.locator('#ca-rwy')).toHaveValue('10');
   await page.evaluate(() => { Storage.prototype.getItem = window.originalAirportGetItem; });
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('custom_airports')).map(row => row.RWY))).toEqual(['09']);
+});
+
+test('#37 recovers Dispatch controls when enabling an invalid airport source fails', catalog(
+  'An invalid saved custom-airport list while custom airports are disabled.',
+  'Enabling reports the failure, restores the setting and permits Dispatch updates against the unchanged source.',
+  'Avoid leaving Dispatch disabled after an airport source change is rolled back.'), async ({ page }) => {
+  await openApp(page);
+  await page.evaluate(() => localStorage.setItem('custom_airports', '{invalid'));
+  await page.locator('#settings-toggle').click();
+  await page.locator('#custom-airport-checkbox').click();
+  await expect(page.locator('#custom-airport-checkbox')).not.toBeChecked();
+  await expect(page.locator('#airport-selection-error')).toContainText('Could not switch airport source');
+  await expect(page.locator('#dispatch-update')).toBeEnabled();
+});
+
+test('#48 blocks disabling when custom-airport storage cannot be read', catalog(
+  'Custom airports enabled while reading their saved data fails.',
+  'The setting remains enabled and an actionable storage error is shown.',
+  'Do not bypass the impact warning when the saved airport list cannot be read.'), async ({ page }) => {
+  await openApp(page);
+  await page.locator('#settings-toggle').click();
+  await page.locator('#custom-airport-checkbox').check();
+  await page.evaluate(() => {
+    window.originalAirportGetItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = function(key) {
+      if (key === 'custom_airports') throw new DOMException('Denied', 'SecurityError');
+      return window.originalAirportGetItem.call(this, key);
+    };
+  });
+  await page.locator('#custom-airport-checkbox').click();
+  await expect(page.locator('#custom-airport-checkbox')).toBeChecked();
+  await expect(page.locator('#airport-selection-error')).toContainText('Could not read saved custom airports');
+  await page.evaluate(() => { Storage.prototype.getItem = window.originalAirportGetItem; });
 });

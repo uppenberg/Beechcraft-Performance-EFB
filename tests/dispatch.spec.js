@@ -549,7 +549,7 @@ test('flight pages remain accessible before Dispatch is used', catalog('Fresh BE
   await expect(page.locator('#to-airport-icao')).toBeEditable();
 });
 
-test('Dispatch automatically calculates entered airports and recalculates edits without transferring', catalog('Enter one airport, then complete required locations and change weather.', 'Each completed airport calculates automatically, changes disable verification until recalculated, and flight inputs remain unchanged.', 'Verify automatic calculation and the verification boundary.'), async ({ page, context }) => {
+test('Dispatch automatically calculates entered airports and recalculates edits without transferring', catalog('Enter one airport, then complete required locations and change weather.', 'Each completed airport calculates automatically, edits trigger a fresh weather request and disable verification until recalculated, and flight inputs remain unchanged.', 'Verify automatic calculation and the verification boundary.'), async ({ page, context }) => {
   const requests = [];
   await stubMetarRequests(context, (icao) => requests.push(icao));
   await openApp(page, 'SE-LTL');
@@ -576,7 +576,7 @@ test('Dispatch automatically calculates entered airports and recalculates edits 
   await cards.nth(0).locator('[data-field="mass"]').fill('12000');
   await expect(page.locator('#dispatch-verify')).toBeDisabled();
   await expect(page.locator('#dispatch-verify')).toBeEnabled({ timeout: 30000 });
-  expect(requests).toHaveLength(beforeEdit);
+  expect(requests.length).toBeGreaterThan(beforeEdit);
   await cards.nth(1).locator('[data-field="useManual"]').check();
   await cards.nth(1).locator('[data-field="oat"]').fill('10');
   await expect(page.locator('#dispatch-verify')).toBeDisabled();

@@ -286,20 +286,20 @@ export function restoreSavedMetar(prefix) {
   }
 }
 
-export function populateAirportSelects() {
+export function populateAirportSelects({ preserveCurrent = false } = {}) {
   ['to', 'ldg'].forEach((prefix) => {
     const selection = AppState.airportSelection[prefix];
     const legacyIcao = localStorage.getItem('selected_airport_icao') || '';
     const savedIcao = localStorage.getItem(`selected_${prefix}_airport_icao`);
     const savedRunway = localStorage.getItem(`selected_${prefix}_airport_runway`);
     const savedIntersection = localStorage.getItem(`selected_${prefix}_airport_intersection`);
-    selection.icao = (savedIcao === null
+    selection.icao = preserveCurrent ? selection.icao : (savedIcao === null
       ? legacyIcao
       : savedIcao).toUpperCase();
-    selection.runway = savedRunway === null
+    selection.runway = preserveCurrent ? selection.runway : savedRunway === null
       ? (localStorage.getItem('selected_airport_runway') || '')
       : savedRunway;
-    selection.intersection = savedIntersection === null
+    selection.intersection = preserveCurrent ? selection.intersection : savedIntersection === null
       ? (localStorage.getItem('selected_airport_intersection') || '')
       : savedIntersection;
 

@@ -72,10 +72,16 @@ export function updateCustomAirportIndicator() {
 export async function applyAirportSource() {
   const revision = ++airportSourceRevision;
   document.dispatchEvent(new Event('airport-source-changing'));
-  const airports = await loadAirportDatabase();
+  let airports;
+  try {
+    airports = await loadAirportDatabase();
+  } catch (error) {
+    if (revision === airportSourceRevision) document.dispatchEvent(new Event('airport-source-failed'));
+    throw error;
+  }
   if (revision !== airportSourceRevision) return;
   AppState.globalData.airports = airports;
-  populateAirportSelects();
+  populateAirportSelects({ preserveCurrent: true });
   ['to', 'ldg'].forEach((prefix) => {
     persistAirportSelection(prefix);
     clearAirportMetar(prefix);
@@ -218,7 +224,15 @@ export function setupCustomAirportUi() {
 
   checkbox.addEventListener('change', async () => {
     const previous = !checkbox.checked;
-    if (!checkbox.checked && !confirmSourceChange('Disable Custom Airport?', loadCustomAirports())) {
+    let rows = [];
+    try {
+      if (!checkbox.checked) rows = loadCustomAirports({ strict: true });
+    } catch {
+      checkbox.checked = previous;
+      showAirportSelectionError('Could not read saved custom airports. Allow device storage and retry.');
+      return;
+    }
+    if (!checkbox.checked && !confirmSourceChange('Disable Custom Airport?', rows)) {
       checkbox.checked = previous;
       return;
     }
@@ -236,6 +250,7 @@ export function setupCustomAirportUi() {
     } catch (error) {
       localStorage.setItem(CUSTOM_AIRPORT_ENABLED_KEY, String(previous));
       syncEditButton();
+      document.dispatchEvent(new Event('airport-source-failed'));
       console.error('Could not switch airport source:', error);
       showAirportSelectionError(`Could not switch airport source: ${error.message}`);
     }
