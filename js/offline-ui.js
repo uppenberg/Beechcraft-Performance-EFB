@@ -98,6 +98,9 @@ export function setupCustomAirportUi() {
   const toggle = document.getElementById('settings-toggle');
   if (!checkbox || !editButton || !dialog || !form || !list) return;
 
+  const dispatchUsesAirport = (icao) => [...document.querySelectorAll('.dispatch-card [data-field="icao"]')]
+    .some((input) => input.value.trim().toUpperCase() === icao);
+
   const fields = {
     'ICAO': 'ca-icao',
     'RWY': 'ca-rwy',
@@ -165,6 +168,8 @@ export function setupCustomAirportUi() {
           renderList();
           return;
         }
+        if (isCustomAirportEnabled() && dispatchUsesAirport(row.ICAO) &&
+            !window.confirm(`Delete ${row.ICAO} runway ${row.RWY}? Dispatch uses this airport and will no longer be verified. Recalculate and verify the plan again.`)) return;
         current.splice(index, 1);
         try {
           saveCustomAirports(current);
@@ -199,6 +204,11 @@ export function setupCustomAirportUi() {
 
   checkbox.addEventListener('change', async () => {
     const previous = !checkbox.checked;
+    if (!checkbox.checked && loadCustomAirports().some((row) => dispatchUsesAirport(row.ICAO)) &&
+        !window.confirm('Disable Custom Airport? Custom airports will no longer be available to Dispatch, and Dispatch will no longer be verified. Saved custom airports will be kept. Recalculate and verify the plan again.')) {
+      checkbox.checked = previous;
+      return;
+    }
     try {
       localStorage.setItem(CUSTOM_AIRPORT_ENABLED_KEY, String(checkbox.checked));
     } catch {

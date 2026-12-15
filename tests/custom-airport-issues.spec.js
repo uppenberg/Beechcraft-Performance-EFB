@@ -68,11 +68,52 @@ test('#37 invalidates Dispatch when a selected custom source is disabled', async
     await card.locator('[data-field="rwcc"]').selectOption('6');
   }
   await expect(page.locator('#dispatch-verify')).toBeEnabled({ timeout: 30000 });
+  await page.locator('#dispatch-verify').click();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#settings-toggle').click();
+  await page.locator('#edit-custom-airports-button').click();
+  await fillRunway(page);
+  await page.locator('#ca-icao').fill('ZZZY');
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZY RWY 09');
+  await page.locator('#custom-airport-close').click();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#settings-toggle').click();
+  page.once('dialog', async (dialog) => {
+    expect(dialog.message()).toContain('Saved custom airports will be kept');
+    await dialog.dismiss();
+  });
+  await page.locator('#custom-airport-checkbox').click();
+  await expect(page.locator('#custom-airport-checkbox')).toBeChecked();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
+  page.once('dialog', (dialog) => dialog.accept());
   await page.locator('#custom-airport-checkbox').uncheck();
   await expect(page.locator('#dispatch-verify')).toBeDisabled();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#dispatch-status')).not.toHaveText('All required locations pass.');
-  await expect(page.locator('#to-airport-icao')).toHaveValue('');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('custom_airports')).length)).toBe(2);
+  await page.reload();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#settings-toggle').click();
+  await page.locator('#custom-airport-checkbox').check();
+  await expect(page.locator('#dispatch-verify')).toBeEnabled({ timeout: 30000 });
+  await page.locator('#dispatch-verify').click();
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#settings-toggle').click();
+  await page.locator('#edit-custom-airports-button').click();
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await page.locator('.custom-airport-item').filter({ hasText: 'ZZZZ' }).getByText('Delete').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'true');
+  page.once('dialog', async (dialog) => {
+    expect(dialog.message()).toContain('Dispatch uses this airport');
+    await dialog.accept();
+  });
+  await page.locator('.custom-airport-item').filter({ hasText: 'ZZZZ' }).getByText('Delete').click();
+  await expect(page.locator('#custom-airport-list')).not.toContainText('ZZZZ RWY 09');
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZY RWY 09');
+  await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#dispatch-verify')).toBeDisabled();
 });
 
 test('#48 retains form data after storage rejects a save and permits retry', async ({ page }) => {

@@ -14,6 +14,7 @@ let metarExpiryTimer = null;
 let autoUpdateTimer = null;
 let updateSequence = 0;
 let resultAirportSource = null;
+let activeDispatchAirportSource = null;
 const automaticMetarCache = new Map();
 const automaticTafCache = new Map();
 let verifiedLanding = [];
@@ -385,6 +386,23 @@ function airportSourceSnapshot() {
   }
 }
 
+function dispatchAirportSourceChanged(previous, next) {
+  try {
+    if (previous === null || next === null) return true;
+    const relevantIcaos = new Set(getLocations().map((location) => location.icao.trim().toUpperCase()).filter(Boolean));
+    const relevantRows = (snapshot) => {
+      const [enabled, saved] = JSON.parse(snapshot);
+      if (enabled !== 'true') return [];
+      const rows = JSON.parse(saved || '[]');
+      if (!Array.isArray(rows)) throw new Error('Invalid airport data');
+      return rows.filter((row) => relevantIcaos.has(row.ICAO));
+    };
+    return JSON.stringify(relevantRows(previous)) !== JSON.stringify(relevantRows(next));
+  } catch {
+    return true;
+  }
+}
+
 function clearResults() {
   window.clearTimeout(metarExpiryTimer);
   metarExpiryTimer = null;
@@ -408,15 +426,21 @@ function clearResults() {
 
 document.addEventListener('airport-source-changing', () => {
   if (!dispatchRegistration || !document.querySelector('.dispatch-card')) return;
+  const affected = dispatchAirportSourceChanged(activeDispatchAirportSource, airportSourceSnapshot());
+  if (!affected && dispatchLocked) return;
   window.clearTimeout(autoUpdateTimer);
+  window.clearTimeout(takeoffNavigationTimer);
+  takeoffNavigationTimer = null;
   updateSequence += 1;
   clearResults();
-  if (!dispatchLocked) document.getElementById('dispatch-update').disabled = true;
+  if (dispatchLocked) setDispatchLocked(false);
+  document.getElementById('dispatch-update').disabled = true;
   document.getElementById('dispatch-status').textContent = 'Airport data changed. Update Dispatch calculations.';
 });
 
 document.addEventListener('airport-source-changed', () => {
   if (!dispatchRegistration || !document.querySelector('.dispatch-card')) return;
+  activeDispatchAirportSource = airportSourceSnapshot();
   document.querySelectorAll('.dispatch-card').forEach((card) => syncRunwayControls(card));
   if (!dispatchLocked) {
     document.getElementById('dispatch-update').disabled = false;
@@ -1187,6 +1211,7 @@ export function initDispatch() {
   const model = AIRCRAFT_MODELS[AIRCRAFT_TYPE_BY_REGISTRATION[registration]];
   if (!model) return;
   dispatchRegistration = registration;
+  activeDispatchAirportSource = airportSourceSnapshot();
   const root = document.getElementById('dispatch-locations');
   const now = new Date();
   const defaults = initialTimes(now);
