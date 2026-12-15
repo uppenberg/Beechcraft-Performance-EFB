@@ -3,6 +3,7 @@
 // Rapporterar per block: rader som skiljer, rader som bara finns i AFM och rader som bara finns i koden.
 const fs = require('fs');
 const { parseArgs, loadProfile, loadTables, resolveConst } = require('./lib');
+const { parseBatch } = require('./batch');
 
 const opts = parseArgs(process.argv.slice(2));
 const profile = loadProfile(opts);
@@ -10,16 +11,7 @@ const { names, tables } = loadTables(profile.file);
 const F = ['v1', 'dist'];
 const flat = r => [r.temp, ...['tailwind10', 'zeroWind', 'headwind10', 'headwind20', 'headwind30'].flatMap(k => F.map(f => (r[k] ?? r[k + '_shaded'])[f])), r.vr, r.v2];
 
-const blocks = [];
-let cur = null;
-for (const line of fs.readFileSync(opts._[0], 'utf8').split(/\r?\n/)) {
-  if (!line.trim()) continue;
-  if (line.includes('|')) {
-    const [token, w] = line.split('|');
-    cur = { token: token.trim(), name: resolveConst(profile, names, token.trim()), weight: +w, rows: [] };
-    blocks.push(cur);
-  } else cur.rows.push(line.trim().split(/\s+/).map(Number));
-}
+const blocks = parseBatch(fs.readFileSync(opts._[0], 'utf8'), token => resolveConst(profile, names, token));
 
 const tot = { same: 0, diff: 0, afmOnly: 0, codeOnly: 0, blocksDiffering: 0 };
 const COLS = ['temp', 'tV1', 'tD', 'zV1', 'zD', 'h10V1', 'h10D', 'h20V1', 'h20D', 'h30V1', 'h30D', 'vr', 'v2'];

@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { parseArgs, loadProfile, loadTables, resolveConst } = require('./lib');
 const { sortRows } = require('./sort-rows');
+const { parseBatch } = require('./batch');
 
 const opts = parseArgs(process.argv.slice(2));
 const profile = loadProfile(opts);
@@ -16,19 +17,13 @@ const batchFile = opts._[0];
 if (!batchFile) throw new Error('Ange en batchfil');
 
 const before = loadTables(profile.file);
-const batch = [];
-let cur = null;
-for (const line of fs.readFileSync(batchFile, 'utf8').split(/\r?\n/)) {
-  if (!line.trim()) continue;
-  if (line.includes('|')) {
-    const [token, w] = line.split('|');
-    cur = { name: resolveConst(profile, before.names, token.trim()), weight: +w, rows: [] };
-    batch.push(cur);
-  } else {
-    const p = line.trim().split(/\s+/);
-    if (p.length !== 13 || p.some(x => !/^-?\d+$/.test(x))) throw new Error('Ogiltig rad (13 heltal krävs): ' + line);
-    cur.rows.push(p.map(Number));
-  }
+const batch = parseBatch(fs.readFileSync(batchFile, 'utf8'), token => resolveConst(profile, before.names, token));
+for (const block of batch) {
+  const existing = before.tables[block.name].find(entry => entry.weight === block.weight);
+  if (!existing || !Array.isArray(existing.data) || !existing.data.length) throw new Error(`Befintligt block saknas eller är tomt: ${block.name}|${block.weight}`);
+  const expected = existing.data.map(row => row.temp).sort((a, b) => a - b);
+  const actual = block.rows.map(row => row[0]).sort((a, b) => a - b);
+  if (JSON.stringify(expected) !== JSON.stringify(actual)) throw new Error(`Temperaturgrid avviker för ${block.name}|${block.weight}; granska och korrigera batchen`);
 }
 
 let s = before.src;
@@ -69,10 +64,16 @@ for (const { name, weight, rows } of batch) {
 }
 
 const sorted = sortRows(s);
-fs.writeFileSync(profile.file, sorted.text);
-
-try { loadTables(profile.file); console.log('SYNTAX_OK'); }
-catch (e) { fs.writeFileSync(profile.file, fs.readFileSync(snapshot, 'utf8')); throw new Error('Syntaxfel, återställd: ' + e.message); }
+// Validate a sibling temporary file before replacing the target in one rename.
+const temporary = path.join(path.dirname(profile.file), `.${path.basename(profile.file)}.${process.pid}.tmp`);
+try {
+  fs.writeFileSync(temporary, sorted.text, { flag: 'wx' });
+  loadTables(temporary);
+  fs.renameSync(temporary, profile.file);
+  console.log('SYNTAX_OK');
+} finally {
+  if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
+}
 
 const strip = t => t.replace(/\r/g, '');
 const a = strip(fs.readFileSync(snapshot, 'utf8')).split('\n'), b = strip(sorted.text).split('\n');

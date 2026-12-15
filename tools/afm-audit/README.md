@@ -68,6 +68,11 @@ node tools/afm-audit/columns.js /tmp/afm-crops/off-3000-14500.tsv
 2. Därefter en rad per temperatur med exakt 13 heltal:
    `temp tailV1 tailDist zeroV1 zeroDist h10V1 h10Dist h20V1 h20Dist h30V1 h30Dist vr v2`
 
+Tomma block, felaktiga rubriker och dubbla block eller temperaturer avvisas av
+`check.js`, `compare.js` och `apply.js`. Före ersättning kräver `apply.js` att
+temperaturerna exakt matchar det befintliga blocket. Ändringar av temperaturgrid
+kräver separat granskning och kan inte göras med batchimporten.
+
 Exempel:
 
 ```txt
@@ -279,8 +284,11 @@ tools/afm-audit/run_gross_climb_f15.sh /path/to/c56 [max_altitude]
 Manual steps:
 
 1. `read_gradient.py PDF OUT.js --profile P.json --const NAME --max-altitude 6000 --corrections review/gross-climb-f15-{on,off}-gap-corrections.json`
-   (exit status 2 = `.todo` not empty, expected). `.js.json`/`.js.todo` sidecars are
-   work files: the script writes them to `tools/afm-audit/out/` (gitignored) and copies only the `.js` to `data/c56x/`.
+   (exit status 2 = review required). The pipeline retains candidates and sidecars in a
+   unique directory under `tools/afm-audit/out/` and stops without replacing either
+   runtime file if review is required or any reader/check fails. Correct the flagged
+   cells and rerun. Both complete candidates are checked before promotion; backups
+   are retained in the same work directory. A clean run still requires visual AFM review.
 2. Tesseract is unreliable here (3/8, lost leading `.`, `.0`->`.O`). Never trust OCR or
    voting alone: `reocr_gradient_gaps.py` only gives hints for missing cells.
 3. `render_gradient_cells.py --profile P.json --keys keys.json --output-prefix /tmp/x PDF`
