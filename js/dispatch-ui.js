@@ -13,6 +13,7 @@ const state = createDispatchCalculationState();
 let metarExpiryTimer = null;
 let autoUpdateTimer = null;
 let updateSequence = 0;
+let resultAirportSource = null;
 const automaticMetarCache = new Map();
 const automaticTafCache = new Map();
 let verifiedLanding = [];
@@ -117,7 +118,7 @@ function renderCard(name, index, model, time, date) {
   </article>`;
 }
 
-function syncRunwayControls(card) {
+function syncRunwayControls(card, preserveMissing = true) {
   const icao = card.querySelector('[data-field="icao"]').value.trim().toUpperCase();
   const customSource = card.querySelector('[data-airport-source]');
   if (customSource) {
@@ -130,17 +131,23 @@ function syncRunwayControls(card) {
   const selectedIntersection = card.dataset.pendingIntersection ?? intersectionSelect?.value ?? '';
   const rows = icao ? getAirportRows(icao) : [];
   const runwayValues = [...new Set(rows.map((row) => String(row.RWY || '')).filter(Boolean))];
-  runwaySelect.innerHTML = '<option value="">Auto-select</option>' + runwayValues
-    .map((runway) => `<option value="${runway}">RWY ${runway}</option>`).join('');
-  runwaySelect.value = runwayValues.includes(selectedRunway) ? selectedRunway : '';
+  runwaySelect.replaceChildren(new Option('Auto-select', ''),
+    ...runwayValues.map((runway) => new Option(`RWY ${runway}`, runway)));
+  if (selectedRunway && !runwayValues.includes(selectedRunway)) {
+    runwaySelect.add(new Option(`RWY ${selectedRunway} (unavailable)`, selectedRunway));
+  }
+  runwaySelect.value = selectedRunway;
   delete card.dataset.pendingRunway;
   if (!intersectionSelect) return;
   const intersections = runwaySelect.value
     ? [...new Set(rows.filter((row) => String(row.RWY) === runwaySelect.value).map((row) => String(row.Intersection || '')).filter(Boolean))]
     : [];
-  intersectionSelect.innerHTML = '<option value="">Full runway</option>' + intersections
-    .map((intersection) => `<option value="${intersection}">${intersection}</option>`).join('');
-  intersectionSelect.value = intersections.includes(selectedIntersection) ? selectedIntersection : '';
+  intersectionSelect.replaceChildren(new Option('Full runway', ''),
+    ...intersections.map((intersection) => new Option(intersection, intersection)));
+  if (preserveMissing && selectedIntersection && !intersections.includes(selectedIntersection)) {
+    intersectionSelect.add(new Option(`${selectedIntersection} (unavailable)`, selectedIntersection));
+  }
+  intersectionSelect.value = preserveMissing || intersections.includes(selectedIntersection) ? selectedIntersection : '';
   delete card.dataset.pendingIntersection;
 }
 
@@ -332,7 +339,7 @@ function restoreDispatchInputs(root) {
       setWeatherMode(card);
     });
     if (saved.some((values) => !values?.date || values.dateReviewRequired)) assignLegacyDates(root, saved);
-    root.querySelectorAll('.dispatch-card').forEach(syncRunwayControls);
+    root.querySelectorAll('.dispatch-card').forEach((card) => syncRunwayControls(card));
     if (!root.querySelector('.dispatch-card[data-index="0"] [data-field="mass"]').value) {
       root.querySelector('.dispatch-card[data-index="0"] [data-field="mass"]').value = String(
         AIRCRAFT_MODELS[AIRCRAFT_TYPE_BY_REGISTRATION[dispatchRegistration]].massRanges.takeoff.default);
@@ -370,10 +377,19 @@ function getLocations() {
   });
 }
 
+function airportSourceSnapshot() {
+  try {
+    return JSON.stringify([localStorage.getItem('custom_airport_enabled'), localStorage.getItem('custom_airports')]);
+  } catch {
+    return null;
+  }
+}
+
 function clearResults() {
   window.clearTimeout(metarExpiryTimer);
   metarExpiryTimer = null;
   state.invalidate();
+  resultAirportSource = null;
   document.getElementById('dispatch-verify').disabled = !dispatchLocked;
   document.querySelectorAll('.dispatch-result').forEach((item, index) => {
     item.textContent = `${names[index]}: Not calculated`;
@@ -389,6 +405,24 @@ function clearResults() {
     item.hidden = true;
   });
 }
+
+document.addEventListener('airport-source-changing', () => {
+  if (!dispatchRegistration || !document.querySelector('.dispatch-card')) return;
+  window.clearTimeout(autoUpdateTimer);
+  updateSequence += 1;
+  clearResults();
+  if (!dispatchLocked) document.getElementById('dispatch-update').disabled = true;
+  document.getElementById('dispatch-status').textContent = 'Airport data changed. Update Dispatch calculations.';
+});
+
+document.addEventListener('airport-source-changed', () => {
+  if (!dispatchRegistration || !document.querySelector('.dispatch-card')) return;
+  document.querySelectorAll('.dispatch-card').forEach((card) => syncRunwayControls(card));
+  if (!dispatchLocked) {
+    document.getElementById('dispatch-update').disabled = false;
+    scheduleAutomaticUpdate();
+  }
+});
 
 function weatherExpiryTimes(result) {
   return result.results.flatMap((item) => [
@@ -468,7 +502,7 @@ function initPresets(root, model) {
     root.innerHTML = names.map((name, index) => renderCard(name, index, model, loadedTimes[index], selectedDate)).join('');
     root.querySelectorAll('.dispatch-card').forEach(setWeatherMode);
     presetFields.forEach((field, index) => { root.querySelector(`#dispatch-${index}-icao`).value = preset[field]; });
-    root.querySelectorAll('.dispatch-card').forEach(syncRunwayControls);
+    root.querySelectorAll('.dispatch-card').forEach((card) => syncRunwayControls(card));
     root.querySelectorAll('.dispatch-card').forEach((card, index) => {
       if (index) {
         card.dataset.etaAutomatic = String(automatic[index]);
@@ -793,12 +827,13 @@ async function update(automatic = false, forceRefreshIcao = '') {
   window.clearTimeout(autoUpdateTimer);
   autoUpdateTimer = null;
   const sequence = ++updateSequence;
-  document.querySelectorAll('.dispatch-card').forEach(syncRunwayControls);
+  document.querySelectorAll('.dispatch-card').forEach((card) => syncRunwayControls(card));
   const isC56x = AIRCRAFT_TYPE_BY_REGISTRATION[dispatchRegistration] === 'C56X';
   let workbook;
   const status = document.getElementById('dispatch-status');
   const button = document.getElementById('dispatch-update');
   clearResults();
+  const sourceSnapshot = airportSourceSnapshot();
   button.disabled = true;
   status.textContent = 'Updating Dispatch calculations…';
   try {
@@ -878,6 +913,12 @@ async function update(automatic = false, forceRefreshIcao = '') {
       },
     });
     if (!result) return;
+    if (sourceSnapshot === null || sourceSnapshot !== airportSourceSnapshot()) {
+      clearResults();
+      status.textContent = 'Airport data changed. Update Dispatch calculations.';
+      return;
+    }
+    resultAirportSource = sourceSnapshot;
     result.results.forEach((location, index) => {
       const card = document.querySelectorAll('.dispatch-card')[index];
       const massError = location.error?.toLowerCase().includes('mass') ? location.error : '';
@@ -1106,6 +1147,11 @@ function verifyDispatch() {
   }
   const result = state.getResult();
   if (!result?.passed || hasExpiredWeather(result)) return;
+  if (resultAirportSource === null || resultAirportSource !== airportSourceSnapshot()) {
+    clearResults();
+    document.getElementById('dispatch-status').textContent = 'Airport data changed. Update Dispatch calculations.';
+    return;
+  }
   window.clearTimeout(autoUpdateTimer);
   autoUpdateTimer = null;
   const transfers = result.results.map((entry, index) => entry.entered ? {
@@ -1206,7 +1252,11 @@ export function initDispatch() {
     }
     if (event.target.dataset.field === 'icao') {
       event.target.value = event.target.value.toUpperCase();
-      syncRunwayControls(event.target.closest('.dispatch-card'));
+      const card = event.target.closest('.dispatch-card');
+      card.querySelector('[data-field="runway"]').value = '';
+      const intersection = card.querySelector('[data-field="intersection"]');
+      if (intersection) intersection.value = '';
+      syncRunwayControls(card);
       showAirportIcaoSuggestions(event.target.value, event.target.id);
       const display = event.target.closest('.dispatch-card').querySelector('.metar-display-line');
       display.textContent = '-';
@@ -1229,7 +1279,9 @@ export function initDispatch() {
         ['text', 'number', 'date', 'time'].includes(event.target.type)) return;
     if (['runway', 'intersection'].includes(event.target.dataset.field)) {
       const card = event.target.closest('.dispatch-card');
-      if (event.target.dataset.field === 'runway') syncRunwayControls(card);
+      if (event.target.dataset.field === 'runway') {
+        syncRunwayControls(card, false);
+      }
       card.querySelector('[data-runway-selection-status]').textContent = '';
     }
     if (['useMetar', 'useTaf', 'useManual'].includes(event.target.dataset.field)) {

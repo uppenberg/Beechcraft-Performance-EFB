@@ -106,13 +106,15 @@ export function isCustomAirportEnabled() {
   return localStorage.getItem(CUSTOM_AIRPORT_ENABLED_KEY) === 'true';
 }
 
-export function loadCustomAirports() {
+export function loadCustomAirports({ strict = false } = {}) {
   try {
     const rows = JSON.parse(localStorage.getItem(CUSTOM_AIRPORTS_KEY) || '[]');
+    if (strict && !Array.isArray(rows)) throw new Error('Invalid saved custom airport data.');
     return Array.isArray(rows)
       ? rows.filter((row) => row && /^[A-Z0-9]{4}$/.test(row.ICAO) && String(row.RWY || '').trim())
       : [];
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return [];
   }
 }
@@ -150,7 +152,7 @@ export async function loadAirportDatabase() {
   const databaseAirports = await loadAirportDatabaseRows();
   if (!isCustomAirportEnabled()) return databaseAirports;
 
-  const customAirports = loadCustomAirports();
+  const customAirports = loadCustomAirports({ strict: true });
   const databaseIcaos = new Set(databaseAirports.map((airport) => airport.ICAO));
   const conflictingIcaos = [...new Set(customAirports
     .map((airport) => airport.ICAO)
