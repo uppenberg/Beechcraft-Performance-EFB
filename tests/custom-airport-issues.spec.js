@@ -131,6 +131,58 @@ test('#37 failed source activation preserves saved Landing choices', catalog(
   await expect(page.locator('#landing-dispatch-selection')).not.toHaveAttribute('hidden', '');
 });
 
+test('#37 manual departure weather permits verification after invalidation', catalog(
+  'A verified custom departure is edited; its METAR becomes unavailable while alternate weather remains available.',
+  'Dispatch invalidates the plan and permits a new calculation and verification using manual departure weather.',
+  'Verify manual-weather recovery after an airport source invalidates Dispatch.'), async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T10:00:00Z'));
+  let customWeatherUnavailable = false;
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    const icao = url.searchParams.get('icao') || url.searchParams.get('ids');
+    if (url.pathname.endsWith('/taf.txt')) return route.fulfill({ body: `TAF ${icao} 020900Z 0209/0318 09005KT 9999 SCT030` });
+    if (icao && /metar/i.test(`${url.hostname}${url.pathname}`)) {
+      if (icao === 'ZZZZ' && customWeatherUnavailable) return route.fulfill({ status: 503, body: 'Unavailable' });
+      return route.fulfill({ body: `${icao} 021000Z 09005KT 15/10 Q1013` });
+    }
+    return route.fallback();
+  });
+  await openApp(page);
+  await openEditor(page);
+  await fillRunway(page);
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
+  await page.locator('#custom-airport-close').click();
+  const cards = page.locator('.dispatch-card');
+  for (const index of [0, 1, 2]) {
+    await cards.nth(index).locator('[data-field="icao"]').fill(index ? 'ESSA' : 'ZZZZ');
+    await cards.nth(index).locator('[data-field="rwcc"]').selectOption('6');
+  }
+  const verify = page.locator('#dispatch-verify');
+  await expect(verify).toBeEnabled({ timeout: 30000 });
+  await verify.click();
+  await expect(verify).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#settings-toggle').click();
+  await page.locator('#edit-custom-airports-button').click();
+  await page.locator('.custom-airport-item').getByText('Edit').click();
+  await page.locator('#ca-tora').fill('2900');
+  customWeatherUnavailable = true;
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(verify).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#custom-airport-close').click();
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  await expect(page.locator('.dispatch-result-summary').first()).toContainText('METAR unavailable', { timeout: 30000 });
+  await expect(verify).toBeDisabled();
+  const departure = cards.first();
+  await departure.locator('[data-field="useManual"]').check();
+  for (const [field, value] of Object.entries({ windDir: '090', windSpeed: '5', oat: '15', qnh: '1013' })) {
+    await departure.locator(`[data-field="${field}"]`).fill(value);
+  }
+  await expect(verify).toBeEnabled({ timeout: 30000 });
+  await verify.click();
+  await expect(verify).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('#37 warns before removing a runway selected on Take-off and Landing', catalog(
   'A custom runway selected on both Take-off and Landing.',
   'Disabling or deleting warns about both pages; cancellation retains the runway and confirming deletion clears both selections.',
