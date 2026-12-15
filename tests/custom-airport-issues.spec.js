@@ -19,7 +19,16 @@ async function fillRunway(page, runway = '09') {
   for (const [id, value] of Object.entries(fields)) await page.locator(`#${id}`).fill(value);
 }
 
-test('#35 deletes the intended runway from a stale editor', async ({ page, context }) => {
+const catalog = (input, pass, purpose) => ({ annotation: [
+  { type: 'catalog-input', description: input },
+  { type: 'catalog-pass', description: pass },
+  { type: 'catalog-purpose', description: purpose },
+] });
+
+test('#35 deletes the intended runway from a stale editor', catalog(
+  'Three saved custom runways and two browser tabs sharing storage.',
+  'Deleting 01 in one tab and 02 in the other leaves only runway 03.',
+  'Prevent deletion of the wrong runway from an outdated list.'), async ({ page, context }) => {
   await openApp(page);
   await openEditor(page);
   for (const runway of ['01', '02', '03']) {
@@ -37,7 +46,10 @@ test('#35 deletes the intended runway from a stale editor', async ({ page, conte
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('custom_airports')).map(row => row.RWY))).toEqual(['03']);
 });
 
-test('#46 rejects malformed runway identifiers', async ({ page }) => {
+test('#46 rejects malformed runway identifiers', catalog(
+  'A custom runway identifier containing a quote and a space.',
+  'The editor reports an identifier error and does not save the runway.',
+  'Prevent invalid new runway identifiers from entering the custom airport list.'), async ({ page }) => {
   await openApp(page);
   await openEditor(page);
   await fillRunway(page, 'A" B');
@@ -46,7 +58,10 @@ test('#46 rejects malformed runway identifiers', async ({ page }) => {
   await expect(page.locator('#custom-airport-list')).toContainText('No custom runways');
 });
 
-test('#37 warns before removing a runway selected on Take-off and Landing', async ({ page }) => {
+test('#37 warns before removing a runway selected on Take-off and Landing', catalog(
+  'A custom runway selected on both Take-off and Landing.',
+  'Disabling or deleting warns about both pages; cancellation retains the runway and confirming deletion clears both selections.',
+  'Make affected flight-page selections visible before a runway becomes unavailable.'), async ({ page }) => {
   await openApp(page);
   await openEditor(page);
   await fillRunway(page);
@@ -78,7 +93,10 @@ test('#37 warns before removing a runway selected on Take-off and Landing', asyn
   await expect(page.locator('#ldg-airport-icao')).toHaveValue('');
 });
 
-test('#37 invalidates Dispatch when a selected custom source is disabled', async ({ page }) => {
+test('#37 invalidates Dispatch when a selected custom source is disabled', catalog(
+  'A verified Dispatch plan using a custom airport and a separate unused custom airport.',
+  'Unrelated changes preserve verification; cancellation preserves state; disabling or deleting the used airport removes verification.',
+  'Prevent verification based on unavailable custom runway data.'), async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-02T10:00:00Z'));
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url());
@@ -148,7 +166,10 @@ test('#37 invalidates Dispatch when a selected custom source is disabled', async
   await expect(page.locator('#dispatch-verify')).toBeDisabled();
 });
 
-test('#48 retains form data after storage rejects a save and permits retry', async ({ page }) => {
+test('#48 retains form data after storage rejects a save and permits retry', catalog(
+  'A valid custom runway while the custom-airports storage write throws a quota error.',
+  'An error is displayed, form values remain, and the runway saves after storage is restored.',
+  'Allow recovery from storage failures without losing entered runway data.'), async ({ page }) => {
   await openApp(page);
   await openEditor(page);
   await fillRunway(page);
@@ -167,7 +188,10 @@ test('#48 retains form data after storage rejects a save and permits retry', asy
   await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09');
 });
 
-test('#48 does not overwrite stored runways when reading storage fails', async ({ page }) => {
+test('#48 does not overwrite stored runways when reading storage fails', catalog(
+  'A saved custom runway and a new runway while reading custom-airports storage is denied.',
+  'An error is displayed, the form remains filled, and the existing saved runway is unchanged.',
+  'Prevent a failed storage read from overwriting the saved runway list.'), async ({ page }) => {
   await openApp(page);
   await openEditor(page);
   await fillRunway(page);
