@@ -58,6 +58,79 @@ test('#46 rejects malformed runway identifiers', catalog(
   await expect(page.locator('#custom-airport-list')).toContainText('No custom runways');
 });
 
+test('#46 rejects single-digit runway numbers with directional suffixes', catalog(
+  'Runways 9L, 1R and 5C without a leading zero.',
+  'Each is rejected and an equivalent 09L runway is accepted.',
+  'Keep custom runway identifiers consistent with airport database formatting.'), async ({ page }) => {
+  await openApp(page);
+  await openEditor(page);
+  for (const runway of ['9L', '1R', '5C']) {
+    await fillRunway(page, runway);
+    await page.locator('#custom-airport-form button[type=submit]').click();
+    await expect(page.locator('#custom-airport-error')).toContainText('valid runway identifier');
+  }
+  await fillRunway(page, '09L');
+  await page.locator('#custom-airport-form button[type=submit]').click();
+  await expect(page.locator('#custom-airport-list')).toContainText('ZZZZ RWY 09L');
+});
+
+test('#35 deleting an already removed runway preserves other runways', catalog(
+  'Two open editors where one deletes a runway still shown by the other.',
+  'The second deletion refreshes its stale list without deleting another runway.',
+  'Guard stale same-runway deletion across tabs.'), async ({ page, context }) => {
+  await page.addInitScript(() => window.addEventListener('storage', (event) => event.stopImmediatePropagation()));
+  await openApp(page);
+  await openEditor(page);
+  for (const runway of ['01', '02']) {
+    await fillRunway(page, runway);
+    await page.locator('#custom-airport-form button[type=submit]').click();
+    await expect(page.locator('#custom-airport-list')).toContainText(`RWY ${runway}`);
+  }
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(other.locator('#global-registration')).toBeEnabled();
+  await other.locator('#settings-toggle').click();
+  await other.locator('#edit-custom-airports-button').click();
+  await other.locator('.custom-airport-item').filter({ hasText: 'RWY 01' }).getByText('Delete').click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('custom_airports')).map(row => row.RWY))).toEqual(['02']);
+  await page.locator('.custom-airport-item').filter({ hasText: 'RWY 01' }).getByText('Delete').click();
+  await expect(page.locator('#custom-airport-list')).not.toContainText('RWY 01');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('custom_airports')).map(row => row.RWY))).toEqual(['02']);
+});
+
+test('#37 failed source activation preserves saved Landing choices', catalog(
+  'A verified database-only plan and malformed saved custom airport data.',
+  'Failed activation leaves saved Landing choices unchanged and restores their display.',
+  'Avoid erasing historical verified choices when an airport source change fails.'), async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T10:00:00Z'));
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    const icao = url.searchParams.get('icao') || url.searchParams.get('ids');
+    if (url.pathname.endsWith('/taf.txt')) return route.fulfill({ body: `TAF ${icao} 020900Z 0209/0318 09005KT 9999 SCT030` });
+    if (icao && /metar/i.test(`${url.hostname}${url.pathname}`)) return route.fulfill({ body: `${icao} 021000Z 09005KT 15/10 Q1013` });
+    return route.fallback();
+  });
+  await openApp(page);
+  const cards = page.locator('.dispatch-card');
+  for (const index of [0, 1, 2]) {
+    await cards.nth(index).locator('[data-field="icao"]').fill('ESSA');
+    await cards.nth(index).locator('[data-field="rwcc"]').selectOption('6');
+  }
+  await expect(page.locator('#dispatch-verify')).toBeEnabled({ timeout: 30000 });
+  await page.locator('#dispatch-verify').click();
+  const saved = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((name) => name.startsWith('dispatch_verified_landing_'));
+    localStorage.setItem('custom_airports', '{invalid');
+    return { key, value: localStorage.getItem(key) };
+  });
+  await page.locator('#settings-toggle').click();
+  await page.locator('#custom-airport-checkbox').click();
+  await expect(page.locator('#custom-airport-checkbox')).not.toBeChecked();
+  await expect(page.locator('#airport-selection-error')).toContainText('Could not switch airport source');
+  expect(await page.evaluate((key) => localStorage.getItem(key), saved.key)).toBe(saved.value);
+  await expect(page.locator('#landing-dispatch-selection')).not.toHaveAttribute('hidden', '');
+});
+
 test('#37 warns before removing a runway selected on Take-off and Landing', catalog(
   'A custom runway selected on both Take-off and Landing.',
   'Disabling or deleting warns about both pages; cancellation retains the runway and confirming deletion clears both selections.',

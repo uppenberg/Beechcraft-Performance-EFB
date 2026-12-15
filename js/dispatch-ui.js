@@ -442,10 +442,7 @@ document.addEventListener('airport-source-changing', () => {
     freshWeatherRequired = true;
     automaticMetarCache.clear();
     automaticTafCache.clear();
-    verifiedLanding = [];
-    verifiedLandingSelection = 0;
-    saveVerifiedLanding();
-    renderVerifiedLanding();
+    document.getElementById('landing-dispatch-selection').hidden = true;
   }
   window.clearTimeout(autoUpdateTimer);
   window.clearTimeout(takeoffNavigationTimer);
@@ -459,7 +456,14 @@ document.addEventListener('airport-source-changing', () => {
 
 document.addEventListener('airport-source-changed', () => {
   if (!dispatchRegistration || !document.querySelector('.dispatch-card')) return;
-  activeDispatchAirportSource = airportSourceSnapshot();
+  const current = airportSourceSnapshot();
+  if (dispatchAirportSourceChanged(activeDispatchAirportSource, current)) {
+    verifiedLanding = [];
+    verifiedLandingSelection = 0;
+    saveVerifiedLanding();
+  }
+  renderVerifiedLanding();
+  activeDispatchAirportSource = current;
   airportSourceReady = true;
   document.querySelectorAll('.dispatch-card').forEach((card) => syncRunwayControls(card));
   if (!dispatchLocked) {
@@ -474,6 +478,7 @@ document.addEventListener('airport-source-failed', () => {
   airportSourceReady = activeDispatchAirportSource !== null && current !== null &&
     !dispatchAirportSourceChanged(activeDispatchAirportSource, current);
   if (airportSourceReady) activeDispatchAirportSource = current;
+  if (airportSourceReady) renderVerifiedLanding();
   if (!dispatchLocked) document.getElementById('dispatch-update').disabled = !airportSourceReady;
   document.getElementById('dispatch-status').textContent = airportSourceReady
     ? 'Airport source unchanged. Update Dispatch calculations.'

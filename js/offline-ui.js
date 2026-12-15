@@ -333,7 +333,7 @@ export function setupCustomAirportUi() {
       showError('ICAO must be 4 letters or digits.');
       return;
     }
-    if (!/^[A-Z0-9][A-Z0-9./-]*$/.test(row.RWY) || /^[1-9]$/.test(row.RWY)) {
+    if (!/^[A-Z0-9][A-Z0-9./-]*$/.test(row.RWY) || /^[1-9][LCR]?$/.test(row.RWY)) {
       showError('Enter a valid runway identifier (for example 09 or 09L).');
       return;
     }
