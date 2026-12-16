@@ -202,6 +202,13 @@ test(`${registration} wind cards warn for METAR gust and respect manual wind ove
     await expect(page.locator(card)).toHaveCSS('border-color', 'rgb(248, 81, 73)');
     await page.locator(`#${prefix}-wind-spd`).fill('8');
     await expect(page.locator(card)).toHaveCSS('border-color', 'rgba(46, 160, 67, 0.5)');
+    await page.locator('#settings-toggle').click();
+    await page.locator('#custom-airport-checkbox').check();
+    await page.locator('#custom-airport-checkbox').uncheck();
+    await page.locator('#settings-toggle').click();
+    await expect(page.locator(`#${prefix}-wind-spd`)).toHaveValue('8');
+    await expect(page.locator(`#${prefix}-wind-spd`)).not.toHaveAttribute('data-metar-gust');
+    await expect(page.locator(card)).not.toContainText('Gust exceeds limit');
     await expect(page.locator(`#${prefix}-metar-display`)).toContainText('G75KT');
   }
 });
