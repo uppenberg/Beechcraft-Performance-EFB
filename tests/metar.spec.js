@@ -234,14 +234,19 @@ test('a report from the previous airport stays red after an ICAO change', dispat
   await openApp(page, 'SE-LTL');
   await stubMetar(page, '02008KT');
   await chooseAirport(page, 'to', 'ESSA', '01L');
-  const display = page.locator('#to-metar-display');
-  await expect(display).toContainText('ESSA');
+  await page.getByRole('button', { name: 'Landing', exact: true }).click();
+  await chooseAirport(page, 'ldg', 'ESSA', '01L');
   await page.route('**/api/reports/metar**', (route) => route.abort());
-  await page.locator('#to-airport-icao').fill('ESGG');
-  await expect(display).toContainText('ESSA');
-  await expect(display).toHaveCSS('color', 'rgb(248, 81, 73)');
-  await page.locator('#to-oat').fill('14');
-  await expect(display).toHaveCSS('color', 'rgb(248, 81, 73)');
+  for (const prefix of ['to', 'ldg']) {
+    await page.getByRole('button', { name: prefix === 'to' ? 'Take-off' : 'Landing', exact: true }).click();
+    const display = page.locator(`#${prefix}-metar-display`);
+    await expect(display).toContainText('ESSA');
+    await page.locator(`#${prefix}-airport-icao`).fill('ESGG');
+    await expect(display).toContainText('ESSA');
+    await expect(display).toHaveCSS('color', 'rgb(248, 81, 73)');
+    await page.locator(`#${prefix}-oat`).fill('14');
+    await expect(display).toHaveCSS('color', 'rgb(248, 81, 73)');
+  }
 });
 
 test('KT METAR continues to fill available takeoff and landing weather fields', async ({ page }) => {

@@ -547,6 +547,25 @@ test('Dispatch rejects a METAR missing any required weather field', catalog(
   }
 });
 
+test('Dispatch keeps the prior airport METAR red in manual mode', catalog(
+  'ESSA METAR followed by an ESGG ICAO change and manual weather selection.',
+  'The retained ESSA report is red while manual weather remains editable.',
+  'Make a report from another airport visibly distinct.'), async ({ page, context }) => {
+  await stubMetarRequests(context);
+  await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  const card = page.locator('.dispatch-card').first();
+  await card.locator('[data-field="rwcc"]').selectOption('6');
+  await card.locator('[data-field="icao"]').fill('ESSA');
+  await card.locator('[data-update-metar]').click();
+  await expect(card.locator('.metar-display-line')).toContainText('ESSA');
+  await card.locator('[data-field="icao"]').fill('ESGG');
+  await card.locator('[data-field="useManual"]').check();
+  await expect(card.locator('[data-field="oat"]')).toBeEditable();
+  await expect(card.locator('.metar-display-line')).toContainText('ESSA');
+  await expect(card.locator('.metar-display-line')).toHaveCSS('color', 'rgb(248, 81, 73)');
+});
+
 test('Dispatch calculates manual weather independently and invalidates on edits', catalog('Three ESSA locations, manual weather and BE20 setup.', 'Both landing cases are shown, live pages remain unchanged and edits invalidate results.', 'Verify Dispatch isolation and recalculation.'), async ({ page }) => {
   await openApp(page, 'SE-LTL');
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
