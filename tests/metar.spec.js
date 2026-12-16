@@ -191,6 +191,13 @@ test(`${registration} wind cards warn for METAR gust and respect manual wind ove
     await expect(page.locator(`#${prefix}-wind-spd`)).toHaveAttribute('data-metar-gust', '75');
     await page.locator(`#${prefix}-oat`).fill('16');
     await expect(page.locator(card)).toContainText('Gust exceeds limit');
+    await page.locator(`#${prefix}-wind-spd`).focus();
+    await page.locator(`#${prefix}-wind-spd`).press('ControlOrMeta+a');
+    await page.locator(`#${prefix}-wind-spd`).press('-');
+    expect(await page.locator(`#${prefix}-wind-spd`).evaluate((input) => input.validity.badInput)).toBe(true);
+    await expect(page.locator(`#${prefix}-wind-spd`)).toHaveAttribute('data-metar-gust', '75');
+    await expect(page.locator(card)).not.toContainText('Gust exceeds limit');
+    await page.locator(`#${prefix}-wind-spd`).fill('8');
     await page.locator(`#${prefix}-wind-spd`).fill('50');
     await expect(page.locator(card)).toHaveCSS('border-color', 'rgb(248, 81, 73)');
     await page.locator(`#${prefix}-wind-spd`).fill('8');

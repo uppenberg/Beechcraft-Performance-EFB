@@ -697,7 +697,7 @@ function renderWindCheckCard(prefix, headwind, crosswind, crosswindLimit) {
             state = 'green';
         }
     }
-    const gust = finiteNumber(speedInput?.dataset.metarGust);
+    const gust = speedInput?.validity.badInput ? null : finiteNumber(speedInput?.dataset.metarGust);
     const direction = variable ? assumedDirection : document.getElementById(`${prefix}-wind-dir`)?.value || '';
     const components = gust === null || direction === null ? null : getRunwayWindComponents({ windDir: String(direction), windSpeed: String(gust) }, heading);
     const gustFails = gust !== null && components && components.headwindKnots !== null && components.crosswindKnots !== null &&
