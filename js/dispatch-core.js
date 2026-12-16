@@ -310,7 +310,14 @@ function tafWind(text, source) {
 }
 
 export function latestTafReport(text, icao, now = new Date()) {
-  const reports = String(text || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line, index) => {
+  const lines = String(text || '').replace(/=\s*(?=\S)/g, '=\n').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const bulletins = [];
+  for (const line of lines) {
+    const header = /^(?:TAF\s+)?(?:(?:AMD|COR|RTD)\s+)?[A-Z0-9]{4}\s+\d{6}Z\b/i.test(line);
+    if (header || !bulletins.length || /=\s*$/.test(bulletins[bulletins.length - 1])) bulletins.push(line);
+    else bulletins[bulletins.length - 1] += ` ${line}`;
+  }
+  const reports = bulletins.map((line, index) => {
     const header = line.match(/^(?:TAF\s+)?(?:(?:AMD|COR|RTD)\s+)?([A-Z0-9]{4})\s+(\d{2})(\d{2})(\d{2})Z\b/i);
     if (!header || header[1].toUpperCase() !== String(icao).toUpperCase()) return null;
     const issued = utcCandidates(now, Number(header[2]), Number(header[3]), Number(header[4]))

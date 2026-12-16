@@ -81,3 +81,14 @@ test('the most recently issued TAF is used even if an older forecast covers the 
   expect(newest).toContain('010900Z');
   expect(() => parseTafAtTime(newest, 'ESSA', new Date('2026-02-01T12:00:00Z'), current)).toThrow();
 });
+
+test('wrapped TAF retains its change group and separates stations', catalog('Wrapped TAF and a second station.', 'The scheduled FM wind is selected without appending the second station.', 'Preserve complete forecast bulletins.'), async () => {
+  const { latestTafReport, parseTafAtTime } = await import('../../js/dispatch-core.js');
+  const current = new Date('2026-12-14T12:00:00Z');
+  const payload = 'TAF ESSA 141100Z 1412/1512 18010KT 9999 SCT030\r\n  FM141500 27020G30KT 9999 BKN020=\r\nTAF ESGG 141100Z 1412/1512 09005KT';
+  const selected = latestTafReport(payload, 'ESSA', current);
+  expect(parseTafAtTime(selected, 'ESSA', new Date('2026-12-14T16:00:00Z'), current).winds[0]).toMatchObject({ direction: 270, speed: 20, gust: 30, source: 'FM' });
+  expect(selected).not.toContain('ESGG');
+  const sameLine = payload.replace(/\r\nTAF ESGG/, ' TAF ESGG');
+  expect(latestTafReport(sameLine, 'ESGG', current)).toContain('ESGG');
+});

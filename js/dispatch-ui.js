@@ -3,7 +3,7 @@ import { airportCellValue, evaluateC56xTakeoffRunwayAvailability, getAirportLook
 import { addDispatchDateTime, addDispatchTriptime, createDispatchCalculationState, deleteDispatchPreset, latestTafReport, normalizeDispatchPreset, parseTafAtTime, readDispatchPresets, resolveDispatchForecastTime, resolveDispatchPresetTimes, saveDispatchPreset, updateDispatchCalculations, validateDispatchPreset } from './dispatch-core.js';
 import { getRunwayWindComponents, hasRequiredTakeoffInputs } from './performance-inputs.js';
 import { finiteNumber, windLimitStatus } from './performance-limits.js';
-import { MetarWeather, hasCompleteMetarWeather, setWindMetadata } from './metar-weather.js';
+import { MetarWeather, getWindMetadata, hasCompleteMetarWeather, setWindMetadata, setLandingTafSource } from './metar-weather.js';
 import { fetchMetarForIcao, setMetarWeatherStatus, setTransferredMetar } from './results-ui.js';
 import { parseCellRef } from './workbook-adapter.js';
 import { refreshOutputs } from './workbook-engine.js';
@@ -91,7 +91,7 @@ function renderCard(name, index, model, time, date) {
     <label><span class="dispatch-label-stack"><span>${departure ? 'ETD' : 'ETA'} (UTC)</span>${!departure ? '<small data-eta-status class="dispatch-calculated-badge" role="status" aria-live="polite" title="ETA calculated from the preceding leg." hidden>Calculated</small>' : ''}</span><span class="dispatch-field-control">${departure
       ? `<span class="dispatch-now-row"><input data-field="time" type="time" value="${time}"><button type="button" data-use-now>Now</button></span>`
       : `<input data-field="time" type="time" value="${time}">`}</span></label>
-    <div class="dispatch-weather-heading"><span>Weather</span>${index >= 2 ? '<strong>TAF only</strong><input data-field="useMetar" type="hidden"><input data-field="useTaf" type="hidden" value="true"><input data-field="useManual" type="hidden">' : `<label class="dispatch-metar-toggle"><input data-field="useMetar" name="dispatch-${index}-weather" type="radio" ${departure ? 'checked' : ''}> METAR</label><label class="dispatch-metar-toggle"><input data-field="useTaf" name="dispatch-${index}-weather" type="radio" ${departure ? '' : 'checked'}> TAF</label><label class="dispatch-metar-toggle"><input data-field="useManual" name="dispatch-${index}-weather" type="radio"> Manual</label>`}</div>
+    <div class="dispatch-weather-heading"><span>Weather</span>${index >= 2 ? `<input data-field="useMetar" type="hidden"><label class="dispatch-metar-toggle"><input data-field="useTaf" name="dispatch-${index}-weather" type="radio" checked> TAF</label><label class="dispatch-metar-toggle"><input data-field="useManual" name="dispatch-${index}-weather" type="radio"> Manual</label>` : `<label class="dispatch-metar-toggle"><input data-field="useMetar" name="dispatch-${index}-weather" type="radio" ${departure ? 'checked' : ''}> METAR</label><label class="dispatch-metar-toggle"><input data-field="useTaf" name="dispatch-${index}-weather" type="radio" ${departure ? '' : 'checked'}> TAF</label><label class="dispatch-metar-toggle"><input data-field="useManual" name="dispatch-${index}-weather" type="radio"> Manual</label>`}</div>
     <div class="dispatch-metar-row">
       <div class="dispatch-metar-title"><span>METAR:</span><button type="button" data-update-metar>Update</button></div>
       <span id="dispatch-${index}-metar-display" class="metar-display-line">-</span>
@@ -192,18 +192,12 @@ function syncLandingMasses(root) {
 }
 
 function getWeatherMode(card) {
-  if (Number(card.dataset.index) >= 2) return 'useTaf';
-  return ['useMetar', 'useTaf', 'useManual'].find((field) =>
+  const modes = Number(card.dataset.index) >= 2 ? ['useTaf', 'useManual'] : ['useMetar', 'useTaf', 'useManual'];
+  return modes.find((field) =>
     card.querySelector(`[data-field="${field}"]`).checked) || 'useManual';
 }
 
 function setWeatherMode(card) {
-  const index = Number(card.dataset.index);
-  if (index >= 2) {
-    card.querySelector('[data-field="useTaf"]').checked = true;
-    card.querySelector('[data-field="useMetar"]').checked = false;
-    card.querySelector('[data-field="useManual"]').checked = false;
-  }
   const useMetar = getWeatherMode(card) === 'useMetar';
   const useTaf = getWeatherMode(card) === 'useTaf';
   card.querySelectorAll('.dispatch-weather input').forEach((input) => { input.readOnly = useMetar || useTaf; });
@@ -1127,6 +1121,11 @@ function setTransferredAirport(prefix, icao, runway, intersection = '') {
 }
 
 function applyVerifiedLocation(prefix, location) {
+  const keepTakeoffWind = prefix === 'to' && location.windSource === 'TAF';
+  const previousWind = keepTakeoffWind ? getWindMetadata(prefix) : null;
+  const previousStatus = keepTakeoffWind ? document.getElementById('to-metar-weather-status') : null;
+  const statusText = previousStatus?.textContent || '';
+  const statusKind = previousStatus?.dataset.kind || '';
   setTransferredMetar(prefix, location.weather, location.icao);
   setTransferredAirport(prefix, location.icao, location.runway, location.intersection);
   const fields = {
@@ -1136,6 +1135,7 @@ function applyVerifiedLocation(prefix, location) {
     reversers: location.setup.reversers, deice: location.setup.deice, technique: location.setup.technique,
   };
   for (const [field, value] of Object.entries(fields)) {
+    if (keepTakeoffWind && ['wind-dir', 'wind-spd'].includes(field)) continue;
     const control = document.getElementById(`${prefix}-${field}`);
     if (!control || value === undefined || value === '') continue;
     if (field === 'mass' && control instanceof HTMLInputElement && control.type === 'range') {
@@ -1154,10 +1154,12 @@ function applyVerifiedLocation(prefix, location) {
   }
   const gust = Number(location.weather.windGust);
   const base = Number(location.weather.windBaseSpeed ?? location.weather.windSpeed);
-  setWindMetadata(prefix, { variable: location.weather.variableWind === true,
+  setWindMetadata(prefix, previousWind || { variable: location.weather.variableWind === true,
     gust: Number.isFinite(gust) && Number.isFinite(base) && gust > base ? gust : null });
-  if (location.weather.variableWind === true) setMetarWeatherStatus(prefix,
+  if (!keepTakeoffWind && location.weather.variableWind === true) setMetarWeatherStatus(prefix,
     'VRB: wind limits use runway heading + 135°; performance uses the displayed wind direction.', 'variable-wind');
+  if (keepTakeoffWind) setMetarWeatherStatus(prefix, statusText, statusKind);
+  if (prefix === 'ldg') setLandingTafSource(location.windSource === 'TAF' ? location.icao : '');
   refreshOutputs();
   persistFormState();
 }
@@ -1241,6 +1243,7 @@ function verifyDispatch() {
     icao: result.locations[index].icao,
     runway: entry.probable.runway,
     intersection: entry.probable.intersection || '',
+    windSource: result.locations[index].useTaf ? 'TAF' : result.locations[index].useMetar ? 'METAR' : 'Manual',
     weather: { ...entry.weather, ...entry.probable.transferWeather,
       variableWind: entry.probable.transferVariableWind === true },
     setup: { ...result.locations[index].setup },
@@ -1369,8 +1372,13 @@ export function initDispatch() {
       syncRunwayControls(card);
       showAirportIcaoSuggestions(event.target.value, event.target.id);
       const display = event.target.closest('.dispatch-card').querySelector('.metar-display-line');
-      display.textContent = '-';
-      display.style.color = '#8b949e';
+      const reportStation = display.textContent.match(/^(?:METAR\s+|SPECI\s+)?([A-Z0-9]{4})\s+\d{6}Z\b/i)?.[1];
+      if (reportStation && reportStation.toUpperCase() !== event.target.value.trim().toUpperCase()) {
+        display.style.color = '#f85149';
+      } else if (!reportStation) {
+        display.textContent = '-';
+        display.style.color = '#8b949e';
+      }
       delete display.dataset.metarObservedAt;
       event.target.closest('.dispatch-card').querySelector('.dispatch-taf-display').textContent = '-';
       event.target.closest('.dispatch-card').querySelector('.dispatch-taf-display').style.color = '#8b949e';
@@ -1465,6 +1473,7 @@ export function evaluateDispatchWorkbook(workbook, location, airport) {
   for (const [field, label] of [['oat', 'OAT'], ['qnh', 'QNH'], ['windDir', 'wind direction'], ['windSpeed', 'wind speed']]) {
     if (!inputs[field]?.trim() || !Number.isFinite(Number(inputs[field]))) missingInputs.push(`Enter ${label}`);
   }
+  if (inputs.qnh?.trim() && Number.isFinite(Number(inputs.qnh)) && Number(inputs.qnh) <= 0) missingInputs.push('Enter a valid QNH');
   if (departure && !hasRequiredTakeoffInputs(inputs)) missingInputs.push('Complete required take-off setup');
   if (missingInputs.length) return missing([...new Set(missingInputs)].join('; '));
   const { headwindKnots, crosswindKnots } = getRunwayWindComponents(inputs, getRunwayHeading(airport));
@@ -1565,6 +1574,7 @@ export function evaluateDispatchC56x(location, airport) {
   for (const [field, label] of [['oat', 'OAT'], ['qnh', 'QNH'], ['windDir', 'wind direction'], ['windSpeed', 'wind speed']]) {
     if (!inputs[field]?.trim() || !Number.isFinite(Number(inputs[field]))) missingInputs.push(`Enter ${label}`);
   }
+  if (inputs.qnh?.trim() && Number.isFinite(Number(inputs.qnh)) && Number(inputs.qnh) <= 0) missingInputs.push('Enter a valid QNH');
   if (location.kind === 'departure' && !hasRequiredTakeoffInputs(inputs)) missingInputs.push('Complete required take-off setup');
   if (missingInputs.length) return fail([...new Set(missingInputs)].join('; '));
   const heading = getRunwayHeading(airport);

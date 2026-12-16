@@ -80,7 +80,7 @@ export const uiActions = Object.freeze({
   updateEngineCellVal: (sheetType, field, value) =>
     workbookEngine.updateEngineCellVal(sheetType, field, value),
   selectText: (element) => {
-    if (element.matches('#to-wind-spd, #ldg-wind-spd')) {
+    if (element.matches('#to-wind-spd, #ldg-wind-spd, #to-wind-dir, #ldg-wind-dir')) {
       element.dataset.lastValidValue = element.value;
     }
     element.select();

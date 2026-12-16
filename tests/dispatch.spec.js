@@ -86,14 +86,26 @@ async function setDispatchWeather(page, card, weather) {
 async function expectTafOnlyAlternates(page) {
   for (const index of [2, 3]) {
     const card = page.locator('.dispatch-card').nth(index);
-    await expect(card.getByText('TAF only', { exact: true })).toBeVisible();
-    await expect(card.getByRole('radio')).toHaveCount(0);
+    await expect(card.getByRole('radio')).toHaveCount(2);
     await expect(card.locator('[data-field="useTaf"]')).toHaveJSProperty('checked', true);
     await expect(card.locator('[data-field="useMetar"]')).toHaveJSProperty('checked', false);
     await expect(card.locator('[data-field="useManual"]')).toHaveJSProperty('checked', false);
     await expect(card.locator('[data-field="oat"]')).toHaveAttribute('readonly');
   }
 }
+
+test('alternate manual weather can be selected and restored', catalog('Select manual weather on alternate 1 and enter a temperature.', 'The manual selection and temperature survive reload.', 'Verify the alternate manual fallback.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  const card = page.locator('.dispatch-card').nth(2);
+  await card.locator('[data-field="useManual"]').check();
+  await expect(card.locator('[data-field="oat"]')).toBeEditable();
+  await card.locator('[data-field="oat"]').fill('12');
+  await page.reload();
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  await expect(card.locator('[data-field="useManual"]')).toBeChecked();
+  await expect(card.locator('[data-field="oat"]')).toHaveValue('12');
+});
 
 test('flight times default from departure and destination and allow independent ETA edits', catalog('Change departure, destination and alternate UTC times.', 'Destination defaults to ETD plus one hour and each alternate defaults to destination plus one hour; manual ETA edits remain independent.', 'Verify flight-time defaults and overrides.'), async ({ page }) => {
   await openApp(page, 'SE-LTL');
@@ -225,6 +237,11 @@ test('TAF wind and METAR temperature are used for independent Dispatch forecasts
   await page.locator('#dispatch-verify').click();
   await expect(page.locator('#ldg-airport-icao')).toHaveValue('ESSA');
   await expect(page.locator('#ldg-wind-spd')).toHaveValue('8');
+  await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toHaveText('TAF');
+  await page.getByRole('button', { name: 'Landing', exact: true }).click();
+  await page.locator('#ldg-wind-spd').fill('-2');
+  await expect(page.locator('#ldg-wind-spd')).toHaveValue('8');
+  await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toBeVisible();
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   await page.locator('#dispatch-verify').click();
   await cards.nth(1).locator('[data-field="mass"]').fill('11000');
@@ -236,6 +253,18 @@ test('TAF wind and METAR temperature are used for independent Dispatch forecasts
   await expect(page.locator('.dispatch-result').nth(1)).toContainText('TAF unavailable');
   await expect(page.locator('#dispatch-verify')).toBeDisabled();
   await expect(page.locator('#ldg-wind-spd')).toHaveValue('8');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('performance_form_state_v2_BE20') || '{}').__landingTafIcao)).toBe('ESSA');
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    return /metar/i.test(`${url.hostname}${url.pathname}`) && !url.pathname.endsWith('.js') ? route.abort() : route.fallback();
+  });
+  await page.reload();
+  await expect(page.locator('#global-registration')).toBeEnabled({ timeout: 30000 });
+  await page.getByRole('button', { name: 'Landing', exact: true }).click();
+  await expect(page.locator('#ldg-airport-icao')).toHaveValue('ESSA');
+  await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toBeVisible();
+  await page.locator('#ldg-wind-spd').fill('2');
+  await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toHaveCount(0);
 });
 
 test('bundled presets load airport codes and individually saved times', catalog('A bundled central preset with UTC flight times.', 'The read-only preset loads all four locations and times without transferring them.', 'Verify central preset loading.'), async ({ page }) => {
@@ -540,6 +569,30 @@ test('Dispatch calculates manual weather independently and invalidates on edits'
   await expect(page.locator('.dispatch-result').nth(1)).toHaveText('Destination: Not calculated');
 });
 
+for (const registration of ['SE-LTL', 'SE-RIJ']) {
+  test(`${registration} rejects nonpositive manual destination QNH`, catalog('Three ESSA locations with manual destination QNH zero, then 1013.', 'Invalid QNH is reported without a landing distance and correction restores the result.', 'Prevent invalid pressure reaching landing calculations.'), async ({ page }) => {
+    await openApp(page, registration);
+    await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+    const cards = page.locator('.dispatch-card');
+    for (let index = 0; index < 3; index += 1) {
+      const card = cards.nth(index);
+      await card.locator('[data-field="rwcc"]').selectOption('6');
+      await card.locator('[data-field="icao"]').fill('ESSA');
+      await setDispatchWeather(page, card, { windDir: '020', windSpeed: '8', oat: '15', qnh: '1013' });
+    }
+    if (registration === 'SE-RIJ') await cards.nth(0).locator('[data-field="mass"]').fill('17000');
+    const qnh = cards.nth(1).locator('[data-field="qnh"]');
+    await qnh.fill('0');
+    await page.locator('#dispatch-update').click();
+    await expect(page.locator('.dispatch-result').nth(1)).toContainText('valid QNH');
+    await expect(page.locator('.dispatch-result').nth(1)).not.toContainText('Landing distance / LDA');
+    await expect(page.locator('#dispatch-verify')).toBeDisabled();
+    await qnh.fill('1013');
+    await page.locator('#dispatch-update').click();
+    await expect(page.locator('.dispatch-result').nth(1)).toContainText('Landing distance / LDA');
+  });
+}
+
 test('flight pages remain accessible before Dispatch is used', catalog('Fresh BE20 session without Dispatch calculations.', 'Landing and Take-off remain accessible and editable.', 'Preserve independent flight-page access.'), async ({ page }) => {
   await openApp(page, 'SE-LTL');
   await page.getByRole('button', { name: 'Landing', exact: true }).click();
@@ -662,7 +715,11 @@ for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
       await card.locator('[data-field="icao"]').fill(index === 2 ? 'ESPA' : index === 3 ? 'ESGG' : 'ESSA');
       await card.locator('[data-field="mass"]').fill(masses[index]);
       await card.locator('[data-field="rwcc"]').selectOption('5');
-      await setDispatchWeather(page, card, { windDir: '020', windSpeed: '8', oat: String(10 + index), qnh: String(1010 + index) });
+      const weather = { windDir: '020', windSpeed: '8', oat: String(10 + index), qnh: String(1010 + index) };
+      if (index === 2) {
+        await card.locator('[data-field="useManual"]').check();
+        for (const [field, value] of Object.entries(weather)) await card.locator(`[data-field="${field}"]`).fill(value);
+      } else await setDispatchWeather(page, card, weather);
     }
     if (registration === 'SE-LTL') await cards.nth(0).locator('[data-field="flaps"]').selectOption('APP');
     if (registration === 'SE-MHU') await cards.nth(0).locator('[data-field="technique"]').selectOption('Rolling take off');

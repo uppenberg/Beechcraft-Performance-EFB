@@ -3,7 +3,7 @@ const METAR_WEATHER = (() => {
 
   const WIND_REGEX = /\b(?<direction>VRB|\d{3})(?<speed>\d{2,3})(?:G(?<gust>\d{2,3}))?(?<unit>KT|MPS)\b/i;
   const METERS_PER_SECOND_TO_KNOTS = 1.94384;
-  const TEMPERATURE_REGEX = /\s(M?\d{2})\/(M?\d{2})\s/;
+  const TEMPERATURE_REGEX = /(?:^|\s)(M?\d{2})\/(?:M?\d{2})?(?=\s|$)/;
   const QNH_REGEX = /\bQ(\d{4})\b/i;
   const ALTIMETER_REGEX = /\bA(\d{4})\b/i;
 
@@ -12,8 +12,9 @@ const METAR_WEATHER = (() => {
       return { windUnit: null, wind: null, values: {} };
     }
 
+    const observation = metarText.split(/\b(?:BECMG|TEMPO|NOSIG|RMK)\b/i)[0];
     const values = {};
-    const windMatch = metarText.match(WIND_REGEX);
+    const windMatch = observation.match(WIND_REGEX);
     const windUnit = windMatch?.groups.unit.toUpperCase() || null;
     const wind = windMatch ? parseWind(windMatch.groups) : null;
 
@@ -25,16 +26,16 @@ const METAR_WEATHER = (() => {
       values.windSpeed = wind.speed;
     }
 
-    const temperatureMatch = metarText.match(TEMPERATURE_REGEX);
+    const temperatureMatch = observation.match(TEMPERATURE_REGEX);
     if (temperatureMatch) {
       values.oat = parseTemperature(temperatureMatch[1]);
     }
 
-    const qnhMatch = metarText.match(QNH_REGEX);
+    const qnhMatch = observation.match(QNH_REGEX);
     if (qnhMatch) {
       values.qnh = Number(qnhMatch[1]);
     } else {
-      const altimeterMatch = metarText.match(ALTIMETER_REGEX);
+      const altimeterMatch = observation.match(ALTIMETER_REGEX);
       if (altimeterMatch) {
         values.qnh = Math.round(Number(altimeterMatch[1]) * 0.338639);
       }
@@ -99,4 +100,23 @@ export function setWindMetadata(prefix, { variable = false, gust = null } = {}) 
 export function getWindMetadata(prefix) {
   const speed = document.getElementById(`${prefix}-wind-spd`);
   return { variable: speed?.dataset.variableWind === 'true', gust: speed?.dataset.metarGust ?? null };
+}
+
+export function setLandingTafSource(icao = '') {
+  const control = document.getElementById('ldg-wind-dir');
+  if (!control) return;
+  if (icao) control.dataset.tafIcao = icao;
+  else delete control.dataset.tafIcao;
+  for (const id of ['ldg-wind-dir', 'ldg-wind-spd']) {
+    const label = document.querySelector(`label[for="${id}"]`);
+    if (!label) continue;
+    let badge = label.querySelector('[data-taf-source]');
+    if (icao && !badge) {
+      badge = document.createElement('small');
+      badge.dataset.tafSource = '';
+      badge.className = 'dispatch-calculated-badge';
+      badge.textContent = 'TAF';
+      label.append(' ', badge);
+    } else if (!icao && badge) badge.remove();
+  }
 }

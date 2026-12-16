@@ -125,9 +125,9 @@ test('MPS METAR leaves takeoff and landing weather fields unchanged', async ({ p
   await expect(page.locator('#to-metar-weather-status')).toContainText('left unchanged');
   await expect(page.locator('#ldg-metar-weather-status')).toContainText('left unchanged');
   await expect(page.locator('#to-runway-suggestion-text'))
-    .toContainText(/METAR suggests RWY|Runways have similar headwind components/);
+    .toContainText(/Wind .* suggests RWY|Runways have similar headwind components/);
   await expect(page.locator('#ldg-runway-suggestion-text'))
-    .toContainText(/METAR suggests RWY|Runways have similar headwind components/);
+    .toContainText(/Wind .* suggests RWY|Runways have similar headwind components/);
 });
 
 for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
@@ -166,6 +166,11 @@ test(`${registration} wind cards warn for METAR gust and respect manual wind ove
     await expect(page.locator(`#${prefix}-wind-spd`)).toHaveValue('8');
     await expect(page.locator(card)).toHaveCSS('border-color', 'rgb(210, 153, 34)');
     await expect(page.locator(card)).toContainText('Gust exceeds limit');
+    await page.locator(`#${prefix}-wind-spd`).fill('-1');
+    await expect(page.locator(`#${prefix}-wind-spd`)).toHaveValue('8');
+    await expect(page.locator(`#${prefix}-wind-spd`)).toHaveAttribute('data-metar-gust', '75');
+    await page.locator(`#${prefix}-oat`).fill('16');
+    await expect(page.locator(card)).toContainText('Gust exceeds limit');
     await page.locator(`#${prefix}-wind-spd`).fill('50');
     await expect(page.locator(card)).toHaveCSS('border-color', 'rgb(248, 81, 73)');
     await page.locator(`#${prefix}-wind-spd`).fill('8');
@@ -187,6 +192,15 @@ test('VRB checks follow runway changes and survive a reload', dispatchCatalog(
     await expect(page.locator(`#res-${prefix}-hwtw${prefix === 'ldg' ? '-kpi' : ''}`)).toHaveText('-6');
     await expect(page.locator(`#res-${prefix}-xw${prefix === 'ldg' ? '-kpi' : ''}`)).toHaveText('6');
   }
+  await page.locator('#settings-toggle').click();
+  await page.locator('#custom-airport-checkbox').check();
+  await page.locator('#custom-airport-checkbox').uncheck();
+  for (const prefix of ['to', 'ldg']) {
+    await expect(page.locator(`#${prefix}-wind-spd`)).toHaveAttribute('data-variable-wind', 'true');
+    await expect(page.locator(`#${prefix}-wind-spd`)).toHaveAttribute('data-metar-gust', '20');
+    await expect(page.locator(prefix === 'to' ? '#card-wind-check' : '#card-wind-check-ldg')).toContainText('Gust exceeds limit');
+  }
+  await page.locator('#settings-toggle').click();
   await page.route('**/api/reports/metar**', (route) => route.abort());
   for (let reload = 0; reload < 2; reload += 1) {
     await page.reload();
@@ -197,6 +211,23 @@ test('VRB checks follow runway changes and survive a reload', dispatchCatalog(
       await expect(page.locator(prefix === 'to' ? '#card-wind-check' : '#card-wind-check-ldg')).toContainText('Gust exceeds limit');
     }
   }
+});
+
+test('a report from the previous airport stays red after an ICAO change', dispatchCatalog(
+  'ESSA METAR followed by an ESGG airport change and a failed refresh.',
+  'The previous report remains visible in red while manual weather can still be entered.',
+  'Make a retained report’s airport mismatch visible.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await stubMetar(page, '02008KT');
+  await chooseAirport(page, 'to', 'ESSA', '01L');
+  const display = page.locator('#to-metar-display');
+  await expect(display).toContainText('ESSA');
+  await page.route('**/api/reports/metar**', (route) => route.abort());
+  await page.locator('#to-airport-icao').fill('ESGG');
+  await expect(display).toContainText('ESSA');
+  await expect(display).toHaveCSS('color', 'rgb(248, 81, 73)');
+  await page.locator('#to-oat').fill('14');
+  await expect(display).toHaveCSS('color', 'rgb(248, 81, 73)');
 });
 
 test('KT METAR continues to fill available takeoff and landing weather fields', async ({ page }) => {
@@ -452,7 +483,7 @@ test('runway suggestions handle variable, calm, pure crosswind and reciprocal ru
   expect(states.variable).toContain('variable or unavailable');
   expect(states.calm).toContain('calm');
   expect(states.crosswind).toContain('No runway has a headwind');
-  expect(states.tailwindOpposite).toContain('METAR suggests RWY 26');
+  expect(states.tailwindOpposite).toMatch(/Wind .* suggests RWY 26/);
 });
 
 test('an invalid fetched METAR leaves manually entered weather unchanged', async ({ page }) => {

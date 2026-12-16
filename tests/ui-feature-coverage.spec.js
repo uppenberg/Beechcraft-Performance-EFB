@@ -171,12 +171,12 @@ test('METAR runway suggestion can be applied to takeoff and landing', async ({ p
   await stubCurrentMetar(page);
   await page.locator('#to-airport-icao').fill('EETN');
   await page.locator('#to-airport-rwy').selectOption('26');
-  await expect(page.locator('#to-runway-suggestion-text')).toContainText('METAR suggests RWY 08');
+  await expect(page.locator('#to-runway-suggestion-text')).toContainText(/Wind .* suggests RWY 08/);
   await expect(page.locator('#to-runway-suggestion-row')).toBeVisible();
   await page.evaluate(() => {
     BeechcraftApp.airports.suggestRunwayFromMetar('METAR EETN 011230Z 08008KT 15/10 Q1013', 'to');
   });
-  await expect(page.locator('#to-runway-suggestion-text')).toContainText('METAR suggests RWY 08');
+  await expect(page.locator('#to-runway-suggestion-text')).toContainText(/Wind .* suggests RWY 08/);
   const takeoffSuggestion = page.locator('#to-runway-suggestion-options .runway-suggestion-button')
     .filter({ hasText: 'Use RWY 08, full runway' });
   await expect(takeoffSuggestion).toBeEnabled();
@@ -197,11 +197,11 @@ test('METAR runway suggestion can be applied to takeoff and landing', async ({ p
   await page.locator('#landing-tab-button').click();
   await page.locator('#ldg-airport-icao').fill('EETN');
   await page.locator('#ldg-airport-rwy').selectOption('26');
-  await expect(page.locator('#ldg-runway-suggestion-text')).toContainText('METAR suggests RWY 08');
+  await expect(page.locator('#ldg-runway-suggestion-text')).toContainText(/Wind .* suggests RWY 08/);
   await page.evaluate(() => {
     BeechcraftApp.airports.suggestRunwayFromMetar('METAR EETN 011230Z 08008KT 15/10 Q1013', 'ldg');
   });
-  await expect(page.locator('#ldg-runway-suggestion-text')).toContainText('METAR suggests RWY 08');
+  await expect(page.locator('#ldg-runway-suggestion-text')).toContainText(/Wind .* suggests RWY 08/);
   await page.getByRole('button', { name: 'Use RWY 08', exact: true }).click();
   await expect(page.locator('#ldg-airport-rwy')).toHaveValue('08');
 });

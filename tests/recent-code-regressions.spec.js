@@ -47,22 +47,22 @@ test('METAR display color follows observation age after render', async ({ page }
 });
 
 test('scheduled METAR colors match on all three pages', { annotation: [
-  { type: 'catalog-input', description: 'Same 09:55 UTC observation on all three pages at 10:29, then 10:30 and 11:00.' },
-  { type: 'catalog-pass', description: 'Displays change together from green to amber and then red on scheduled half-hour checks.' },
+  { type: 'catalog-input', description: 'Same 09:57 UTC observation on all three pages at 10:31, then the 35- and 60-minute boundaries.' },
+  { type: 'catalog-pass', description: 'Displays change together from green to amber and then red at observation-age thresholds.' },
   { type: 'catalog-purpose', description: 'Verify consistent scheduled METAR age colors across pages.' },
 ] }, async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-12-11T10:29:00Z') });
+  await page.clock.install({ time: new Date('2026-12-11T10:31:00Z') });
   await openApp(page, 'SE-LTL');
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   const selectors = ['#to-metar-display', '#ldg-metar-display', '#dispatch-0-metar-display'];
   await page.evaluate((ids) => {
-    for (const id of ids) document.querySelector(id).dataset.metarObservedAt = String(Date.parse('2026-12-11T09:55:00Z'));
+    for (const id of ids) document.querySelector(id).dataset.metarObservedAt = String(Date.parse('2026-12-11T09:57:00Z'));
     document.dispatchEvent(new Event('visibilitychange'));
   }, selectors);
   for (const selector of selectors) await expect(page.locator(selector)).toHaveCSS('color', 'rgb(63, 185, 80)');
   await page.clock.fastForward(60_000);
   for (const selector of selectors) await expect(page.locator(selector)).toHaveCSS('color', 'rgb(210, 153, 34)');
-  await page.clock.fastForward(30 * 60_000);
+  await page.clock.fastForward(25 * 60_000);
   for (const selector of selectors) await expect(page.locator(selector)).toHaveCSS('color', 'rgb(248, 81, 73)');
 });
 

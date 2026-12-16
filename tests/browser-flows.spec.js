@@ -216,12 +216,11 @@ for (const aircraft of aircraftCases) {
     const direction = page.locator('#to-wind-dir');
     for (const invalid of ['-1', '361']) {
       await direction.fill(invalid);
-      await expect(direction).toHaveValue('');
-      await expect(status).toHaveText(aircraft.model === 'C56X' ? 'Return check unavailable' : 'Not calculated — Enter wind direction from 0° to 360°.');
-      if (aircraft.model === 'C56X') await expect(page.locator('#res-to-v1')).toHaveText('-');
+      await expect(direction).toHaveValue('220');
+      await expect(status).toContainText('Within LDA');
     }
     await page.locator('#to-wind-spd').fill('0');
-    await expect(status).toHaveText(aircraft.model === 'C56X' ? 'Return check unavailable' : 'Not calculated — Enter wind direction from 0° to 360°.');
+    await expect(status).toContainText('Within LDA');
     for (const boundary of ['0', '360']) {
       await direction.fill(boundary);
       await expect(status).toContainText('Within LDA');
@@ -230,8 +229,7 @@ for (const aircraft of aircraftCases) {
     await chooseAirport(page, 'ldg', 'ESSA', '01L');
     await fillWeather(page, 'ldg', { direction: '0', speed: '0', oat: '0', qnh: '1013' });
     await page.locator('#ldg-wind-dir').fill('361');
-    await expect(page.locator('#ldg-wind-dir')).toHaveValue('');
-    if (aircraft.model === 'C56X') await expect(page.locator('#res-ldg-afm-distance')).toHaveText('-');
+    await expect(page.locator('#ldg-wind-dir')).toHaveValue('0');
     await page.locator('#ldg-wind-dir').fill('360');
     await expect(page.locator('#ldg-wind-dir')).toHaveValue('360');
   });
