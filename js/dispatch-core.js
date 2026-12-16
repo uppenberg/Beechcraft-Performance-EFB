@@ -312,8 +312,12 @@ function tafWind(text, source) {
 export function latestTafReport(text, icao, now = new Date()) {
   const lines = String(text || '').replace(/=\s*(?=\S)/g, '=\n').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const bulletins = [];
+  const requestedIcao = String(icao).trim().toUpperCase();
   for (const line of lines) {
-    const header = /^(?:TAF\s+(?:(?:AMD|COR|RTD)\s+)?[A-Z0-9]{4}\b|(?:(?:AMD|COR|RTD)\s+)?[A-Z]{4}\s+(?!\d{4}\/\d{4}\b)\S+)/i.test(line);
+    const station = line.match(/^(?:(?:AMD|COR|RTD)\s+)?([A-Z]{4})(?:\s|$)/i);
+    const weatherGroup = /^(?:VCSH|VCTS|(?:VC)?(?:MI|PR|BC|DR|BL|SH|TS|FZ)?(?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS){1,3})$/i;
+    const header = Boolean(station && (station[1].toUpperCase() === requestedIcao || !weatherGroup.test(station[1]))) ||
+      /^(?:TAF\s+(?:(?:AMD|COR|RTD)\s+)?[A-Z0-9]{4}\b|(?:(?:AMD|COR|RTD)\s+)?[A-Z0-9]{4}\s+\d{6}Z\b)/i.test(line);
     if (header || !bulletins.length || /=\s*$/.test(bulletins[bulletins.length - 1])) bulletins.push(line);
     else bulletins[bulletins.length - 1] += ` ${line}`;
   }
