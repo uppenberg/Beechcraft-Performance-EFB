@@ -271,6 +271,15 @@ for (const aircraft of aircraftCases) {
     const mass = page.locator('#max-to-mass-val');
     const margin = page.locator('#max-to-mass-margin');
     await expect(card).toHaveClass(/is-within-limits/);
+    await page.locator('#to-wind-spd').fill('0');
+    await page.locator('#to-wind-dir').fill('0');
+    await expect(card).toHaveClass(/is-within-limits/);
+    await page.locator('#to-wind-dir').fill('');
+    await expect(card).toHaveClass(/is-missing-data/);
+    await expect(mass).toContainText('Required data missing');
+    await expect(margin).toBeEmpty();
+    await page.locator('#to-wind-dir').fill('220');
+    await page.locator('#to-wind-spd').fill('8');
     for (const [selector, value] of [
       ['#to-wind-dir', '220'],
       ['#to-wind-spd', '8'],

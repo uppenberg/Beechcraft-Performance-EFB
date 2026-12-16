@@ -81,6 +81,10 @@ test('the most recently issued TAF is used even if an older forecast covers the 
   expect(newest).toContain('010900Z');
   expect(() => parseTafAtTime(newest, 'ESSA', new Date('2026-02-01T12:00:00Z'), current)).toThrow();
   expect(() => latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nTAF ESSA INVALID', 'ESSA', current)).toThrow();
+  expect(() => latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nESSA INVALID', 'ESSA', current)).toThrow();
+  expect(latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nESGG INVALID', 'ESSA', current)).toContain('010800Z');
+  const cancelled = latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nESSA 010900Z CNL', 'ESSA', current);
+  expect(() => parseTafAtTime(cancelled, 'ESSA', new Date('2026-02-01T12:00:00Z'), current)).toThrow();
   expect(latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nTAF ESGG INVALID', 'ESSA', current)).toContain('010800Z');
   expect(latestTafReport('TAF ESSA INVALID\nTAF ESSA 010900Z 0109/0120 02005KT', 'ESSA', current)).toContain('010900Z');
 });

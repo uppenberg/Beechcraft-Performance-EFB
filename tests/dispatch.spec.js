@@ -243,6 +243,7 @@ test('TAF wind and METAR temperature are used for independent Dispatch forecasts
   await summaries.nth(1).click();
   await expect(page.locator('.dispatch-result').nth(1)).toBeHidden();
   await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+  await chooseAirport(page, 'to', 'ESSA', '01L');
   await page.locator('#to-wind-dir').fill('250');
   await page.locator('#to-wind-spd').fill('7');
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
@@ -287,6 +288,37 @@ test('TAF wind and METAR temperature are used for independent Dispatch forecasts
   await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toBeVisible();
   await page.locator('#ldg-wind-spd').fill('8');
   await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toHaveCount(0);
+});
+
+test('TAF departure clears wind from a different airport', catalog(
+  'Verified ESSA TAF departure after wind at another airport.',
+  'Old wind and metadata are cleared, and manually entered wind restores calculation.',
+  'Prevent forecast and unrelated observed wind from being transferred to take-off.'), async ({ page, context }) => {
+  await stubMetarRequests(context);
+  await page.route('**/taf.txt?*', (route) => route.fulfill({ body: forecast(new URL(route.request().url()).searchParams.get('icao')) }));
+  await openApp(page, 'SE-LTL');
+  await chooseAirport(page, 'to', 'EFHK', '22R');
+  await page.evaluate(() => BeechcraftApp.results.populateWeatherFromMetar(`EFHK ${new Date().toISOString().slice(8, 10)}${new Date().toISOString().slice(11, 13)}${new Date().toISOString().slice(14, 16)}Z 09010G20KT 10/05 Q1013`, 'to'));
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  const cards = page.locator('.dispatch-card');
+  for (let index = 0; index < 3; index += 1) {
+    await cards.nth(index).locator('[data-field="rwcc"]').selectOption('6');
+    await cards.nth(index).locator('[data-field="icao"]').fill('ESSA');
+  }
+  await cards.nth(0).locator('[data-field="useTaf"]').check();
+  await page.locator('#dispatch-update').click();
+  await expect(page.locator('#dispatch-verify')).toBeEnabled();
+  await page.locator('#dispatch-verify').click();
+  await expect(page.locator('#to-airport-icao')).toHaveValue('ESSA');
+  await expect(page.locator('#to-wind-dir')).toHaveValue('');
+  await expect(page.locator('#to-wind-spd')).toHaveValue('');
+  await expect(page.locator('#to-wind-spd')).not.toHaveAttribute('data-metar-gust');
+  await expect(page.locator('#to-wind-spd')).not.toHaveAttribute('data-variable-wind');
+  await expect(page.locator('#max-to-mass-card')).toHaveClass(/is-missing-data/);
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+  await page.locator('#to-wind-dir').fill('090');
+  await page.locator('#to-wind-spd').fill('10');
+  await expect(page.locator('#max-to-mass-card')).not.toHaveClass(/is-missing-data/);
 });
 
 test('fresh METAR and airport changes clear the Landing TAF wind source', catalog(

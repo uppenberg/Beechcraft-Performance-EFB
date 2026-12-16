@@ -2,7 +2,7 @@ import { airportCellValue, getC56xEngineOutClimbPath, getEmergencyReturnRunway, 
 import { AIRCRAFT_TYPE_BY_REGISTRATION, AppState, CELL_MAPPING, OPTIONAL_AIRPORT_DATA_FIELDS } from './app-state.js';
 import { checkContaminationLogic, finiteDistance, renderC56xTakeoffChart, safeSetText, updateClimbCheckCard, updateEmergencyReturnCard, updateTakeoffSpeedCard, updateWindCheckCard } from './results-ui.js';
 import { getOutputVal, getTakeoffOutput, parseCellRef } from './workbook-adapter.js';
-import { getRunwayWindComponents, hasRequiredTakeoffInputs, isValidQnh, readPerformanceInputs } from './performance-inputs.js';
+import { getRunwayWindComponents, hasRequiredTakeoffInputs, readPerformanceInputs } from './performance-inputs.js';
 
 
 // C56X performance calculations and presentation
@@ -753,9 +753,7 @@ export function updateMaxTakeoffMass() {
   const requiredAirportFields = Object.keys(CELL_MAPPING.airport.inputs)
     .filter((field) => !OPTIONAL_AIRPORT_DATA_FIELDS.includes(field));
   const inputs = readPerformanceInputs(document).takeoff;
-  const requiredInputMissing = !isValidQnh(inputs.qnh) || !inputs.oat.trim() ||
-    !inputs.rwcc || !inputs.flaps || !inputs.antiIce || !inputs.windSpeed.trim() ||
-    (Number(inputs.windSpeed) !== 0 && !inputs.windDir.trim());
+  const requiredInputMissing = !hasRequiredTakeoffInputs(inputs);
   const requiredDataMissing = !airport ||
     requiredAirportFields.some((field) => airportCellValue(airport[field]) === null) ||
     airportCellValue(airport?.['min climb gradient OEI(I6)']) === null ||
@@ -764,7 +762,7 @@ export function updateMaxTakeoffMass() {
     const setMass = (mass) => AppState.hfInstance.setCellContents(address, [[mass]]);
     const lastIndex = Math.floor((max - min) / step);
     const okAt = (index) => { setMass(min + index * step); return takeoffLimitsOk(); };
-    for (let index = lastIndex; !requiredInputMissing && index >= 0; index--) {
+    for (let index = lastIndex; !requiredDataMissing && index >= 0; index--) {
       if (okAt(index)) { result = min + index * step; break; }
     }
   } catch (e) {

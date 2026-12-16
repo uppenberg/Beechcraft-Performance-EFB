@@ -1121,7 +1121,10 @@ function setTransferredAirport(prefix, icao, runway, intersection = '') {
 }
 
 function applyVerifiedLocation(prefix, location) {
-  const keepTakeoffWind = prefix === 'to' && location.windSource === 'TAF';
+  const tafTakeoff = prefix === 'to' && location.windSource === 'TAF';
+  const previousIcao = String(AppState.airportSelection.to.icao || '').trim().toUpperCase();
+  const nextIcao = String(location.icao || '').trim().toUpperCase();
+  const keepTakeoffWind = tafTakeoff && /^[A-Z0-9]{4}$/.test(previousIcao) && previousIcao === nextIcao;
   const previousWind = keepTakeoffWind ? getWindMetadata(prefix) : null;
   const previousStatus = keepTakeoffWind ? document.getElementById('to-metar-weather-status') : null;
   const statusText = previousStatus?.textContent || '';
@@ -1135,7 +1138,13 @@ function applyVerifiedLocation(prefix, location) {
     reversers: location.setup.reversers, deice: location.setup.deice, technique: location.setup.technique,
   };
   for (const [field, value] of Object.entries(fields)) {
-    if (keepTakeoffWind && ['wind-dir', 'wind-spd'].includes(field)) continue;
+    if (tafTakeoff && ['wind-dir', 'wind-spd'].includes(field)) {
+      const control = document.getElementById(`${prefix}-${field}`);
+      if (keepTakeoffWind || !control) continue;
+      control.value = '';
+      control.dispatchEvent(new Event('input', { bubbles: true }));
+      continue;
+    }
     const control = document.getElementById(`${prefix}-${field}`);
     if (!control || value === undefined || value === '') continue;
     if (field === 'mass' && control instanceof HTMLInputElement && control.type === 'range') {
@@ -1154,9 +1163,10 @@ function applyVerifiedLocation(prefix, location) {
   }
   const gust = Number(location.weather.windGust);
   const base = Number(location.weather.windBaseSpeed ?? location.weather.windSpeed);
-  setWindMetadata(prefix, previousWind || { variable: location.weather.variableWind === true,
-    gust: Number.isFinite(gust) && Number.isFinite(base) && gust > base ? gust : null });
-  if (!keepTakeoffWind && location.weather.variableWind === true) setMetarWeatherStatus(prefix,
+  setWindMetadata(prefix, previousWind || (tafTakeoff ? { variable: false, gust: null } : { variable: location.weather.variableWind === true,
+    gust: Number.isFinite(gust) && Number.isFinite(base) && gust > base ? gust : null }));
+  if (tafTakeoff && !keepTakeoffWind) setMetarWeatherStatus(prefix, '', '');
+  if (!tafTakeoff && location.weather.variableWind === true) setMetarWeatherStatus(prefix,
     'VRB: wind limits use runway heading + 135°; performance uses the displayed wind direction.', 'variable-wind');
   if (keepTakeoffWind) setMetarWeatherStatus(prefix, statusText, statusKind);
   if (prefix === 'ldg') setLandingTafSource(location.windSource === 'TAF' ? location.icao : '');
