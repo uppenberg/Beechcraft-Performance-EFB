@@ -271,7 +271,7 @@ test('TAF wind and METAR temperature are used for independent Dispatch forecasts
   await page.getByRole('button', { name: 'Landing', exact: true }).click();
   await expect(page.locator('#ldg-airport-icao')).toHaveValue('ESSA');
   await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toBeVisible();
-  await page.locator('#ldg-wind-spd').fill('2');
+  await page.locator('#ldg-wind-spd').fill('8');
   await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toHaveCount(0);
 });
 
@@ -596,6 +596,15 @@ for (const registration of ['SE-LTL', 'SE-RIJ']) {
       await expect(page.locator('.dispatch-result').nth(1)).toContainText(/QNH/);
       await expect(page.locator('.dispatch-result').nth(1)).not.toContainText('Landing distance / LDA');
       await expect(page.locator('#dispatch-verify')).toBeDisabled();
+      if (invalid === '-1') {
+        await page.reload();
+        await expect(page.locator('#global-registration')).toBeEnabled({ timeout: 30000 });
+        await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+        await expect(qnh).toHaveValue('-1');
+        await page.locator('#dispatch-update').click();
+        await expect(page.locator('.dispatch-result').nth(1)).toContainText(/QNH/);
+        await expect(page.locator('#dispatch-verify')).toBeDisabled();
+      }
     }
     await qnh.fill('1013');
     await page.locator('#dispatch-update').click();
