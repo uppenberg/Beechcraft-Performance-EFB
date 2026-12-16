@@ -256,6 +256,11 @@ test('TAF wind and METAR temperature are used for independent Dispatch forecasts
   await expect(page.locator('#ldg-wind-spd')).toHaveValue('8');
   await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toHaveText('TAF');
   await page.getByRole('button', { name: 'Landing', exact: true }).click();
+  await page.locator('#ldg-oat').fill('16');
+  await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toBeVisible();
+  const incompleteApplied = await page.evaluate(() => BeechcraftApp.results.populateWeatherFromMetar('ESSA 021000Z 02008KT Q1013', 'ldg'));
+  expect(incompleteApplied).toBe(false);
+  await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toBeVisible();
   await page.locator('#ldg-wind-spd').fill('-2');
   await expect(page.locator('#ldg-wind-spd')).toHaveValue('8');
   await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toBeVisible();

@@ -171,7 +171,7 @@ test('METAR runway suggestion can be applied to takeoff and landing', async ({ p
   await stubCurrentMetar(page);
   await page.locator('#to-airport-icao').fill('EETN');
   await page.locator('#to-airport-rwy').selectOption('26');
-  await expect(page.locator('#to-runway-suggestion-text')).toContainText(/Wind .* suggests RWY 08/);
+  await expect(page.locator('#to-runway-suggestion-text')).toContainText('Wind 080/8 suggests RWY 08');
   await expect(page.locator('#to-runway-suggestion-row')).toBeVisible();
   await page.evaluate(() => {
     BeechcraftApp.airports.suggestRunwayFromMetar('METAR EETN 011230Z 08008KT 15/10 Q1013', 'to');
@@ -185,6 +185,7 @@ test('METAR runway suggestion can be applied to takeoff and landing', async ({ p
   await page.locator('#to-wind-dir').fill('170');
   await page.locator('#to-wind-spd').fill('25');
   await expect(takeoffSuggestion).toBeEnabled();
+  await expect(page.locator('#to-runway-suggestion-text')).toContainText('Wind 080/8 suggests RWY 08');
   await page.locator('#to-wind-spd').fill('25.01');
   await expect(page.locator('#to-runway-suggestion-row')).toBeHidden();
   await page.locator('#to-wind-dir').fill('080');
@@ -197,7 +198,7 @@ test('METAR runway suggestion can be applied to takeoff and landing', async ({ p
   await page.locator('#landing-tab-button').click();
   await page.locator('#ldg-airport-icao').fill('EETN');
   await page.locator('#ldg-airport-rwy').selectOption('26');
-  await expect(page.locator('#ldg-runway-suggestion-text')).toContainText(/Wind .* suggests RWY 08/);
+  await expect(page.locator('#ldg-runway-suggestion-text')).toContainText('Wind 080/8 suggests RWY 08');
   await page.evaluate(() => {
     BeechcraftApp.airports.suggestRunwayFromMetar('METAR EETN 011230Z 08008KT 15/10 Q1013', 'ldg');
   });
