@@ -242,7 +242,16 @@ test('TAF wind and METAR temperature are used for independent Dispatch forecasts
   await expect(page.locator('.dispatch-result').nth(1)).toBeVisible();
   await summaries.nth(1).click();
   await expect(page.locator('.dispatch-result').nth(1)).toBeHidden();
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+  await page.locator('#to-wind-dir').fill('250');
+  await page.locator('#to-wind-spd').fill('7');
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
+  await cards.nth(0).locator('[data-field="useTaf"]').check();
+  await page.locator('#dispatch-update').click();
+  await expect(page.locator('#dispatch-verify')).toBeEnabled();
   await page.locator('#dispatch-verify').click();
+  await expect(page.locator('#to-wind-dir')).toHaveValue('250');
+  await expect(page.locator('#to-wind-spd')).toHaveValue('7');
   await expect(page.locator('#ldg-airport-icao')).toHaveValue('ESSA');
   await expect(page.locator('#ldg-wind-spd')).toHaveValue('8');
   await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toHaveText('TAF');
