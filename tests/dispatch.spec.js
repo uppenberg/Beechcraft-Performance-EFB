@@ -631,6 +631,28 @@ for (const registration of ['SE-LTL', 'SE-RIJ']) {
   });
 }
 
+test('Dispatch evaluators reject invalid programmatic QNH before calculation', catalog(
+  'Direct workbook and C56X landing evaluations with zero, negative and missing QNH.',
+  'Each evaluation returns unavailable QNH input without accessing workbook data.',
+  'Keep validation independent of browser input constraints.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  const outcomes = await page.evaluate(async () => {
+    const { evaluateDispatchWorkbook, evaluateDispatchC56x } = await import('/js/dispatch-ui.js');
+    const airport = { RWY: '01L' };
+    const workbook = { setValues() { throw new Error('Workbook must not be used'); } };
+    return ['', '0', '-1'].flatMap((qnh) => {
+      const location = { kind: 'arrival', setup: { rwcc: '6', flaps: 'DOWN', mass: '12000' },
+        weather: { qnh, oat: '15', windDir: '20', windSpeed: '8' } };
+      return [evaluateDispatchWorkbook(workbook, location, airport), evaluateDispatchC56x(location, airport)];
+    });
+  });
+  for (const result of outcomes) {
+    expect(result.checks).toHaveLength(1);
+    expect(result.checks[0].detail).toMatch(/QNH/);
+    expect(result.distance).toBeUndefined();
+  }
+});
+
 test('flight pages remain accessible before Dispatch is used', catalog('Fresh BE20 session without Dispatch calculations.', 'Landing and Take-off remain accessible and editable.', 'Preserve independent flight-page access.'), async ({ page }) => {
   await openApp(page, 'SE-LTL');
   await page.getByRole('button', { name: 'Landing', exact: true }).click();
