@@ -313,7 +313,7 @@ export function latestTafReport(text, icao, now = new Date()) {
   const lines = String(text || '').replace(/=\s*(?=\S)/g, '=\n').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const bulletins = [];
   for (const line of lines) {
-    const header = /^(?:TAF\s+)?(?:(?:AMD|COR|RTD)\s+)?[A-Z0-9]{4}\s+\d{6}Z\b/i.test(line);
+    const header = /^(?:TAF\s+(?:(?:AMD|COR|RTD)\s+)?[A-Z0-9]{4}\b|(?:(?:AMD|COR|RTD)\s+)?[A-Z0-9]{4}\s+\d{6}Z\b)/i.test(line);
     if (header || !bulletins.length || /=\s*$/.test(bulletins[bulletins.length - 1])) bulletins.push(line);
     else bulletins[bulletins.length - 1] += ` ${line}`;
   }
@@ -324,6 +324,14 @@ export function latestTafReport(text, icao, now = new Date()) {
       .filter((date) => date <= now).sort((a, b) => b - a)[0];
     return issued ? { line, issued: issued.getTime(), index } : null;
   }).filter(Boolean).sort((a, b) => b.issued - a.issued || b.index - a.index);
+  const malformedIndex = bulletins.findLastIndex((line) => {
+    const station = line.match(/^TAF\s+(?:(?:AMD|COR|RTD)\s+)?([A-Z0-9]{4})\b/i);
+    return station && station[1].toUpperCase() === String(icao).toUpperCase() &&
+      !/^(?:TAF\s+)?(?:(?:AMD|COR|RTD)\s+)?[A-Z0-9]{4}\s+\d{6}Z\b/i.test(line);
+  });
+  if (malformedIndex >= 0 && (!reports.length || malformedIndex > reports[0].index)) {
+    throw new Error('Latest TAF header is invalid. Enter weather manually.');
+  }
   if (!reports.length) throw new Error('TAF unavailable for this airport. Enter weather manually.');
   return reports[0].line;
 }

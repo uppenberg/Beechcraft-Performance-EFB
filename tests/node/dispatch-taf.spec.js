@@ -80,6 +80,9 @@ test('the most recently issued TAF is used even if an older forecast covers the 
   const newest = latestTafReport(reports, 'ESSA', current);
   expect(newest).toContain('010900Z');
   expect(() => parseTafAtTime(newest, 'ESSA', new Date('2026-02-01T12:00:00Z'), current)).toThrow();
+  expect(() => latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nTAF ESSA INVALID', 'ESSA', current)).toThrow();
+  expect(latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nTAF ESGG INVALID', 'ESSA', current)).toContain('010800Z');
+  expect(latestTafReport('TAF ESSA INVALID\nTAF ESSA 010900Z 0109/0120 02005KT', 'ESSA', current)).toContain('010900Z');
 });
 
 test('wrapped TAF retains its change group and separates stations', catalog('Wrapped TAF and a second station.', 'The scheduled FM wind is selected without appending the second station.', 'Preserve complete forecast bulletins.'), async () => {
