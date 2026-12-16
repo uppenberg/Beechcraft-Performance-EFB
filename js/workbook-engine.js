@@ -346,6 +346,7 @@ export function handleManualWeatherInput(sheetType, paramKey, inputElement) {
     if (paramKey === 'windDir' && inputElement.value && !isValidWindDirection(inputElement.value)) {
       if (document.activeElement === inputElement) inputElement.reportValidity();
       inputElement.value = inputElement.dataset.lastValidValue ?? '';
+      refreshOutputs();
       return;
     }
     const val = inputElement.value;
