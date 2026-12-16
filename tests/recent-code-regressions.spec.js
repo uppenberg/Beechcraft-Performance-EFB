@@ -66,6 +66,37 @@ test('scheduled METAR colors match on all three pages', { annotation: [
   for (const selector of selectors) await expect(page.locator(selector)).toHaveCSS('color', 'rgb(248, 81, 73)');
 });
 
+test('METAR color timers follow replacement, removal and foregrounding', { annotation: [
+  { type: 'catalog-input', description: 'Reports with different observation times, a replaced timestamp and a cleared display.' },
+  { type: 'catalog-pass', description: 'Each display follows its own thresholds and a cleared display is not recolored.' },
+  { type: 'catalog-purpose', description: 'Keep report age and display lifecycle coherent.' },
+] }, async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-11T12:00:00Z') });
+  await openApp(page, 'SE-LTL');
+  const to = page.locator('#to-metar-display');
+  const ldg = page.locator('#ldg-metar-display');
+  await page.evaluate(() => {
+    document.querySelector('#to-metar-display').dataset.metarObservedAt = String(Date.now() - 34 * 60000);
+    document.querySelector('#ldg-metar-display').dataset.metarObservedAt = String(Date.now() - 20 * 60000);
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.fastForward(60000);
+  await expect(to).toHaveCSS('color', 'rgb(210, 153, 34)');
+  await expect(ldg).toHaveCSS('color', 'rgb(63, 185, 80)');
+  await page.evaluate(() => {
+    const to = document.querySelector('#to-metar-display');
+    to.dataset.metarObservedAt = String(Date.now());
+    const ldg = document.querySelector('#ldg-metar-display');
+    delete ldg.dataset.metarObservedAt;
+    ldg.style.color = 'rgb(139, 148, 158)';
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(to).toHaveCSS('color', 'rgb(63, 185, 80)');
+  await page.clock.fastForward(35 * 60000);
+  await expect(to).toHaveCSS('color', 'rgb(210, 153, 34)');
+  await expect(ldg).toHaveCSS('color', 'rgb(139, 148, 158)');
+});
+
 test('transient empty registration restores the saved supported aircraft', async ({ page }) => {
   await openApp(page, 'SE-LTL');
   const result = await page.evaluate(() => {

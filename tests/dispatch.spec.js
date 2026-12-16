@@ -200,6 +200,14 @@ test('TAF uses the location ETA today and displays short validity failures', cat
 
 test('TAF wind and METAR temperature are used for independent Dispatch forecasts', catalog('Current METAR and TAF with prevailing and temporary winds for three locations.', 'Arrival cards use TAF at their selected ETA, show sources and preserve live flight inputs.', 'Verify TAF fetching, forecast scenarios and isolation.'), async ({ page, context }) => {
   await stubMetarRequests(context);
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    const icao = url.searchParams.get('icao') || url.searchParams.get('ids');
+    if (icao && /metar/i.test(`${url.hostname}${url.pathname}`)) {
+      return route.fulfill({ status: 200, body: `${icao} ${weatherTime(new Date(), true)}Z 02008KT 9999 15/ Q1013` });
+    }
+    return route.fallback();
+  });
   let tafUnavailable = false;
   await page.route('**/taf.txt?*', (route) => {
     if (tafUnavailable) return route.fulfill({ status: 503, body: 'Unavailable' });
@@ -207,7 +215,7 @@ test('TAF wind and METAR temperature are used for independent Dispatch forecasts
     const end = new Date(now.getTime() + 12 * 3600000);
     const fmt = (date, minutes = false) => `${String(date.getUTCDate()).padStart(2, '0')}${String(date.getUTCHours()).padStart(2, '0')}${minutes ? String(date.getUTCMinutes()).padStart(2, '0') : ''}`;
     const icao = new URL(route.request().url()).searchParams.get('icao');
-    return route.fulfill({ status: 200, body: `TAF ${icao} ${fmt(now, true)}Z ${fmt(now)}/${fmt(end)} 02008KT 9999 SCT030 TEMPO ${fmt(now)}/${fmt(end)} 03010G15KT` });
+    return route.fulfill({ status: 200, body: `TAF ${icao} ${fmt(now, true)}Z ${fmt(now)}/${fmt(end)} 09005KT 9999 SCT030\n  FM${fmt(now, true)} 02008KT 9999 SCT030 TEMPO ${fmt(now)}/${fmt(end)} 03010G15KT` });
   });
   await openApp(page, 'SE-LTL');
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
@@ -530,7 +538,7 @@ test('Dispatch rejects a METAR missing any required weather field', catalog(
   }
   await page.locator('#dispatch-update').click();
   await expect(cards.nth(0).locator('[data-field="oat"]')).toHaveValue('1');
-  for (const incomplete of ['18006KT 9999 ///// Q1008', '18006KT 9999 02/01 /////', '///// 9999 02/01 Q1008']) {
+  for (const incomplete of ['18006KT 9999 ///// Q1008', '18006KT 9999 02/01 /////', '///// 9999 02/01 Q1008', '/////KT 9999 02/01 Q1008 BECMG 27020KT']) {
     conditions = incomplete;
     await page.locator('#dispatch-update').click();
     await expect(cards.nth(0).locator('.metar-display-line')).toContainText('METAR weather incomplete');
@@ -582,11 +590,13 @@ for (const registration of ['SE-LTL', 'SE-RIJ']) {
     }
     if (registration === 'SE-RIJ') await cards.nth(0).locator('[data-field="mass"]').fill('17000');
     const qnh = cards.nth(1).locator('[data-field="qnh"]');
-    await qnh.fill('0');
-    await page.locator('#dispatch-update').click();
-    await expect(page.locator('.dispatch-result').nth(1)).toContainText('valid QNH');
-    await expect(page.locator('.dispatch-result').nth(1)).not.toContainText('Landing distance / LDA');
-    await expect(page.locator('#dispatch-verify')).toBeDisabled();
+    for (const invalid of ['0', '-1', '']) {
+      await qnh.fill(invalid);
+      await page.locator('#dispatch-update').click();
+      await expect(page.locator('.dispatch-result').nth(1)).toContainText(/QNH/);
+      await expect(page.locator('.dispatch-result').nth(1)).not.toContainText('Landing distance / LDA');
+      await expect(page.locator('#dispatch-verify')).toBeDisabled();
+    }
     await qnh.fill('1013');
     await page.locator('#dispatch-update').click();
     await expect(page.locator('.dispatch-result').nth(1)).toContainText('Landing distance / LDA');

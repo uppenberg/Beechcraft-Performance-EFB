@@ -51,13 +51,27 @@ test('flight pages reject incomplete METAR weather without changing existing fie
   for (const prefix of ['to', 'ldg']) {
     await fillWeather(page, prefix, { direction: '090', speed: '7', oat: '3', qnh: '1009' });
     const previousDirection = await page.locator(`#${prefix}-wind-dir`).inputValue();
-    for (const metar of ['ESSA 021000Z 02008KT 15/10 ', 'ESSA 021000Z 02008KT Q1013', 'ESSA 021000Z 15/10 Q1013']) {
+    for (const metar of ['ESSA 021000Z 02008KT 15/10 ', 'ESSA 021000Z 02008KT Q1013', 'ESSA 021000Z 15/10 Q1013', 'ESSA 021000Z /////KT 15/10 Q1013 BECMG 27020KT']) {
       const applied = await page.evaluate(({ phase, report }) => BeechcraftApp.results.populateWeatherFromMetar(report, phase),
         { phase: prefix, report: metar });
       expect(applied).toBe(false);
       await expect(page.locator(`#${prefix}-qnh`)).toHaveValue('1009');
       await expect(page.locator(`#${prefix}-wind-dir`)).toHaveValue(previousDirection);
       await expect(page.locator(`#${prefix}-metar-weather-status`)).toContainText('incomplete');
+    }
+  }
+});
+
+test('flight pages accept observed temperature without dew point', dispatchCatalog(
+  'METARs with positive and negative temperature and omitted dew point.',
+  'Both flight pages apply the reported temperature with complete observed weather.',
+  'Allow valid observation groups without relying on dew point.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  for (const prefix of ['to', 'ldg']) {
+    for (const [group, expected] of [['02/', '2'], ['M02/', '-2']]) {
+      const applied = await page.evaluate(({ phase, group }) => BeechcraftApp.results.populateWeatherFromMetar(`ESSA 021000Z 02008KT ${group} Q1013`, phase), { phase: prefix, group });
+      expect(applied).toBe(true);
+      await expect(page.locator(`#${prefix}-oat`)).toHaveValue(expected);
     }
   }
 });
