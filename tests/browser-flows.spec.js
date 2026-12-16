@@ -191,6 +191,10 @@ for (const aircraft of aircraftCases) {
     const qnh = page.locator('#to-qnh');
     const status = page.locator('#emergency-return-status');
     await expect(status).toContainText('Within LDA');
+    for (const boundary of ['900', '1100']) {
+      await qnh.fill(boundary);
+      expect(await qnh.evaluate((input) => input.validity.valid)).toBe(true);
+    }
     for (const invalid of ['899', '1101']) {
       await qnh.fill(invalid);
       await expect(status).not.toContainText('Within LDA');
@@ -198,6 +202,17 @@ for (const aircraft of aircraftCases) {
     }
     await qnh.fill('1013');
     await expect(status).toContainText('Within LDA');
+    await page.getByRole('button', { name: 'Landing', exact: true }).click();
+    await chooseAirport(page, 'ldg', 'EFHK', '22R');
+    await fillWeather(page, 'ldg', { direction: '220', speed: '8', oat: '10', qnh: '1013' });
+    const landingQnh = page.locator('#ldg-qnh');
+    await expect(page.locator('#landing-exceedance-card')).toHaveClass(/is-within-limits/);
+    for (const invalid of ['899', '1101']) {
+      await landingQnh.fill(invalid);
+      await expect(page.locator('#landing-exceedance-card')).not.toHaveClass(/is-within-limits/);
+    }
+    await landingQnh.fill('1013');
+    await expect(page.locator('#landing-exceedance-card')).toHaveClass(/is-within-limits/);
   });
   test(`${aircraft.model}: emergency return uses full-runway LDA and validates wind direction`, async ({ page }) => {
     await openApp(page, aircraft.registration);
