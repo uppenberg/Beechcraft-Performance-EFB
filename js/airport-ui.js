@@ -294,7 +294,7 @@ export function refreshRunwaySuggestionSelection(prefix) {
   if (!suggestion) return;
   updateRunwaySuggestion(
     prefix,
-    `Wind ${String(suggestion.direction).padStart(3, '0')}/${suggestion.speed} suggests RWY ${suggestion.runway} (${Math.round(suggestion.headwind)} kt headwind). Verify before use.`,
+    `Wind ${String(suggestion.direction).padStart(3, '0')}/${suggestion.speed} suggests RWY ${suggestion.runway} (${Math.round(suggestion.headwind)} kt headwind).`,
     suggestion
   );
 }
@@ -360,7 +360,7 @@ export function suggestRunwayFromMetar(metarText, prefix) {
   const suggestion = { ...candidates[0], direction, speed: speedKnots };
   updateRunwaySuggestion(
     prefix,
-    `Wind ${String(direction).padStart(3, '0')}/${speedKnots} suggests RWY ${suggestion.runway} (${Math.round(suggestion.headwind)} kt headwind). Verify before use.`,
+    `Wind ${String(direction).padStart(3, '0')}/${speedKnots} suggests RWY ${suggestion.runway} (${Math.round(suggestion.headwind)} kt headwind).`,
     suggestion
   );
 }
