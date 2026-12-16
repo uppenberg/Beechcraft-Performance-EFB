@@ -790,6 +790,8 @@ for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
         for (const [field, value] of Object.entries(weather)) await card.locator(`[data-field="${field}"]`).fill(value);
       } else await setDispatchWeather(page, card, weather);
     }
+    await page.route('**/taf.txt?*', (route) => new URL(route.request().url()).searchParams.get('icao') === 'ESPA'
+      ? route.abort() : route.fallback());
     if (registration === 'SE-LTL') await cards.nth(0).locator('[data-field="flaps"]').selectOption('APP');
     if (registration === 'SE-MHU') await cards.nth(0).locator('[data-field="technique"]').selectOption('Rolling take off');
     if (registration === 'SE-RIJ') {
@@ -828,6 +830,7 @@ for (const registration of ['SE-LTL', 'SE-MHU', 'SE-RIJ']) {
     await expect(page.locator('#ldg-airport-icao')).toHaveValue('ESPA');
     await expect(page.locator('#ldg-mass')).toHaveValue(flightMasses[2]);
     await expect(page.locator('#ldg-oat')).toHaveValue('12');
+    await expect(page.locator('#ldg-oat')).toHaveCSS('color', 'rgb(210, 153, 34)');
     await page.locator('#ldg-oat').fill('22');
     await page.getByRole('radio', { name: 'Alternate 2 (ESGG)' }).check();
     await expect(page.locator('#ldg-mass')).toHaveValue(flightMasses[3]);
