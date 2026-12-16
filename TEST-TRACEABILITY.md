@@ -1740,3 +1740,15 @@ Katalogen nedan återger testdeklarationer i den granskade arbetskopian. `${...}
 - **Krav som hänvisar hit:** QA-03
 
 
+## Scoped review update — PR #52 (2026-12-16)
+
+Reviewed head `58a77dcf325d5414c3ddab48eb9dbbb9dc4e31d3` against base `d77179ae3378b938b671e144d08cbac7ce9005df`; full-suite report: [FULL-SUITE-REVIEW-PR-52-2026-12-16.md](reports/FULL-SUITE-REVIEW-PR-52-2026-12-16.md).
+
+- Weather-related PR coverage was inspected against existing tests and issues #24, #26, #31–#34, #36, #38, #40, #42, #43 and #44. This is a scoped evidence update, not a re-verification of all 110 historical rows or a claim that every transition is covered.
+- #24 TAF-source transitions now have explicit browser assertions for successful fresh-METAR clearing and airport-change clearing, in addition to the existing transfer/provenance retention and manual-edit behavior. Existing issue #24 remains open; no duplicate issue was filed.
+- Issue #43 was reproduced by the new browser regression for missing wind direction, wind speed, OAT and QNH across BE20, B190 and C56X. The max-mass scan now stops if any required weather input is missing; the card reports required data missing rather than a passing mass. Local Chromium tests pass; CI on the implementation commit is pending. No duplicate issue was filed.
+- The prior wind-direction review comment remains resolved; keystroke-level coverage confirms results recover when a partially typed invalid negative direction restores the previous value.
+- Manual HF path used the in-app User Guide sequence (Dispatch → verify → Take-off/Landing) at the local app. Manual weather scenario passed the visible workflow; this is not physical iPad/PWA or live-provider verification.
+- Validation on the implementation working tree: catalog sync/check (308 test cases), static checks and Node (58/58) passed; all 247 Chromium browser cases displayed as passing, but local Playwright teardown stalled before final summary. GitHub Actions on the prior PR head passed; checks for the implementation commit are pending. Full execution details and boundaries are in the report.
+
+

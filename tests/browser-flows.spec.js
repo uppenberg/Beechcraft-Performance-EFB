@@ -259,6 +259,34 @@ for (const aircraft of aircraftCases) {
     await landingQnh.fill('1013');
     await expect(page.locator('#landing-exceedance-card')).toHaveClass(/is-within-limits/);
   });
+  test(`${aircraft.model}: maximum take-off mass is unavailable without required weather`, dispatchCatalog(
+    'A valid take-off setup with one required weather field cleared at a time.',
+    'The maximum-mass card shows required data missing and never reports Selected mass OK until all required weather is restored.',
+    'Do not show a passing maximum take-off mass when workbook weather inputs are missing.'), async ({ page }) => {
+    await openApp(page, aircraft.registration);
+    await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+    await chooseAirport(page, 'to', 'EFHK', '22R');
+    await fillWeather(page, 'to', { direction: '220', speed: '8', oat: '10', qnh: '1013' });
+    const card = page.locator('#max-to-mass-card');
+    const mass = page.locator('#max-to-mass-val');
+    const margin = page.locator('#max-to-mass-margin');
+    await expect(card).toHaveClass(/is-within-limits/);
+    for (const [selector, value] of [
+      ['#to-wind-dir', '220'],
+      ['#to-wind-spd', '8'],
+      ['#to-oat', '10'],
+      ['#to-qnh', '1013'],
+    ]) {
+      const input = page.locator(selector);
+      await input.fill('');
+      await expect(card).toHaveClass(/is-missing-data/);
+      await expect(card).not.toHaveClass(/is-within-limits/);
+      await expect(mass).toContainText('Required data missing');
+      await expect(margin).toBeEmpty();
+      await input.fill(value);
+      await expect(card).toHaveClass(/is-within-limits/);
+    }
+  });
   test(`${aircraft.model}: emergency return uses full-runway LDA and validates wind direction`, async ({ page }) => {
     await openApp(page, aircraft.registration);
     await page.getByRole('button', { name: 'Take-off', exact: true }).click();

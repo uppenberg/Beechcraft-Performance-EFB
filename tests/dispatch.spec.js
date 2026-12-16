@@ -289,6 +289,26 @@ test('TAF wind and METAR temperature are used for independent Dispatch forecasts
   await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toHaveCount(0);
 });
 
+test('fresh METAR and airport changes clear the Landing TAF wind source', catalog(
+  'A tagged Landing forecast followed by a complete METAR and then a destination ICAO change.',
+  'Successful observed weather and changing airports both remove the TAF source badge.',
+  'Keep the displayed Landing wind source aligned with its provenance.'), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Landing', exact: true }).click();
+  await chooseAirport(page, 'ldg', 'ESSA', '01L');
+  await page.evaluate(async () => (await import('/js/metar-weather.js')).setLandingTafSource('ESSA'));
+  await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toBeVisible();
+  const applied = await page.evaluate(() =>
+    BeechcraftApp.results.populateWeatherFromMetar('ESSA 021000Z 02008KT 15/10 Q1013', 'ldg'));
+  expect(applied).toBe(true);
+  await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toHaveCount(0);
+
+  await page.evaluate(async () => (await import('/js/metar-weather.js')).setLandingTafSource('ESSA'));
+  await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toBeVisible();
+  await page.locator('#ldg-airport-icao').fill('ESGG');
+  await expect(page.locator('label[for="ldg-wind-spd"] [data-taf-source]')).toHaveCount(0);
+});
+
 test('bundled presets load airport codes and individually saved times', catalog('A bundled central preset with UTC flight times.', 'The read-only preset loads all four locations and times without transferring them.', 'Verify central preset loading.'), async ({ page }) => {
   await page.route('**/data/dispatch-presets.json', (route) => route.fulfill({ json: { version: 1, presets: [{ name: 'CENTRAL', departure: 'ESSA', destination: 'ESGG', alternate1: 'ESPA', alternate2: '', etd: '10:00', etaDestination: '11:20', etaAlternate1: '12:30', etaAlternate2: '12:45', destinationTriptime: '00:20', alternate1Triptime: '00:25', alternate2Triptime: '01:30' }] } }));
   await openApp(page, 'SE-LTL');

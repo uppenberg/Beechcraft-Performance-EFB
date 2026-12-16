@@ -764,7 +764,7 @@ export function updateMaxTakeoffMass() {
     const setMass = (mass) => AppState.hfInstance.setCellContents(address, [[mass]]);
     const lastIndex = Math.floor((max - min) / step);
     const okAt = (index) => { setMass(min + index * step); return takeoffLimitsOk(); };
-    for (let index = lastIndex; isValidQnh(inputs.qnh) && index >= 0; index--) {
+    for (let index = lastIndex; !requiredInputMissing && index >= 0; index--) {
       if (okAt(index)) { result = min + index * step; break; }
     }
   } catch (e) {
