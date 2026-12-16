@@ -180,6 +180,29 @@ test('C56X runway evaluation accepts separate inputs without changing the live p
 });
 
 for (const aircraft of aircraftCases) {
+  test(`${aircraft.model}: rejected typed wind speed restores calculations`, dispatchCatalog(
+    'Valid weather, then select wind speed and type minus followed by 5.',
+    'The prior wind speed returns, the field is flagged and results recover without another edit.',
+    'Keep weather and calculated results coherent after a rejected speed.'), async ({ page }) => {
+    await openApp(page, aircraft.registration);
+    for (const prefix of ['to', 'ldg']) {
+      await page.getByRole('button', { name: prefix === 'to' ? 'Take-off' : 'Landing', exact: true }).click();
+      await chooseAirport(page, prefix, 'EFHK', '22R');
+      await fillWeather(page, prefix, { direction: '220', speed: '8', oat: '10', qnh: '1013' });
+      const card = page.locator(prefix === 'to' ? '#takeoff-exceedance-card' : '#landing-exceedance-card');
+      const wind = page.locator(`#${prefix}-wind-spd`);
+      await expect(card).toHaveClass(/is-within-limits/);
+      await wind.focus();
+      await page.keyboard.press('ControlOrMeta+A');
+      await page.keyboard.press('-');
+      expect(await wind.evaluate((input) => input.validity.badInput)).toBe(true);
+      await expect(card).not.toHaveClass(/is-within-limits/);
+      await page.keyboard.press('5');
+      await expect(wind).toHaveValue('8');
+      await expect(wind).toHaveAttribute('aria-invalid', 'true');
+      await expect(card).toHaveClass(/is-within-limits/);
+    }
+  });
   test(`${aircraft.model}: rejected typed wind direction restores calculations`, dispatchCatalog(
     'Valid weather, then select wind direction and type minus followed by 1.',
     'Results become unavailable during the incomplete entry and recover with the restored direction.',

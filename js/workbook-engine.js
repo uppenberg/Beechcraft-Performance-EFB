@@ -368,6 +368,7 @@ export function handleManualWeatherInput(sheetType, paramKey, inputElement) {
         inputElement.title = 'Wind speed must be zero or greater.';
         inputElement.style.borderColor = '#f85149';
         inputElement.style.background = '#2a1010';
+        refreshOutputs();
         return;
       }
 
