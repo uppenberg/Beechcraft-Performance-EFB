@@ -310,13 +310,32 @@ function tafWind(text, source) {
 }
 
 export function latestTafReport(text, icao, now = new Date()) {
-  const reports = String(text || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line, index) => {
+  const lines = String(text || '').replace(/=\s*(?=\S)/g, '=\n').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const bulletins = [];
+  const requestedIcao = String(icao).trim().toUpperCase();
+  for (const line of lines) {
+    const station = line.match(/^(?:(?:AMD|COR|RTD)\s+)?([A-Z]{4})(?:\s|$)/i);
+    const weatherGroup = /^(?:VCSH|VCTS|(?:VC)?(?:MI|PR|BC|DR|BL|SH|TS|FZ)?(?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS){1,3})$/i;
+    const header = Boolean(station && (station[1].toUpperCase() === requestedIcao || !weatherGroup.test(station[1]))) ||
+      /^(?:TAF\s+(?:(?:AMD|COR|RTD)\s+)?[A-Z0-9]{4}\b|(?:(?:AMD|COR|RTD)\s+)?[A-Z0-9]{4}\s+\d{6}Z\b)/i.test(line);
+    if (header || !bulletins.length || /=\s*$/.test(bulletins[bulletins.length - 1])) bulletins.push(line);
+    else bulletins[bulletins.length - 1] += ` ${line}`;
+  }
+  const reports = bulletins.map((line, index) => {
     const header = line.match(/^(?:TAF\s+)?(?:(?:AMD|COR|RTD)\s+)?([A-Z0-9]{4})\s+(\d{2})(\d{2})(\d{2})Z\b/i);
     if (!header || header[1].toUpperCase() !== String(icao).toUpperCase()) return null;
     const issued = utcCandidates(now, Number(header[2]), Number(header[3]), Number(header[4]))
       .filter((date) => date <= now).sort((a, b) => b - a)[0];
     return issued ? { line, issued: issued.getTime(), index } : null;
   }).filter(Boolean).sort((a, b) => b.issued - a.issued || b.index - a.index);
+  const malformedIndex = bulletins.findLastIndex((line) => {
+    const station = line.match(/^(?:TAF\s+)?(?:(?:AMD|COR|RTD)\s+)?([A-Z0-9]{4})\b/i);
+    return station && station[1].toUpperCase() === String(icao).toUpperCase() &&
+      !/^(?:TAF\s+)?(?:(?:AMD|COR|RTD)\s+)?[A-Z0-9]{4}\s+\d{6}Z\b/i.test(line);
+  });
+  if (malformedIndex >= 0 && (!reports.length || malformedIndex > reports[0].index)) {
+    throw new Error('Latest TAF header is invalid. Enter weather manually.');
+  }
   if (!reports.length) throw new Error('TAF unavailable for this airport. Enter weather manually.');
   return reports[0].line;
 }

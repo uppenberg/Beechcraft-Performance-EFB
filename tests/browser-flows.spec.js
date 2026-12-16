@@ -180,6 +180,122 @@ test('C56X runway evaluation accepts separate inputs without changing the live p
 });
 
 for (const aircraft of aircraftCases) {
+  test(`${aircraft.model}: rejected typed wind speed restores calculations`, dispatchCatalog(
+    'Valid weather, then select wind speed and type minus followed by 5.',
+    'The prior wind speed returns, the field is flagged and results recover without another edit.',
+    'Keep weather and calculated results coherent after a rejected speed.'), async ({ page }) => {
+    await openApp(page, aircraft.registration);
+    for (const prefix of ['to', 'ldg']) {
+      await page.getByRole('button', { name: prefix === 'to' ? 'Take-off' : 'Landing', exact: true }).click();
+      await chooseAirport(page, prefix, 'EFHK', '22R');
+      await fillWeather(page, prefix, { direction: '220', speed: '8', oat: '10', qnh: '1013' });
+      const card = page.locator(prefix === 'to' ? '#takeoff-exceedance-card' : '#landing-exceedance-card');
+      const wind = page.locator(`#${prefix}-wind-spd`);
+      await expect(card).toHaveClass(/is-within-limits/);
+      await wind.focus();
+      await page.keyboard.press('ControlOrMeta+A');
+      await page.keyboard.press('-');
+      expect(await wind.evaluate((input) => input.validity.badInput)).toBe(true);
+      await expect(card).not.toHaveClass(/is-within-limits/);
+      await page.keyboard.press('5');
+      await expect(wind).toHaveValue('8');
+      await expect(wind).toHaveAttribute('aria-invalid', 'true');
+      await expect(card).toHaveClass(/is-within-limits/);
+    }
+  });
+  test(`${aircraft.model}: rejected typed wind direction restores calculations`, dispatchCatalog(
+    'Valid weather, then select wind direction and type minus followed by 1.',
+    'Results become unavailable during the incomplete entry and recover with the restored direction.',
+    'Keep weather and calculated results coherent after a rejected entry.'), async ({ page }) => {
+    await openApp(page, aircraft.registration);
+    for (const prefix of ['to', 'ldg']) {
+      await page.getByRole('button', { name: prefix === 'to' ? 'Take-off' : 'Landing', exact: true }).click();
+      await chooseAirport(page, prefix, 'EFHK', '22R');
+      await fillWeather(page, prefix, { direction: '220', speed: '8', oat: '10', qnh: '1013' });
+      const card = page.locator(prefix === 'to' ? '#takeoff-exceedance-card' : '#landing-exceedance-card');
+      const wind = page.locator(`#${prefix}-wind-dir`);
+      await expect(card).toHaveClass(/is-within-limits/);
+      await wind.focus();
+      await page.keyboard.press('ControlOrMeta+A');
+      await page.keyboard.press('-');
+      expect(await wind.evaluate((input) => input.validity.badInput)).toBe(true);
+      await expect(card).not.toHaveClass(/is-within-limits/);
+      await page.keyboard.press('1');
+      await expect(wind).toHaveValue('220');
+      await expect(card).toHaveClass(/is-within-limits/);
+    }
+  });
+  test(`${aircraft.model}: QNH outside 900–1100 is unavailable`, dispatchCatalog(
+    'Take-off weather with QNH 899 and 1101 hPa, followed by 1013 hPa.',
+    'Invalid pressure makes dependent results unavailable and valid pressure restores them.',
+    'Prevent an out-of-range QNH from producing a passing take-off result.'), async ({ page }) => {
+    await openApp(page, aircraft.registration);
+    await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+    await chooseAirport(page, 'to', 'EFHK', '22R');
+    await fillWeather(page, 'to', { direction: '220', speed: '8', oat: '10', qnh: '1013' });
+    const qnh = page.locator('#to-qnh');
+    const status = page.locator('#emergency-return-status');
+    await expect(status).toContainText('Within LDA');
+    for (const boundary of ['900', '1100']) {
+      await qnh.fill(boundary);
+      expect(await qnh.evaluate((input) => input.validity.valid)).toBe(true);
+    }
+    for (const invalid of ['899', '1101']) {
+      await qnh.fill(invalid);
+      await expect(status).not.toContainText('Within LDA');
+      await expect(page.locator('#max-to-mass-card')).not.toHaveClass(/is-within-limits/);
+    }
+    await qnh.fill('1013');
+    await expect(status).toContainText('Within LDA');
+    await page.getByRole('button', { name: 'Landing', exact: true }).click();
+    await chooseAirport(page, 'ldg', 'EFHK', '22R');
+    await fillWeather(page, 'ldg', { direction: '220', speed: '8', oat: '10', qnh: '1013' });
+    const landingQnh = page.locator('#ldg-qnh');
+    await expect(page.locator('#landing-exceedance-card')).toHaveClass(/is-within-limits/);
+    for (const invalid of ['899', '1101']) {
+      await landingQnh.fill(invalid);
+      await expect(page.locator('#landing-exceedance-card')).not.toHaveClass(/is-within-limits/);
+    }
+    await landingQnh.fill('1013');
+    await expect(page.locator('#landing-exceedance-card')).toHaveClass(/is-within-limits/);
+  });
+  test(`${aircraft.model}: maximum take-off mass is unavailable without required weather`, dispatchCatalog(
+    'A valid take-off setup with one required weather field cleared at a time.',
+    'The maximum-mass card shows required data missing and never reports Selected mass OK until all required weather is restored.',
+    'Do not show a passing maximum take-off mass when workbook weather inputs are missing.'), async ({ page }) => {
+    await openApp(page, aircraft.registration);
+    await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+    await chooseAirport(page, 'to', 'EFHK', '22R');
+    await fillWeather(page, 'to', { direction: '220', speed: '8', oat: '10', qnh: '1013' });
+    const card = page.locator('#max-to-mass-card');
+    const mass = page.locator('#max-to-mass-val');
+    const margin = page.locator('#max-to-mass-margin');
+    await expect(card).toHaveClass(/is-within-limits/);
+    await page.locator('#to-wind-spd').fill('0');
+    await page.locator('#to-wind-dir').fill('0');
+    await expect(card).toHaveClass(/is-within-limits/);
+    await page.locator('#to-wind-dir').fill('');
+    await expect(card).toHaveClass(/is-missing-data/);
+    await expect(mass).toContainText('Required data missing');
+    await expect(margin).toBeEmpty();
+    await page.locator('#to-wind-dir').fill('220');
+    await page.locator('#to-wind-spd').fill('8');
+    for (const [selector, value] of [
+      ['#to-wind-dir', '220'],
+      ['#to-wind-spd', '8'],
+      ['#to-oat', '10'],
+      ['#to-qnh', '1013'],
+    ]) {
+      const input = page.locator(selector);
+      await input.fill('');
+      await expect(card).toHaveClass(/is-missing-data/);
+      await expect(card).not.toHaveClass(/is-within-limits/);
+      await expect(mass).toContainText('Required data missing');
+      await expect(margin).toBeEmpty();
+      await input.fill(value);
+      await expect(card).toHaveClass(/is-within-limits/);
+    }
+  });
   test(`${aircraft.model}: emergency return uses full-runway LDA and validates wind direction`, async ({ page }) => {
     await openApp(page, aircraft.registration);
     await page.getByRole('button', { name: 'Take-off', exact: true }).click();
@@ -204,7 +320,7 @@ for (const aircraft of aircraftCases) {
     for (const [id, value, reason] of [
       ['wind-spd', '8', 'Enter wind speed in knots.'],
       ['oat', '0', 'Enter a valid OAT.'],
-      ['qnh', '1013', 'Enter a valid QNH.'],
+      ['qnh', '1013', 'Enter a valid QNH (900–1100 hPa).'],
     ]) {
       const field = page.locator(`#to-${id}`);
       await field.fill('');
@@ -216,12 +332,11 @@ for (const aircraft of aircraftCases) {
     const direction = page.locator('#to-wind-dir');
     for (const invalid of ['-1', '361']) {
       await direction.fill(invalid);
-      await expect(direction).toHaveValue('');
-      await expect(status).toHaveText(aircraft.model === 'C56X' ? 'Return check unavailable' : 'Not calculated — Enter wind direction from 0° to 360°.');
-      if (aircraft.model === 'C56X') await expect(page.locator('#res-to-v1')).toHaveText('-');
+      await expect(direction).toHaveValue('220');
+      await expect(status).toContainText('Within LDA');
     }
     await page.locator('#to-wind-spd').fill('0');
-    await expect(status).toHaveText(aircraft.model === 'C56X' ? 'Return check unavailable' : 'Not calculated — Enter wind direction from 0° to 360°.');
+    await expect(status).toContainText('Within LDA');
     for (const boundary of ['0', '360']) {
       await direction.fill(boundary);
       await expect(status).toContainText('Within LDA');
@@ -230,8 +345,7 @@ for (const aircraft of aircraftCases) {
     await chooseAirport(page, 'ldg', 'ESSA', '01L');
     await fillWeather(page, 'ldg', { direction: '0', speed: '0', oat: '0', qnh: '1013' });
     await page.locator('#ldg-wind-dir').fill('361');
-    await expect(page.locator('#ldg-wind-dir')).toHaveValue('');
-    if (aircraft.model === 'C56X') await expect(page.locator('#res-ldg-afm-distance')).toHaveText('-');
+    await expect(page.locator('#ldg-wind-dir')).toHaveValue('0');
     await page.locator('#ldg-wind-dir').fill('360');
     await expect(page.locator('#ldg-wind-dir')).toHaveValue('360');
   });

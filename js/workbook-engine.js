@@ -6,7 +6,7 @@ import { AIRCRAFT_TYPE_BY_REGISTRATION, AIRPORT_LOOKUP_CELLS_BY_PAGE, AppState, 
 import { renderEngineOutCard, scheduleMaxTakeoffMassUpdate, updateC56xAntiIceOatWarning, updateC56xEngineOutCard, updateC56xTakeoffFieldLength, updateMaxTakeoffMass } from './c56x-ui.js';
 import { checkContaminationLogic, exceedsDistanceLimit, renderLandingChart, renderNotCalculatedPhase, renderTakeoffChart, safeSetText, safeSetValue, updateBadgeStatus, updateClimbCheckCard, updateEmergencyReturnCard, updateLandingVrefCard, updateRunwayExceedanceCard, updateTakeoffSpeedCard, updateWindCheckCard, updateWindCheckCardLdg } from './results-ui.js';
 import { getPerformanceInputIssue, getRunwayWindComponents, hasRequiredTakeoffInputs, isValidWindDirection, readPerformanceInputs } from './performance-inputs.js';
-import { setWindMetadata } from './metar-weather.js';
+import { setWindMetadata, setLandingTafSource } from './metar-weather.js';
 
 
 // Workbook cell access and shared calculation outputs
@@ -339,16 +339,18 @@ export function handleWeatherOverride(sheetType, paramOverrideKey, val) {
 
 // Ny funktion för manuell väderinmatning med amber-styling
 export function handleManualWeatherInput(sheetType, paramKey, inputElement) {
-    if (paramKey === 'windDir' || paramKey === 'windSpeed') {
-      setWindMetadata(sheetType === 'takeoff' ? 'to' : 'ldg');
-      const status = document.getElementById(`${sheetType === 'takeoff' ? 'to' : 'ldg'}-metar-weather-status`);
-      if (status?.dataset.kind === 'variable-wind') { status.textContent = ''; status.hidden = true; delete status.dataset.kind; }
+    if (paramKey === 'windDir' && inputElement.validity.badInput) {
+      renderNotCalculatedPhase(sheetType, 'Enter a valid wind direction.');
+      return;
     }
     if (paramKey === 'windDir' && inputElement.value && !isValidWindDirection(inputElement.value)) {
       if (document.activeElement === inputElement) inputElement.reportValidity();
-      inputElement.value = '';
+      inputElement.value = inputElement.dataset.lastValidValue ?? '';
+      refreshOutputs();
+      return;
     }
     const val = inputElement.value;
+    if (paramKey === 'windDir') inputElement.dataset.lastValidValue = val;
 
     if (paramKey === 'windSpeed') {
       // Number inputs can temporarily report an empty value while the user types
@@ -366,6 +368,7 @@ export function handleManualWeatherInput(sheetType, paramKey, inputElement) {
         inputElement.title = 'Wind speed must be zero or greater.';
         inputElement.style.borderColor = '#f85149';
         inputElement.style.background = '#2a1010';
+        refreshOutputs();
         return;
       }
 
@@ -374,6 +377,13 @@ export function handleManualWeatherInput(sheetType, paramKey, inputElement) {
       if (inputElement.title === 'Wind speed must be zero or greater.') {
         inputElement.removeAttribute('title');
       }
+    }
+
+    if (paramKey === 'windDir' || paramKey === 'windSpeed') {
+      if (sheetType === 'landing') setLandingTafSource();
+      setWindMetadata(sheetType === 'takeoff' ? 'to' : 'ldg');
+      const status = document.getElementById(`${sheetType === 'takeoff' ? 'to' : 'ldg'}-metar-weather-status`);
+      if (status?.dataset.kind === 'variable-wind') { status.textContent = ''; status.hidden = true; delete status.dataset.kind; }
     }
 
     if (val.trim() !== "") {

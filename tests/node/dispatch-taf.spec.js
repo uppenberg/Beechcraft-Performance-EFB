@@ -80,4 +80,34 @@ test('the most recently issued TAF is used even if an older forecast covers the 
   const newest = latestTafReport(reports, 'ESSA', current);
   expect(newest).toContain('010900Z');
   expect(() => parseTafAtTime(newest, 'ESSA', new Date('2026-02-01T12:00:00Z'), current)).toThrow();
+  expect(() => latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nTAF ESSA INVALID', 'ESSA', current)).toThrow();
+  expect(() => latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nESSA INVALID', 'ESSA', current)).toThrow();
+  expect(() => latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nESSA', 'ESSA', current)).toThrow();
+  expect(() => latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nessa', 'ESSA', current)).toThrow();
+  expect(latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nESGG', 'ESSA', current)).toContain('010800Z');
+  expect(latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nESGG INVALID', 'ESSA', current)).toContain('010800Z');
+  const otherStation = latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nESGG INVALID\nFM010900 27020KT', 'ESSA', current);
+  expect(parseTafAtTime(otherStation, 'ESSA', new Date('2026-02-01T12:00:00Z'), current).winds[0]).toMatchObject({ direction: 20, speed: 5, source: 'BASE' });
+  const cancelled = latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nESSA 010900Z CNL', 'ESSA', current);
+  expect(() => parseTafAtTime(cancelled, 'ESSA', new Date('2026-02-01T12:00:00Z'), current)).toThrow();
+  expect(latestTafReport('TAF ESSA 010800Z 0108/0120 02005KT\nTAF ESGG INVALID', 'ESSA', current)).toContain('010800Z');
+  expect(latestTafReport('TAF ESSA INVALID\nTAF ESSA 010900Z 0109/0120 02005KT', 'ESSA', current)).toContain('010900Z');
+});
+
+test('wrapped TAF retains its change group and separates stations', catalog('Wrapped TAF and a second station.', 'The scheduled FM wind is selected without appending the second station.', 'Preserve complete forecast bulletins.'), async () => {
+  const { latestTafReport, parseTafAtTime } = await import('../../js/dispatch-core.js');
+  const current = new Date('2026-12-14T12:00:00Z');
+  const payload = 'TAF ESSA 141100Z 1412/1512 18010KT 9999 SCT030\r\n  FM141500 27020G30KT 9999 BKN020=\r\nTAF ESGG 141100Z 1412/1512 09005KT';
+  const selected = latestTafReport(payload, 'ESSA', current);
+  expect(parseTafAtTime(selected, 'ESSA', new Date('2026-12-14T16:00:00Z'), current).winds[0]).toMatchObject({ direction: 270, speed: 20, gust: 30, source: 'FM' });
+  expect(selected).not.toContain('ESGG');
+  const wrapped = 'TAF ESSA 141100Z 1412/1512 18010KT 9999\nVCFG BKN020\nFM141500 27020KT 9999\nBECMG 1417/1418 28015KT\nTEMPO 1418/1420 29020KT';
+  const selectedWrapped = latestTafReport(wrapped, 'ESSA', current);
+  expect(parseTafAtTime(selectedWrapped, 'ESSA', new Date('2026-12-14T16:00:00Z'), current).winds[0]).toMatchObject({ direction: 270, speed: 20, source: 'FM' });
+  for (const visibility of ['9999', '1200', 'VCSH', 'VCTS']) {
+    const visibilityWrapped = `TAF ESSA 141100Z 1412/1512 18010KT\n${visibility} SCT030\nFM141500 27020KT 9999`;
+    expect(parseTafAtTime(latestTafReport(visibilityWrapped, 'ESSA', current), 'ESSA', new Date('2026-12-14T16:00:00Z'), current).winds[0]).toMatchObject({ direction: 270, speed: 20, source: 'FM' });
+  }
+  const sameLine = payload.replace(/\r\nTAF ESGG/, ' TAF ESGG');
+  expect(latestTafReport(sameLine, 'ESGG', current)).toContain('ESGG');
 });

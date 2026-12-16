@@ -84,7 +84,7 @@ test('European custom airport EDDN appears in Dispatch and imports METAR and TAF
   await expect(third.locator('[data-airport-source]')).toBeHidden();
   await expect(first.locator('[data-field="useMetar"]')).toBeChecked();
   await expect(second.locator('[data-field="useTaf"]')).toBeChecked();
-  await expect(third.getByText('TAF only', { exact: true })).toBeVisible();
+  await expect(third.locator('[data-field="useTaf"]')).toBeChecked();
 
   const icaoWeatherRequests = [];
   await page.route('https://api.met.no/weatherapi/tafmetar/1.0/**', async (route) => {

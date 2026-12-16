@@ -3,7 +3,7 @@ export { exceedsDistanceLimit } from './performance-limits.js';
 import { getAirportRows, getRunwayHeading, getSelectedAirportRecord, suggestRunwayFromMetar, updateRunwaySuggestion } from './airport-ui.js';
 import { getRunwayWindComponents } from './performance-inputs.js';
 import { AppState, CELL_MAPPING, isC56xSelected } from './app-state.js';
-import { MetarWeather, hasCompleteMetarWeather, setWindMetadata, variableWindDirection } from './metar-weather.js';
+import { MetarWeather, hasCompleteMetarWeather, setWindMetadata, setLandingTafSource, variableWindDirection } from './metar-weather.js';
 import { metarStorageKey, persistFormState, saveMetar } from './workbook-data.js';
 import { getTakeoffOutput, parseCellRef } from './workbook-adapter.js';
 import { refreshOutputs, updateEngineCellValues } from './workbook-engine.js';
@@ -49,19 +49,24 @@ function updateMetarColors() {
 }
 
 function scheduleMetarColorUpdate() {
-  const now = new Date();
-  const nextCheck = new Date(now);
-  nextCheck.setSeconds(0, 0);
-  nextCheck.setMinutes(now.getMinutes() < 30 ? 30 : 60);
-  window.setTimeout(() => {
+  window.clearTimeout(scheduleMetarColorUpdate.timer);
+  const now = Date.now();
+  const boundaries = [...document.querySelectorAll('[data-metar-observed-at]')]
+    .flatMap((display) => [35, 60].map((minutes) => Number(display.dataset.metarObservedAt) + minutes * 60000))
+    .filter((time) => Number.isFinite(time) && time > now);
+  if (!boundaries.length) return;
+  scheduleMetarColorUpdate.timer = window.setTimeout(() => {
     updateMetarColors();
     scheduleMetarColorUpdate();
-  }, Math.max(0, nextCheck.getTime() - now.getTime()));
+  }, Math.max(0, Math.min(...boundaries) - now));
 }
 
 scheduleMetarColorUpdate();
+new MutationObserver(scheduleMetarColorUpdate).observe(document.documentElement, {
+  subtree: true, childList: true, attributes: true, attributeFilter: ['data-metar-observed-at'],
+});
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) updateMetarColors();
+  if (!document.hidden) { updateMetarColors(); scheduleMetarColorUpdate(); }
 });
 
 export function updateBadgeStatus(elementId, val1, val2) {
@@ -362,6 +367,7 @@ export function clearAirportMetar(prefix) {
   if (displaySpan) {
     displaySpan.textContent = '-';
     displaySpan.style.color = '#8b949e';
+    delete displaySpan.dataset.metarObservedAt;
   }
   setMetarWeatherStatus(prefix, '');
 }
@@ -404,6 +410,7 @@ export async function fetchMetarForAirport(prefix, populateWeather = true) {
     console.error("Fel vid hämtning av METAR:", error);
     if (revision !== metarRequestRevision[prefix] || AppState.airportSelection[prefix].icao !== icaoCode) return;
     updateRunwaySuggestion(prefix, 'No runway suggestion: METAR could not be retrieved.');
+    if (displaySpan) delete displaySpan.dataset.metarObservedAt;
     if (displaySpan && (!displaySpan.textContent || displaySpan.textContent === '-' ||
         displaySpan.textContent === 'Downloading METAR...')) {
       displaySpan.textContent = "METAR unavailable or invalid from all sources";
@@ -474,6 +481,7 @@ export function populateWeatherFromMetar(metarText, prefix) {
     const control = document.getElementById(controlIds[field]);
     if (control) control.value = value;
   });
+  if (prefix === 'ldg') setLandingTafSource();
   setWindMetadata(prefix, { variable: parsed.wind?.directionDegrees === null, gust: parsed.wind?.gustKnots });
   setMetarWeatherStatus(prefix, parsed.wind?.directionDegrees === null
     ? 'VRB: wind limits use runway heading + 135°; performance uses the displayed wind direction.' : '',
@@ -689,7 +697,7 @@ function renderWindCheckCard(prefix, headwind, crosswind, crosswindLimit) {
             state = 'green';
         }
     }
-    const gust = finiteNumber(speedInput?.dataset.metarGust);
+    const gust = speedInput?.validity.badInput ? null : finiteNumber(speedInput?.dataset.metarGust);
     const direction = variable ? assumedDirection : document.getElementById(`${prefix}-wind-dir`)?.value || '';
     const components = gust === null || direction === null ? null : getRunwayWindComponents({ windDir: String(direction), windSpeed: String(gust) }, heading);
     const gustFails = gust !== null && components && components.headwindKnots !== null && components.crosswindKnots !== null &&

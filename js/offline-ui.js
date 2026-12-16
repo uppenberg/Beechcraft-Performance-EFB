@@ -71,6 +71,12 @@ export function updateCustomAirportIndicator() {
 
 export async function applyAirportSource() {
   const revision = ++airportSourceRevision;
+  const previous = Object.fromEntries(['to', 'ldg'].map((prefix) => [prefix, {
+    selection: JSON.stringify(AppState.airportSelection[prefix]),
+    speed: { ...document.getElementById(`${prefix}-wind-spd`)?.dataset },
+    status: document.getElementById(`${prefix}-metar-weather-status`)?.textContent,
+    statusKind: document.getElementById(`${prefix}-metar-weather-status`)?.dataset.kind,
+  }]));
   document.dispatchEvent(new Event('airport-source-changing'));
   let airports;
   try {
@@ -85,8 +91,18 @@ export async function applyAirportSource() {
   let selectionSaveFailed = false;
   ['to', 'ldg'].forEach((prefix) => {
     try { persistAirportSelection(prefix); } catch { selectionSaveFailed = true; }
-    clearAirportMetar(prefix);
-    restoreSavedMetar(prefix);
+    if (previous[prefix].selection !== JSON.stringify(AppState.airportSelection[prefix])) {
+      clearAirportMetar(prefix);
+      restoreSavedMetar(prefix);
+    } else {
+      const speed = document.getElementById(`${prefix}-wind-spd`);
+      if (speed) ['variableWind', 'metarGust'].forEach((key) => {
+          if (previous[prefix].speed[key] !== undefined) speed.dataset[key] = previous[prefix].speed[key];
+          else delete speed.dataset[key];
+      });
+      const status = document.getElementById(`${prefix}-metar-weather-status`);
+      if (status) { status.textContent = previous[prefix].status || ''; status.hidden = !status.textContent; status.dataset.kind = previous[prefix].statusKind || ''; }
+    }
     updateRunwaySuggestion(prefix, '');
   });
   showAirportSelectionError(selectionSaveFailed

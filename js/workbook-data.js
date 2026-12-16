@@ -1,6 +1,6 @@
 import { getAirportRows, getRunwayRows, getSelectedAirportRecord, syncAirportControls, updateCustomAirportData } from './airport-ui.js';
 import { AIRCRAFT_REGISTRATIONS, AIRPORT_CONTROL_IDS, AppState, CELL_MAPPING, getPersistedFormStateKey } from './app-state.js';
-import { MetarWeather, getWindMetadata, setWindMetadata } from './metar-weather.js';
+import { MetarWeather, getWindMetadata, setWindMetadata, setLandingTafSource } from './metar-weather.js';
 import { setMetarWeatherStatus } from './results-ui.js';
 import { parseCellRef } from './workbook-adapter.js';
 
@@ -217,6 +217,8 @@ export function persistFormState() {
     if (gust) formState[`__${prefix}WindGust`] = gust;
     if (variable) formState[`__${prefix}VariableWind`] = 'true';
   }
+  const tafIcao = document.getElementById('ldg-wind-dir')?.dataset.tafIcao;
+  if (tafIcao) formState.__landingTafIcao = tafIcao;
   localStorage.setItem(getPersistedFormStateKey(), JSON.stringify(formState));
 }
 
@@ -252,6 +254,7 @@ export function restorePersistedFormState() {
       setMetarWeatherStatus(prefix, 'VRB: wind limits use runway heading + 135°; performance uses the displayed wind direction.', 'variable-wind');
     }
   }
+  setLandingTafSource(formState.__landingTafIcao === AppState.airportSelection.ldg.icao ? formState.__landingTafIcao : '');
   // Restore events can persist intermediate values before wind metadata is reapplied.
   if (Object.keys(formState).length) persistFormState();
   return formState;

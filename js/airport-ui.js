@@ -1,6 +1,6 @@
 import { AIRPORT_LOOKUP_CELLS_BY_PAGE, AppState, CELL_MAPPING, OPTIONAL_AIRPORT_DATA_FIELDS, isC56xSelected } from './app-state.js';
 import { updateC56xTakeoffFieldLength, updateMaxTakeoffMass } from './c56x-ui.js';
-import { MetarWeather } from './metar-weather.js';
+import { MetarWeather, setLandingTafSource } from './metar-weather.js';
 import { updateCustomAirportIndicator } from './offline-ui.js';
 import { clearAirportMetar, exceedsDistanceLimit, fetchMetarForAirport, finiteDistance, renderLandingChart, renderTakeoffChart } from './results-ui.js';
 import { isCustomAirportEnabled, restoreSavedMetar } from './workbook-data.js';
@@ -294,7 +294,7 @@ export function refreshRunwaySuggestionSelection(prefix) {
   if (!suggestion) return;
   updateRunwaySuggestion(
     prefix,
-    `METAR suggests RWY ${suggestion.runway} (${Math.round(suggestion.headwind)} kt headwind). Verify before use.`,
+    `Wind ${String(suggestion.direction).padStart(3, '0')}/${suggestion.speed} suggests RWY ${suggestion.runway} (${Math.round(suggestion.headwind)} kt headwind).`,
     suggestion
   );
 }
@@ -357,10 +357,10 @@ export function suggestRunwayFromMetar(metarText, prefix) {
     return;
   }
 
-  const suggestion = candidates[0];
+  const suggestion = { ...candidates[0], direction, speed: speedKnots };
   updateRunwaySuggestion(
     prefix,
-    `METAR suggests RWY ${suggestion.runway} (${Math.round(suggestion.headwind)} kt headwind). Verify before use.`,
+    `Wind ${String(direction).padStart(3, '0')}/${speedKnots} suggests RWY ${suggestion.runway} (${Math.round(suggestion.headwind)} kt headwind).`,
     suggestion
   );
 }
@@ -816,6 +816,8 @@ export function handleAirportIcaoInput(value, prefix = 'to') {
   }
 
   const hadAirportData = Boolean(selection.runway);
+  if (prefix === 'ldg') setLandingTafSource();
+  const previousReport = document.getElementById(`${prefix}-metar-display`)?.textContent || '';
   selection.icao = icao;
   selection.runway = '';
   selection.intersection = '';
@@ -827,6 +829,12 @@ export function handleAirportIcaoInput(value, prefix = 'to') {
   }
   clearAirportMetar(prefix);
   restoreSavedMetar(prefix);
+  const display = document.getElementById(`${prefix}-metar-display`);
+  if (display && display.textContent === '-' && /^(?:METAR\s+|SPECI\s+)?[A-Z0-9]{4}\s+\d{6}Z\b/i.test(previousReport)) {
+    display.textContent = previousReport;
+    display.style.color = '#f85149';
+    delete display.dataset.metarObservedAt;
+  }
   updateRunwaySuggestion(prefix, '');
   // Only recalculate the workbook when airport data actually has to be cleared
   if (hadAirportData || icao === '') updateCustomAirportData(null, prefix);
