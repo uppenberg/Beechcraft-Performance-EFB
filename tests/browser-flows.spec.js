@@ -180,6 +180,25 @@ test('C56X runway evaluation accepts separate inputs without changing the live p
 });
 
 for (const aircraft of aircraftCases) {
+  test(`${aircraft.model}: QNH outside 900–1100 is unavailable`, dispatchCatalog(
+    'Take-off weather with QNH 899 and 1101 hPa, followed by 1013 hPa.',
+    'Invalid pressure makes dependent results unavailable and valid pressure restores them.',
+    'Prevent an out-of-range QNH from producing a passing take-off result.'), async ({ page }) => {
+    await openApp(page, aircraft.registration);
+    await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+    await chooseAirport(page, 'to', 'EFHK', '22R');
+    await fillWeather(page, 'to', { direction: '220', speed: '8', oat: '10', qnh: '1013' });
+    const qnh = page.locator('#to-qnh');
+    const status = page.locator('#emergency-return-status');
+    await expect(status).toContainText('Within LDA');
+    for (const invalid of ['899', '1101']) {
+      await qnh.fill(invalid);
+      await expect(status).not.toContainText('Within LDA');
+      await expect(page.locator('#max-to-mass-card')).not.toHaveClass(/is-within-limits/);
+    }
+    await qnh.fill('1013');
+    await expect(status).toContainText('Within LDA');
+  });
   test(`${aircraft.model}: emergency return uses full-runway LDA and validates wind direction`, async ({ page }) => {
     await openApp(page, aircraft.registration);
     await page.getByRole('button', { name: 'Take-off', exact: true }).click();
@@ -204,7 +223,7 @@ for (const aircraft of aircraftCases) {
     for (const [id, value, reason] of [
       ['wind-spd', '8', 'Enter wind speed in knots.'],
       ['oat', '0', 'Enter a valid OAT.'],
-      ['qnh', '1013', 'Enter a valid QNH.'],
+      ['qnh', '1013', 'Enter a valid QNH (900–1100 hPa).'],
     ]) {
       const field = page.locator(`#to-${id}`);
       await field.fill('');

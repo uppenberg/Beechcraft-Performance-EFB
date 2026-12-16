@@ -606,7 +606,7 @@ test('Dispatch calculates manual weather independently and invalidates on edits'
 });
 
 for (const registration of ['SE-LTL', 'SE-RIJ']) {
-  test(`${registration} rejects nonpositive manual destination QNH`, catalog('Three ESSA locations with manual destination QNH zero, then 1013.', 'Invalid QNH is reported without a landing distance and correction restores the result.', 'Prevent invalid pressure reaching landing calculations.'), async ({ page }) => {
+  test(`${registration} rejects manual destination QNH outside 900–1100`, catalog('Three ESSA locations with missing, nonpositive and out-of-range destination QNH, then 1013.', 'Invalid QNH is reported without a landing distance and correction restores the result.', 'Prevent invalid pressure reaching landing calculations.'), async ({ page }) => {
     await openApp(page, registration);
     await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
     const cards = page.locator('.dispatch-card');
@@ -618,7 +618,7 @@ for (const registration of ['SE-LTL', 'SE-RIJ']) {
     }
     if (registration === 'SE-RIJ') await cards.nth(0).locator('[data-field="mass"]').fill('17000');
     const qnh = cards.nth(1).locator('[data-field="qnh"]');
-    for (const invalid of ['0', '-1', '']) {
+    for (const invalid of ['0', '-1', '', '899', '1101']) {
       await qnh.fill(invalid);
       await page.locator('#dispatch-update').click();
       await expect(page.locator('.dispatch-result').nth(1)).toContainText(/QNH/);
@@ -649,7 +649,7 @@ test('Dispatch evaluators reject invalid programmatic QNH before calculation', c
     const { evaluateDispatchWorkbook, evaluateDispatchC56x } = await import('/js/dispatch-ui.js');
     const airport = { RWY: '01L' };
     const workbook = { setValues() { throw new Error('Workbook must not be used'); } };
-    return ['', '0', '-1'].flatMap((qnh) => {
+    return ['', '0', '-1', '899', '1101'].flatMap((qnh) => {
       const location = { kind: 'arrival', setup: { rwcc: '6', flaps: 'DOWN', mass: '12000' },
         weather: { qnh, oat: '15', windDir: '20', windSpeed: '8' } };
       return [evaluateDispatchWorkbook(workbook, location, airport), evaluateDispatchC56x(location, airport)];

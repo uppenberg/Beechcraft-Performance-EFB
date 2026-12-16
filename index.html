@@ -387,7 +387,7 @@
                         <dd>Enter the departure date and ETD in UTC. Arrival dates and ETAs are calculated from the schedule and trip time by default; review the calculated values, especially across midnight. An ETA can be entered manually. Confirm every date/time and any schedule warnings before calculating.</dd>
 
                         <dt>Weather</dt>
-                        <dd>Departure and Destination can use <strong>METAR</strong>, <strong>TAF</strong> or <strong>Manual</strong> weather. Alternate locations use TAF. TAF wind is selected for that location's scheduled time; temperature and QNH come from the latest METAR. Use the weather update buttons to request reports. If a report or required value is unavailable, switch to Manual where available and enter verified values. Live weather requires internet.</dd>
+                        <dd>Departure and Destination can use <strong>METAR</strong>, <strong>TAF</strong> or <strong>Manual</strong> weather. Alternate locations can use TAF or Manual. TAF wind is selected for that location's scheduled time; temperature and QNH come from the latest METAR. Use the weather update buttons to request reports. If a report or required value is unavailable, switch to Manual and enter verified values. Live weather requires internet.</dd>
 
                         <dt>Aircraft setup and mass</dt>
                         <dd>For each location, review mass, RCC, flap setting and any aircraft-specific anti-ice, reverser, deice-fluid or take-off-technique controls shown. Arrival masses are calculated from the departure mass and schedule by default; verify them against the actual plan. Input limits depend on the selected aircraft.</dd>
@@ -454,7 +454,7 @@
                         <dd>Outside Air Temperature at aerodrome elevation. Affects density altitude and all performance distances.</dd>
 
                         <dt>QNH (hPa)</dt>
-                        <dd>Altimeter setting in hPa. </dd>
+                        <dd>Altimeter setting in hPa, from 900 through 1100 inclusive. Values outside this range are unavailable for performance calculations.</dd>
                     </dl>
 
                     <h4>Setup &amp; Mass Card</h4>
@@ -888,7 +888,7 @@
 <tr>
     <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="to-qnh">QNH (hPa):</label></td>
     <td style="padding: 8px 0;">
-        <input type="number" inputmode="numeric" class="form-control" id="to-qnh" data-action-focus="selectText:$element" data-action-input="handleManualWeatherInput:takeoff:qnh:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;">
+        <input type="number" min="900" max="1100" inputmode="numeric" class="form-control" id="to-qnh" data-action-focus="selectText:$element" data-action-input="handleManualWeatherInput:takeoff:qnh:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;">
     </td>
 </tr>
                     </table>
@@ -1176,7 +1176,7 @@
                         </tr>
                         <tr>
                             <td class="col-label" style="padding: 8px 0; color: #c9d1d9; font-size: 12px;"><label for="ldg-qnh">QNH (hPa):</label></td>
-                            <td style="padding: 8px 0;"><input type="number" inputmode="numeric" class="form-control" id="ldg-qnh" data-action-input="handleManualWeatherInput:landing:qnh:$element" data-action-focus="selectText:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;"></td>
+                            <td style="padding: 8px 0;"><input type="number" min="900" max="1100" inputmode="numeric" class="form-control" id="ldg-qnh" data-action-input="handleManualWeatherInput:landing:qnh:$element" data-action-focus="selectText:$element" style="width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 8px; border-radius: 4px; transition: all 0.2s;"></td>
                         </tr>
                     </table>
                 </div>

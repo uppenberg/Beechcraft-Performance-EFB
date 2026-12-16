@@ -17,4 +17,7 @@ test('METAR weather comes from the observation, including temperature without de
   expect(missing.values.windDir).toBeUndefined();
   expect(missing.values.oat).toBeUndefined();
   expect(MetarWeather.parse('KJFK 141200Z 18010KT 9999 02/XX Q1013').values.oat).toBeUndefined();
+  for (const [qnh, valid] of [['Q0899', false], ['Q0900', true], ['Q1100', true], ['Q1101', false]]) {
+    expect(hasCompleteMetarWeather(MetarWeather.parse(`KJFK 141200Z 18010KT 02/01 ${qnh}`))).toBe(valid);
+  }
 });

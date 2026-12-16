@@ -45,6 +45,15 @@ test('takeoff required inputs distinguish calm wind and zero temperature from mi
   }
 });
 
+test('QNH accepts the inclusive 900–1100 hPa range', catalog(
+  'QNH at and immediately outside both bounds, plus blank and non-numeric values.',
+  '900 and 1100 are accepted; values outside the range and missing values are rejected.',
+  'Apply the agreed QNH input limits.'), async () => {
+  const { isValidQnh } = await import('../../js/performance-inputs.js');
+  for (const value of ['900', '1013', '1100', 900, 1100]) expect(isValidQnh(value)).toBe(true);
+  for (const value of ['', ' ', '899.99', '1100.01', '0', '-1', 'NaN']) expect(isValidQnh(value)).toBe(false);
+});
+
 test('runway wind components use direction and reject invalid inputs', catalog(
   'Runway heading 090 with headwind, tailwind, crosswind, calm and invalid wind inputs.',
   'Components match independent cardinal-direction examples; invalid values yield unknown components.',

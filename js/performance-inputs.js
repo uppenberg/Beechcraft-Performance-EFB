@@ -4,6 +4,13 @@ export function isValidWindDirection(value) {
   return value.trim() !== '' && Number.isFinite(degrees) && degrees >= 0 && degrees <= 360;
 }
 
+/** @param {string | number} value */
+export function isValidQnh(value) {
+  if (String(value).trim() === '') return false;
+  const pressure = Number(value);
+  return Number.isFinite(pressure) && pressure >= 900 && pressure <= 1100;
+}
+
 /** @param {{windDir: string, windSpeed: string}} inputs */
 function hasValidWind(inputs) {
   return isValidWindDirection(inputs.windDir) && inputs.windSpeed.trim() !== '' &&
@@ -27,7 +34,7 @@ export function getPerformanceInputIssue(inputs) {
     return 'Enter wind speed in knots.';
   }
   if (inputs.oat.trim() === '' || !Number.isFinite(Number(inputs.oat))) return 'Enter a valid OAT.';
-  if (!Number.isFinite(Number(inputs.qnh)) || Number(inputs.qnh) <= 0) return 'Enter a valid QNH.';
+  if (!isValidQnh(inputs.qnh)) return 'Enter a valid QNH (900–1100 hPa).';
   if (!Number.isFinite(Number(inputs.mass)) || Number(inputs.mass) <= 0) return 'Enter a valid aircraft mass.';
   if (inputs.flaps === '') return 'Select a flap setting.';
   if (inputs.antiIce === '') return 'Select an anti-ice setting.';

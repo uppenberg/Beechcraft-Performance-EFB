@@ -1,7 +1,7 @@
 import { AIRCRAFT_MODELS, AIRCRAFT_TYPE_BY_REGISTRATION, AIRPORT_LOOKUP_CELLS_BY_PAGE, AppState, CELL_MAPPING, TAKEOFF_RESULT_COLUMN_BY_FLAPS } from './app-state.js';
 import { airportCellValue, evaluateC56xTakeoffRunwayAvailability, getAirportLookupCellValue, getAirportRows, getC56xEngineOutClimbPath, getLandingAirportRecord, getRunwayHeading, getRunwayRows, getSelectedAirportRecord, handleAirportIcaoKeydown, persistAirportSelection, refreshRunwaySuggestionSelection, showAirportIcaoSuggestions, switchTab, syncAirportControls, updateCustomAirportData } from './airport-ui.js';
 import { addDispatchDateTime, addDispatchTriptime, createDispatchCalculationState, deleteDispatchPreset, latestTafReport, normalizeDispatchPreset, parseTafAtTime, readDispatchPresets, resolveDispatchForecastTime, resolveDispatchPresetTimes, saveDispatchPreset, updateDispatchCalculations, validateDispatchPreset } from './dispatch-core.js';
-import { getRunwayWindComponents, hasRequiredTakeoffInputs } from './performance-inputs.js';
+import { getRunwayWindComponents, hasRequiredTakeoffInputs, isValidQnh } from './performance-inputs.js';
 import { finiteNumber, windLimitStatus } from './performance-limits.js';
 import { MetarWeather, getWindMetadata, hasCompleteMetarWeather, setWindMetadata, setLandingTafSource } from './metar-weather.js';
 import { fetchMetarForIcao, setMetarWeatherStatus, setTransferredMetar } from './results-ui.js';
@@ -108,7 +108,7 @@ function renderCard(name, index, model, time, date) {
       <label>Wind Direction <input data-field="windDir" type="number" min="0" max="360" readonly></label>
       <label>Wind Spd <input data-field="windSpeed" type="number" min="0" readonly></label>
       <label>OAT °C <input data-field="oat" type="number" readonly></label>
-      <label>QNH <input data-field="qnh" type="number" min="1" readonly></label>
+      <label>QNH <input data-field="qnh" type="number" min="900" max="1100" readonly></label>
       </div>
     </details>
     <label><span class="dispatch-label-stack"><span class="dispatch-field-label">${departure ? 'Take-off' : 'Landing'} mass (lb)<span data-mass-error class="dispatch-input-warning" role="img" hidden>!</span></span>${!departure ? '<small data-mass-status class="dispatch-calculated-badge" role="status" aria-live="polite" title="Calculated from take-off mass and ETD/ETA." hidden>Calculated</small>' : ''}</span><span class="dispatch-field-control"><input data-field="mass" type="number" min="${range.min}" max="${range.max}" step="1" value="${range.default}"></span></label>
@@ -950,7 +950,7 @@ async function update(automatic = false, forceRefreshIcao = '') {
               ...(Number.isFinite(parsed.values.qnh) ? { qnh: String(parsed.values.qnh) } : {}) };
             throw error;
           }
-          if (!Number.isFinite(parsed.values.oat) || !Number.isFinite(parsed.values.qnh) || parsed.values.qnh <= 0) {
+          if (!Number.isFinite(parsed.values.oat) || !isValidQnh(parsed.values.qnh)) {
             throw new Error('METAR temperature or QNH unavailable. Enter weather manually.');
           }
           const wind = forecast.winds[0];
@@ -1473,7 +1473,7 @@ export function evaluateDispatchWorkbook(workbook, location, airport) {
   for (const [field, label] of [['oat', 'OAT'], ['qnh', 'QNH'], ['windDir', 'wind direction'], ['windSpeed', 'wind speed']]) {
     if (!inputs[field]?.trim() || !Number.isFinite(Number(inputs[field]))) missingInputs.push(`Enter ${label}`);
   }
-  if (inputs.qnh?.trim() && Number.isFinite(Number(inputs.qnh)) && Number(inputs.qnh) <= 0) missingInputs.push('Enter a valid QNH');
+  if (inputs.qnh?.trim() && !isValidQnh(inputs.qnh)) missingInputs.push('Enter a valid QNH (900–1100 hPa)');
   if (departure && !hasRequiredTakeoffInputs(inputs)) missingInputs.push('Complete required take-off setup');
   if (missingInputs.length) return missing([...new Set(missingInputs)].join('; '));
   const { headwindKnots, crosswindKnots } = getRunwayWindComponents(inputs, getRunwayHeading(airport));
@@ -1574,7 +1574,7 @@ export function evaluateDispatchC56x(location, airport) {
   for (const [field, label] of [['oat', 'OAT'], ['qnh', 'QNH'], ['windDir', 'wind direction'], ['windSpeed', 'wind speed']]) {
     if (!inputs[field]?.trim() || !Number.isFinite(Number(inputs[field]))) missingInputs.push(`Enter ${label}`);
   }
-  if (inputs.qnh?.trim() && Number.isFinite(Number(inputs.qnh)) && Number(inputs.qnh) <= 0) missingInputs.push('Enter a valid QNH');
+  if (inputs.qnh?.trim() && !isValidQnh(inputs.qnh)) missingInputs.push('Enter a valid QNH (900–1100 hPa)');
   if (location.kind === 'departure' && !hasRequiredTakeoffInputs(inputs)) missingInputs.push('Complete required take-off setup');
   if (missingInputs.length) return fail([...new Set(missingInputs)].join('; '));
   const heading = getRunwayHeading(airport);

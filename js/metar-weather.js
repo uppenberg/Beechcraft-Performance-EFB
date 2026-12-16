@@ -1,3 +1,5 @@
+import { isValidQnh } from './performance-inputs.js';
+
 const METAR_WEATHER = (() => {
   'use strict';
 
@@ -84,7 +86,7 @@ export function hasCompleteMetarWeather(parsed) {
   const values = parsed?.values || {};
   return parsed?.windUnit === 'KT' &&
     ['windDir', 'windSpeed', 'oat', 'qnh'].every((key) => Number.isFinite(values[key])) &&
-    values.windDir >= 0 && values.windDir <= 360 && values.windSpeed >= 0 && values.qnh > 0;
+    values.windDir >= 0 && values.windDir <= 360 && values.windSpeed >= 0 && isValidQnh(values.qnh);
 }
 
 // Wind metadata accompanies the displayed speed but is not itself a form input.
