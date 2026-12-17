@@ -145,6 +145,23 @@ export function configureTakeoffTechnique(registration) {
 // Workbook defaults and visible controls must agree before any results are rendered.
 // Weather comes from the workbook when it has a valid number; saved form inputs
 // are restored afterwards. The C56X engine does not use workbook cells.
+class WorkbookInputError extends Error {}
+
+function startupErrorMessage(error, stage) {
+  if (error instanceof WorkbookInputError) return `During workbook initialization: ${error.message}`;
+  if (error?.name === 'InvalidCustomAirportDataError') {
+    return 'Saved custom airport data is invalid. Check Settings → Custom Airport.';
+  }
+  if (error?.name === 'CustomAirportConflictError') {
+    return 'A custom airport ICAO already exists in the airport database. Check Settings → Custom Airport.';
+  }
+  if (error?.name === 'WorkbookDownloadError') {
+    return 'The aircraft workbook could not be downloaded. Check your connection or Settings → Offline use.';
+  }
+  if (stage === 'aircraft workbook') return 'The aircraft workbook could not be processed.';
+  return `An error occurred during ${stage}.`;
+}
+
 export function initializeWorkbookInputs(registration) {
   if (AIRCRAFT_REGISTRATIONS[registration]?.performanceEngine !== 'workbook' || !AppState.hfInstance) {
     throw new Error('A workbook must be loaded before synchronizing its inputs.');
@@ -155,17 +172,24 @@ export function initializeWorkbookInputs(registration) {
     const config = CELL_MAPPING[sheetType];
     for (const [controlName, field] of Object.entries(weatherFields)) {
       const control = document.getElementById(`${prefix}-${controlName}`);
-      if (!control) throw new Error(`Missing ${prefix} ${controlName} input.`);
+      if (!control) throw new WorkbookInputError(`Missing ${prefix} ${controlName} input.`);
       const value = getOutputVal(config.sheetName, config.inputs[field], false);
       control.value = typeof value === 'number' && Number.isFinite(value) ? String(value) : '';
     }
   }
 
   const inputs = readPerformanceInputs(document);
-  if (!inputs.takeoff.mass || !inputs.landing.mass || !inputs.takeoff.rwcc || !inputs.landing.rwcc ||
-      !inputs.takeoff.flaps || !inputs.takeoff.antiIce) {
-    throw new Error('A required workbook performance input is missing.');
-  }
+  const invalidMass = (value) => !value.trim() || !Number.isFinite(Number(value)) || Number(value) <= 0;
+  const invalidFields = [
+    [invalidMass(inputs.takeoff.mass), 'take-off mass'],
+    [invalidMass(inputs.landing.mass), 'landing mass'],
+    [!inputs.takeoff.rwcc, 'take-off RCC'],
+    [!inputs.landing.rwcc, 'landing RCC'],
+    [!inputs.takeoff.flaps, 'take-off flaps'],
+    [!inputs.takeoff.antiIce, 'take-off anti-ice'],
+    [AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190' && !inputs.takeoff.technique, 'take-off technique'],
+  ].filter(([invalid]) => invalid).map(([, label]) => label);
+  if (invalidFields.length) throw new WorkbookInputError(`Missing or invalid workbook inputs: ${invalidFields.join(', ')}.`);
   const takeoff = {
     mass: Number(inputs.takeoff.mass),
     rwcc: inputs.takeoff.rwcc,
@@ -173,7 +197,6 @@ export function initializeWorkbookInputs(registration) {
     antiIce: inputs.takeoff.antiIce,
   };
   if (AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190') {
-    if (!inputs.takeoff.technique) throw new Error('A take-off technique is required for B190.');
     takeoff.technique = inputs.takeoff.technique;
   }
   updateEngineCellValues('takeoff', takeoff);
@@ -408,11 +431,7 @@ export async function init({ onWorkbookReady } = {}) {
     const initStatus = document.getElementById('initialization-status');
     if (initStatus) initStatus.textContent = 'The performance calculator could not start.';
     try { setupSettingsMenu(); } catch (settingsError) { console.error('Could not initialize settings:', settingsError); }
-    const message = error?.name === 'WorkbookDownloadError'
-      ? 'The aircraft workbook could not be downloaded. Check your connection or Settings → Offline use.'
-      : stage === 'aircraft workbook'
-        ? 'The aircraft workbook could not be processed.'
-        : `An error occurred during ${stage}.`;
+    const message = startupErrorMessage(error, stage);
     const version = document.getElementById('app-version')?.textContent || 'unknown';
     const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type || 'unknown';
     showAirportSelectionError(

@@ -110,6 +110,53 @@ test('Dispatch remains the default if the saved tab disappears during startup', 
   await expect(page.locator('#page-dispatch')).toBeVisible();
 });
 
+test('startup identifies missing workbook inputs without exposing their values', catalog(
+  'Remove multiple required input controls while the workbook loads.',
+  'The error names each affected field and includes startup context without offline advice.',
+  'Diagnose the missing input scenario reported in issue 54.'
+), async ({ page }) => {
+  let release;
+  let started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requested = new Promise(resolve => { started = resolve; });
+  await page.route('**/data/se-ltl.xlsx', async route => { started(); await gate; await route.continue(); });
+  const loading = page.goto('/');
+  await requested;
+  await page.evaluate(() => {
+    for (const id of ['to-mass', 'ldg-mass', 'to-rwcc', 'ldg-rwcc', 'to-flaps', 'to-anti-ice']) {
+      document.getElementById(id).remove();
+    }
+  });
+  release();
+  await loading;
+  const error = page.locator('#airport-selection-error');
+  for (const field of ['take-off mass', 'landing mass', 'take-off RCC', 'landing RCC', 'take-off flaps', 'take-off anti-ice']) {
+    await expect(error).toContainText(field);
+  }
+  await expect(error).toContainText('workbook initialization');
+  await expect(error).toContainText('Version: v');
+  await expect(error).toContainText('start type: navigate');
+  await expect(error).not.toContainText('Offline use');
+  await expect(page.locator('main')).toBeHidden();
+});
+
+test('startup reports invalid saved custom airport data', catalog(
+  'Enable custom airports with malformed saved data.',
+  'The startup error identifies custom airport data and points to its settings.',
+  'Preserve an actionable cause when airport data cannot be loaded.'
+), async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('custom_airport_enabled', 'true');
+    localStorage.setItem('custom_airports', 'private-test-sentinel');
+  });
+  await page.goto('/');
+  const error = page.locator('#airport-selection-error');
+  await expect(error).toContainText('Saved custom airport data is invalid');
+  await expect(error).toContainText('Settings → Custom Airport');
+  await expect(error).not.toContainText('private-test-sentinel');
+  await expect(error).not.toContainText('Offline use');
+});
+
 test('startup identifies airport data errors without claiming a download failure', catalog(
   'The airport database loads with an invalid format.',
   'Startup reports the airport data stage without suggesting offline repair.',

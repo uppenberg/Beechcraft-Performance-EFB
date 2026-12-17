@@ -176,7 +176,9 @@ export async function loadAirportDatabase() {
     .map((airport) => airport.ICAO)
     .filter((icao) => databaseIcaos.has(icao)))];
   if (conflictingIcaos.length) {
-    throw new Error(`Custom airport ICAO already exists in the airport database: ${conflictingIcaos.join(', ')}.`);
+    const error = new Error(`Custom airport ICAO already exists in the airport database: ${conflictingIcaos.join(', ')}.`);
+    error.name = 'CustomAirportConflictError';
+    throw error;
   }
   return [...databaseAirports, ...customAirports];
 }
