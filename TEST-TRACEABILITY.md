@@ -135,6 +135,9 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 1. Start, flygplansval och indata
 
 **INIT-DIAGNOSTICS-54 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis verifierad i båda CI-projekten.
+  De injicerade startfelen och kontextfälten testas; faktisk läsbarhet och
+  återhämtning på installerad fysisk iPad är inte verifierad.
 - **Krav och risk:** Issue #54. Identifiera berörda fält och startkontext utan
   onödiga operativa uppgifter; skilj nedladdningsfel från felaktigt datainnehåll.
 - **Testkoppling:** [Riktade starttester](tests/initialization-and-limits.spec.js)
@@ -144,6 +147,9 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
   fysisk iPad återstår för användaren att kontrollera.
 
 **INIT-TAB-27 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis verifierad i båda CI-projekten för
+  testade flikar och fallbackfall. Installerad app och alla möjliga sekvenser på
+  fysisk iPad omfattas inte av automatiseringen.
 - **Krav och risk:** Issue #27. Senast använd flik återställs; Dispatch används
   när giltigt sparat flikval saknas, även med låst Dispatch och vid flygplansbyte.
 - **Testkoppling:** [Starttester](tests/initialization-and-limits.spec.js),
@@ -151,6 +157,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Status:** Delvis verifierad i Chromium; installerad app på fysisk iPad återstår.
 
 **INIT-01 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för det fördröjda SE-LTL-fallet
+  i båda CI-projekten; andra laddningsfel omfattas av separata fall.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för SE-LTL. Aktuellt
   [fördröjningsfall](tests/initialization-and-limits.spec.js) kontrollerar dold main,
@@ -161,6 +169,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **INIT-02 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom starttestets kontrollurval
+  för sex registreringar i båda CI-projekten, inte alla konfigurationsfält.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom testets urval. Aktuella
   [startassertions](tests/initialization-and-limits.spec.js) kontrollerar sex
@@ -172,6 +182,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **INIT-03 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Det testade typbytet och avbryt/
+  bekräfta passerade i CI; en fullständig matris av omvända byten saknas.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Testet kontrollerar BE20→B190→C56X,
   avbryt och bekräfta samt utvalda typkontroller; omvänd/full bytesmatris saknas.
@@ -181,6 +193,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **INIT-04 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom de testade fallen för
+  okänd respektive tillfälligt tom registrering i båda CI-projekten.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom urvalet. Aktuella UI-/REG-
   assertions kontrollerar fel för okänd registrering, bibehållen app och återställning
@@ -191,6 +205,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **INIT-05 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Sparad massa/RCC jämförs med UI
+  och tillämplig motor för en registrering per familj; alla sparade fält ingår inte.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Aktuellt
   [återställningsfall](tests/initialization-and-limits.spec.js) jämför massa och RCC
@@ -202,6 +218,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I/E
 
 **INIT-06 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för injicerad korrupt SE-LTL-
+  workbook och omladdning i båda CI-projekten, inte alla tänkbara filfel.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för injicerad korrupt SE-LTL-fil:
   [stresstestet](tests/stress.spec.js) kontrollerar dolt main, initieringsfel och
@@ -212,6 +230,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **INIT-07 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Startvärden och utvalda typgränser
+  kontrolleras; en fullständig fas- och typmatris för min/max/steg återstår.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Start och utvalda mass-/flapvärden
   provas för tre familjer; systematiska exakta min/max/steg för varje fas saknas.
@@ -221,6 +241,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **INIT-08 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Tomt/noll och ogiltig vind testas
+  i angivna urval; alla fält och flygplansfamiljer ingår inte i felmatrisen.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Negativ vind provas i båda faser med
   kontroll av workbookceller; direkta tester skiljer tomt, noll och ogiltiga värden.
@@ -231,6 +253,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **INIT-09 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Stresstestet kontrollerar respons,
+  återställt vindvärde och page errors, men inte ett nytt beräknat resultat.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Stresstestet återställer giltig vind
   och kontrollerar synliga flikar/inga page errors men inte nytt beräknat resultat.
@@ -243,6 +267,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 2. Beräkningar, enheter och gränsbeslut
 
 **CALC-01 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom direkt testat urval av
+  felvärden, noll och numerisk sträng; CI:s Node-svit passerade.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom angivet urval. Den aktuella
   [assertionen](tests/node/performance-limits.spec.js) kontrollerar alla uppräknade
@@ -253,6 +279,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U
 
 **CALC-02 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för under/vid/över gräns och
+  utvalda saknade värden i direkt Node-test; CI passerade.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom angivet urval. Aktuella
   [direkta assertions](tests/node/performance-limits.spec.js) kontrollerar 99,99,
@@ -263,6 +291,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U + I
 
 **CALC-03 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Precisionsfallen passerade i båda
+  browserprojekten; alla workbook-/utdatavarianter är inte verifierade.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Aktuella
   [precisionsfall](tests/initialization-and-limits.spec.js) kontrollerar underliggande
@@ -274,6 +304,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **CALC-04 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom direkt testad vindtabell
+  inklusive gränser och prioritet; CI:s Node-svit passerade.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom angivet urval. Aktuell
   [vindsanningstabell](tests/node/performance-limits.spec.js) omfattar de angivna
@@ -284,6 +316,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U + I
 
 **CALC-05 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Utvalda oberoende vindkomponent-
+  exempel och källpunkter finns; ett samlat facit för alla enheter saknas.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Parser-, vindkomponent- och AFM-fall
   kontrollerar utvalda enheter och riktningar; samlat oberoende facit för alla angivna
@@ -294,6 +328,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **CALC-06 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Ett INDEX-exempel kontrollerar
+  omräkning; en komplett formelsyntaxmatris saknas. Se även issue #47.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. UI-01 och ett INDEX-fall kontrollerar
   utvalda formler och fallback; nästlade uttryck, tom cache och felreferenser saknar
@@ -304,6 +340,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U + I
 
 **CALC-07 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för testade ändringsriktningar
+  och finita resultat; det är inte ett oberoende numeriskt facit för alla fall.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för testets samband. Aktuella
   [workbookfall](tests/browser-flows.spec.js) jämför lätt/tung, mot-/medvind och
@@ -314,6 +352,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **CALC-08 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. B190-testet kontrollerar standard
+  och återställd teknik i UI/motor; oberoende distansfacit för båda saknas.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. B190-testet kontrollerar Rolling-default
   och återställd Static i UI/workbook; oberoende TOR/TOD/ASD-facit för båda saknas.
@@ -323,6 +363,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **CALC-09 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för de fyra fasta workbookfallen
+  och angivna slututdata, inklusive landningsdistanser, i båda browserprojekten.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för fyra fasta workbookfall.
   [Assertions](tests/engine-regression.spec.js) jämför sju start- och fem
@@ -334,6 +376,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I + regressionsreferens
 
 **CALC-10 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom frysta regressionsfall;
+  baslinjerna är förändringsdetektorer och inte självständiga AFM-facit.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för godkända fasta app- och
   motorbaslinjefall; de är förändringsdetektorer och inte oberoende flygkällefacit.
@@ -343,6 +387,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **CALC-11 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Utvalda ogiltiga C56X-indata och
+  saknad/återställd workbooktemperatur provas; hela UI-felmatrisen saknas.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. C56X-invalidfall och saknad/återställd
   temperatur i workbook-UI provas; inte varje fel, fas och flygplan i hela UI-kedjan.
@@ -352,6 +398,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U + I
 
 **CALC-12 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Utvalda checklist-/korttillstånd
+  provas; en separat fullständig sanningstabell har inte identifierats.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Browser- och korttester visar valda
   överskridanden och okänd data, inte isolerad sanningstabell för alla checkvillkor.
@@ -364,6 +412,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 3. C56X prestanda och maxmassa
 
 **C56-01 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för rutnätets interna samband;
+  positiva distanser och faktorprodukter är inte oberoende facit för varje fall.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för interna samband i aktuellt
   [rutnät](tests/calculations.spec.js): 1 296 fall, positiva distanser och faktorprodukt.
@@ -374,6 +424,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **C56-02 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Motorns faktorkvot provas; separat
+  UI-resultat och källans tillämplighet på varje konfiguration återstår.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. [Rutnät och kvottest](tests/calculations.spec.js)
   kontrollerar 1,15 i beräkningen; separat UI-resultat och oberoende tillämplighet
@@ -384,6 +436,10 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **C56-03 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. [Scenariobatteriet](tests/afm-performance-battery.spec.js)
+  jämför separata AVAILABLE- och INOP-fall med frysta motorutdata. Det är
+  regressionsbevis, men saknar en direkt likhetsassertion och ett oberoende facit
+  för startdistansens reverserkrav.
 - **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Riktat test saknas. Aktuellt startfältlängdsrutnät
   håller reverserstatus konstant; det jämför inte AVAILABLE mot INOP.
@@ -393,6 +449,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **C56-04 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Syntetiska slope-steg och V1 ≤ VR
+  provas; ett fullständigt oberoende fartfacit ingår inte.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. [Aktuella tester](tests/calculations.spec.js)
   kontrollerar diskreta slope-steg, SHADED och V1-begränsning till VR; de använder
@@ -403,6 +461,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **C56-05 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Pathklassning provas i UI-test;
+  oberoende facit för de specifika turning-korrektionerna har inte identifierats.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. UI-testet verifierar benämning av
   climb path, inte självständigt de angivna vikt- och gradientkorrektionerna.
@@ -412,6 +472,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U + I
 
 **C56-06 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Saknad riktad fullständig pass/fail/
+  unknown-matris kvarstår; allmänna flöden är inte ett separat gränsfacit.
 - **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Riktad fullständig pass/fail/unknown-matris
   saknas fortfarande; generella flöden är inte ett separat facit för wet-mass-gränsen.
@@ -421,6 +483,9 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **C56-07 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom samma 12-punktsurval;
+  [AFM-testet](tests/afm-landing.spec.js) passerade i Chromium och iPad-mini/WebKit.
+  Två punkter jämför även avlästa formulärvärden, motorindata och visade resultat.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom 12-punktsurvalet mot den
   [källverifierade fixturen](tests/references/c56x-afm-figure-4-44.json); två fall
@@ -432,6 +497,9 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I/E + referensgranskning
 
 **C56-08 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för de 80 lagrade cellerna genom
+  [landningstestet](tests/calculations.spec.js) i båda CI-projekten. Det är inte
+  en verifiering av tillåten landningsmassa vid 20 000 lb.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för 80 celler vid 0 ft och
   20 000 lb. [Assertionen](tests/calculations.spec.js) jämför exakt med den lagrade
@@ -442,6 +510,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **C56-09 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för 864 testade interna
+  faktorprodukter och finita farter; det är inte ett facit för varje fall.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för interna samband i aktuellt
   [864-fallsrutnät](tests/calculations.spec.js), inklusive faktorprodukt och finita
@@ -452,6 +522,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **C56-10 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. INOP jämförs med AVAILABLE i ett
+  RCC 4-fall; den fullständiga faktortabellen är inte självständigt verifierad här.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. [Aktuellt test](tests/calculations.spec.js)
   jämför INOP och AVAILABLE för RCC 4; det verifierar inte samtliga faktorer mot en
@@ -462,6 +534,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U
 
 **C56-11 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Utvalda samband och ogiltiga värden
+  provas; oberoende interpolationsfacit för hela domänen saknas.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. [Aktuella tester](tests/calculations.spec.js)
   täcker lutnings-/vind-/massamband och ogiltiga värden; de ger inte ett fullständigt
@@ -472,6 +546,9 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U
 
 **C56-12 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Källanknutna fall provar Figure
+  4-43 som begränsning, lika gränser och lägsta diagramvärden; saknad tabell och
+  hela ON/OFF-matrisen ingår inte i detta urval.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. [Källanknutna assertions](tests/node/c56x-afm-data-calculations.spec.js)
   kontrollerar Figure 4-43 som begränsning, lika värden och nedre diagramgränser;
@@ -482,6 +559,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **C56-13 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Climb-resultat visas i allmänna
+  flöden; en separat under/vid/över/null-matris har inte identifierats.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Allmänna flöden visar climb-resultat;
   ett riktat separat under/exakt/över/null-rutnät för båda gradienterna saknas.
@@ -491,6 +570,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **C56-14 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Saknat riktat oberoende sökfacit kvarstår;
+  regressionsutdata ensamma fastställer inte högsta passerande 50-lb-steg.
 - **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Riktat oberoende facit för maxmassökningens
   högsta passerande 50-lb-steg och nästa fallerande steg saknas för alla tre motorer.
@@ -500,6 +581,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **C56-15 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. QNH-rensning och återställning av
+  visad maxmassa/marginal provas; ingen-tillåten-massa och alla felvägar återstår.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Återhämtning efter saknat QNH provas;
   ingen-tillåten-massa, felvägar och workbookåterställning för maxmassökningen återstår.
@@ -509,6 +592,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **C56-16 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Riktad samtidighetsassertion för senaste
+  maxmass-setup har inte identifierats i genomgånget testurval.
 - **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Riktad samtidighetsassertion för maxmasskortets
   senaste setup har inte identifierats.
@@ -518,6 +603,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I/E
 
 **C56-17 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Olöst. En kvalificerad källa och bedömning
+  av varningsgräns och instruktionens formulering krävs; ingen siffra godkänns här.
 - **Granskning 2026-12-08, b03f569:** Olöst. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Olöst. Oberoende krav/källa för varningsgränsen
   är inte fastställt; kodens numeriska värde godkänns inte enbart genom regression.
@@ -530,6 +617,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 4. Flygplatser, banor och datakvalitet
 
 **APT-01 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Tangentbordsval och okänt ICAO
+  provas för utvalt startflöde; alla rensningsvägar och båda faser saknas.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. [UI-assertions](tests/ui-feature-coverage.spec.js)
   kontrollerar tangentbordsval, banlista och rensad bana vid ZZZZ; alla rensningsvägar
@@ -540,6 +629,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **APT-02 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. EFHK 04L/WS väljs och posten
+  återläses; alla enskilda fält och landningsval verifieras inte separat.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Samma UI-test återläser EFHK 04L/WS
   och rätt intersectionpost; enskilda distanser, höjd, slope och landningsval saknar
@@ -550,6 +641,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I/E
 
 **APT-03 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Datakontraktet kontrollerar LDA
+  eller tre startdistanser; en fullständig fasspecifik filtermatris saknas.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Datatestet kräver LDA eller alla tre
   TO-distanser och numeriskt format; en fullständig fasspecifik UI-filtermatris saknas.
@@ -559,6 +652,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **APT-04 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Utvalda ofullständiga/korta banor
+  och val av förslag provas; varje avslagsorsak är inte isolerad.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. UI-assertions testar ofullständig/kort
   bana, dolt förslag och valbar bana; varje avslagsorsak och knappspärr är inte isolerad.
@@ -568,6 +663,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I/E
 
 **APT-05 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Serialiserade workbookceller är
+  oförändrade efter två normala kontroller; injicerat undantag saknas i urvalet.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. [Testet](tests/browser-flows.spec.js)
   jämför serialiserade workbookceller före/efter normal kortbanekontroll; undantag
@@ -578,6 +675,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **APT-06 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. OEI-varning visas/rensas för tre
+  familjer i utvalda fall; exakt full routingtext har inte separat facit.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Aktuellt REG-test kontrollerar visning
   och rensning av OEI-varning för tre familjer; exakt full routingtext har inget facit.
@@ -587,6 +686,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I/E
 
 **APT-07 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Allmänna flöden väljer bana;
+  en isolerad assertion för endast ändrad höjd/slope/LDA har inte identifierats.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Befintliga fall väljer bana och använder
   synliga C56X-indata men isolerar inte omräkning vid endast ändrad höjd/slope/LDA.
@@ -596,6 +697,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **APT-08 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom strukturellt datatest;
+  detta fastställer inte flygplatsuppgifternas sakriktighet eller aktualitet.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom strukturellt urval. Aktuell
   [assertion](tests/node/airport-data-validation.spec.js) kontrollerar obligatoriska
@@ -607,6 +710,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** Kt
 
 **APT-09 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Riktat transformationstest på fixtures har
+  inte identifierats. `airports:check` passerade för den aktuella datafilen.
 - **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Riktat verktygstest saknas; `airports:check`
   passerade för aktuell fil men bevisar inte transformationernas säkerhet på fixtures.
@@ -616,6 +721,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/Kt
 
 **APT-10 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Riktat test för formatterarens idempotens,
+  BOM och felvägar har inte identifierats; aktuell kontroll ändrade ingen data.
 - **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Riktat automatiserat test av idempotens, BOM,
   trasig JSON och oförändrade övriga celler har inte identifierats.
@@ -625,6 +732,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** Kt
 
 **APT-11 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Manuell källaktualitet kvarstår hos
+  utvecklaren; strukturell kontroll passerade. Proveniens följs i issue #15.
 - **Granskning 2026-12-08, b03f569:** Manuell/återstår. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Sakriktighet/källaktualitet kvarstår hos
   utvecklaren; strukturell kontroll passerade och inga ändringar i airport-datan finns
@@ -636,6 +745,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** Manuell datagranskning
 
 **APT-12 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom asset-/import- och
+  checkoutattributtesternas urval; innehållshash är inte en releasegrind.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom angivet urval. Aktuella
   [asset- och importassertions](tests/node/source-integrity.spec.js) verifierar
@@ -650,6 +761,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 5. Egna flygplatser och sparade data
 
 **SAVE-01 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Blandning och källbyte provas i
+  utvalda flöden; alla faser och kombinationer av märkning/växling ingår inte.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Custom och databas blandas med märkning
   i ett stabbat Dispatch-fall; aktivering/avaktivering är inte genomgången för alla faser.
@@ -659,6 +772,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **SAVE-02 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom testat CRUD-urval;
+  ytterligare felhantering provas separat i custom-airport-regressionerna.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom CRUD-urvalet. Aktuella
   [browser- och UI-fall](tests/ui-feature-coverage.spec.js) kontrollerar validering,
@@ -669,6 +784,9 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **SAVE-03 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. De tidigare fältfallen kompletteras
+  av [legacy-markup i Dispatch](tests/custom-airport-issues.spec.js), som kontrollerar
+  att markup behandlas som text. Alla numeriska fältgränser är inte verifierade.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. UI-testet provar ICAO, negativ TORA,
   heading 361 och lagrad Turning; alla fältgränser och markuptext saknas.
@@ -678,6 +796,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **SAVE-04 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Representativa fasvärden per familj
+  och flikåterställning provas; fullständig korsmatris av typbyten saknas.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Assertions återläser representativa
   TO/LDG-värden för tre familjer; systematisk fas-/typbytesmatris återstår.
@@ -687,6 +807,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **SAVE-05 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Trasig sparad data och utvalda
+  custom-airport-fel provas; alla gamla eller delvis giltiga scheman är inte täckta.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Stresstestet återladdar trasig JSON och
   kontrollerar att nya indata accepteras; äldre/delvis giltiga scheman är inte uttömda.
@@ -696,6 +818,10 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I/E
 
 **SAVE-06 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. [Custom-airport-tester](tests/custom-airport-issues.spec.js)
+  injicerar lagringsfel vid läsning och skrivning, kontrollerar bevarade indata och
+  återhämtning. Generella lagringsfel vid start och flygsidornas fulla felmatris
+  är inte verifierade av dessa fall.
 - **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Dispatch har stubbade lagringsfelsfall,
   men övergripande localStorage-quota-/åtkomstfel och nystart för flygsidorna saknas.
@@ -705,6 +831,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I/Enhet
 
 **SAVE-07 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Riktat kombinationsfall med custombanor,
+  båda faser och releasebyte har inte identifierats; reload och release provas separat.
 - **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Riktat kombinationsfall med sparade custombanor,
   båda faserna och en ny release saknas; vanliga reload- och releasefall är separata.
@@ -714,6 +842,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E/Enhet
 
 **SAVE-08 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Riktad nätverksassertion för lokala
+  beräknings-/customvärden har inte identifierats; blockerade gränser bevisar inte den.
 - **Granskning 2026-12-08, b03f569:** Riktat test saknas. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Riktad nätverksassertion för att lokala
   beräknings- och customvärden inte skickas externt saknas; vissa externa gränser stubbas.
@@ -743,6 +873,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 6. METAR och banförslag
 
 **METAR-01 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för testade parser- och
+  normaliseringsexempel; det är inte en fullständig METAR-syntaxverifiering.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för utvalda rapporter. Aktuella
   [assertions](tests/metar.spec.js) kontrollerar ifyllda KT-fält i båda faser,
@@ -753,6 +885,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U + I
 
 **METAR-02 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom testat urval av giltig,
+  ogiltig och ofullständig observation samt bevarade fält.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom testat urval. Aktuella
   [MPS-assertions](tests/metar.spec.js) kontrollerar normalisering i parsern,
@@ -763,6 +897,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U + I
 
 **METAR-03 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. VRB/gust och utvalda UI-övergångar
+  provas; alla möjliga fallback-/källkombinationer är inte uttömda.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. [VRB-regressionerna](tests/metar.spec.js)
   kontrollerar nu båda faser, tre familjer, banbyte, vindby och återladdning för
@@ -776,6 +912,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **METAR-04 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för fryst klocka, stationsfel,
+  ogiltig tid samt 10/60/61 minuters observationer i testat urval.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom fryst-klocka-urvalet.
   [Assertionerna](tests/metar.spec.js) kontrollerar rätt/fel station, 10/60/61 min
@@ -786,6 +924,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **METAR-05 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Minutgränser provas; samtliga
+  sekund- och kalendergränser är inte verifierade.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Aktuella assertions täcker 10, 60 och
   61 minuter, men inte de separata sekund- och kalendergränserna i detta scenario.
@@ -795,6 +935,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **METAR-06 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Utvalda ålders-/färgtillstånd
+  provas; alla exakta gränser och återställningsvägar ingår inte.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. REG-assertions provar 34/36/61 minuter
   och schemalagda färgbyten; varje exakt observationsåldersgräns och restoreväg saknas.
@@ -804,6 +946,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **METAR-07 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Validering och bevarande av
+  tidigare väder testas i utvalda felvägar, inte alla käll-/fältkombinationer.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Aktuella [tester](tests/metar.spec.js)
   avvisar ofullständig väderdata och bevarar tidigare fält i båda faser; ogiltig
@@ -815,6 +959,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I/E
 
 **METAR-08 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Ett fördröjt svar från tidigare
+  flygplats avvisas; alla samtidighetsordningar är inte testade.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Fördröjt ESSA-svar får inte ersätta
   ESMS i [stresstestet](tests/stress.spec.js); omvänd ordning för samma station saknas.
@@ -824,6 +970,9 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **METAR-09 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Källprioritet och fallback testas
+  med styrda svar; ett live ESGG-METAR hämtades manuellt. Inte alla tjänstefel
+  eller framtida tillgänglighet är verifierade.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587 plus testbeskrivningsändring:** Delvis.
   MET Norway och Netlify används i aktuell kod; Worker-reservkällan är borttagen.
@@ -835,6 +984,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I/E
 
 **METAR-10 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Utvalda VRB-, lugn- och sidvindsfall
+  provas; alla likvärdiga/nästan likvärdiga banfall är inte uttömda.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. [Testet](tests/metar.spec.js)
   kontrollerar VRB, calm, ren sidvind och reciprok bana; ett separat nästan-lika-fall
@@ -845,6 +996,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **METAR-11 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Förslag väljs i båda faser;
+  separat assertion för varje uteblivet självbyte har inte identifierats.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. UI-testet klickar förslag i båda faser
   och återläser bana/intersection; separat assertion för frånvaro av automatiskt byte
@@ -855,6 +1008,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **METAR-12 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Olöst käll-/kravfråga, tidigare accepterad
+  för merge och spårad i issue #17; ny numerisk vindreferens antas inte här.
 - **Granskning 2026-12-08, b03f569:** Olöst. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Olöst och tidigare accepterat för merge;
   [issue #17](https://github.com/uppenberg/Beechcraft-Performance-EFB/issues/17)
@@ -868,6 +1023,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 7. Resultatpresentation och användbarhet
 
 **UIREQ-01 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Utvalda okända och överskridna
+  korttillstånd provas; alla indata och motortyper är inte genomgångna.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Okänt resultat visas nu som
   `Not calculated`, inte det historiska `Awaiting performance`. Riktade tester täcker
@@ -878,6 +1035,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I/E
 
 **UIREQ-02 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Ett avrundat climb-gränsfall
+  provas; fullständig under/vid/över/null-matris saknas.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. UI-testet kontrollerar 2,04 mot 2,06
   och röd gräns; fullständig under/exakt/över/null-matris saknas.
@@ -887,6 +1046,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **UIREQ-03 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Nödretur och helbanans LDA provas
+  för tre familjer; oberoende facit för varje cell och kombination återstår.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Nödreturtesterna kontrollerar vald
   fullbanas LDA, varningar och invalidering för tre familjer; oberoende facit för varje
@@ -897,6 +1058,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **UIREQ-04 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. UI provar över/under två gränser;
+  exakt gräns är inte del av detta UI-urval. C56X-motorgränsen provas separat.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Aktuellt test kontrollerar B190/C56X
   över respektive under gränsen; exakt gräns är inte del av UI-testets assertions.
@@ -906,6 +1069,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I
 
 **UIREQ-05 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Utvalda markörtillstånd och sex
+  emulerade bilder granskades; fullständig geometri-/gränsmatris saknas.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Aktuella assertions provar UP/DOWN-vald
   markör och C56X-markör; sex CI-bilder granskades visuellt i iPad-emulering, men full
@@ -916,6 +1081,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** I + visuell review
 
 **UIREQ-06 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för testad settings-/guide-
+  navigation, Escape och deklarerade UI-actions; inte varje möjlig dialogsekvens.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom UI-urvalet. Aktuellt test
   provar settings, Escape/fokus, guideavsnitts existens, navigation och uppdaterings-
@@ -926,6 +1093,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** Kt/E
 
 **UIREQ-07 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. URI-attributet kontrolleras;
+  faktisk överlämning till ForeFlight på fysisk iPad är inte provad.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. UI-assertionen verifierar URI-attributet;
   faktisk öppning av ForeFlight på fysisk iPad är inte provad.
@@ -935,6 +1104,10 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E/Enhet
 
 **UIREQ-08 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom emuleringsurvalet. CI:s
+  iPad-mini/WebKit-projekt passerade de tre touch-, fokus- och layoutfallen.
+  Sex bilder från föregående HEAD med identisk appkod granskades; select-shim
+  och skillnader mot fysisk iPad kvarstår.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad i emulering. Tre WebKit-fall provar
   744 × 1133, touchhändelser, fokus, återläst ICAO och horisontella gränser. Sex
@@ -945,6 +1118,10 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **UIREQ-09 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. [UI-kontraktstesterna](tests/ui-contract.spec.js)
+  kontrollerar tillgängliga namn för väderfält samt setup-, bana- och masskontroller
+  för utvalda registreringar i båda faserna. Det ersätter inte kontroll av native
+  tangentbord, VoiceOver och dialogfokus på fysisk iPad.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587 plus teständring:** Delvis. Tidigare saknade
   [kontrollnamnstestet](tests/ui-contract.spec.js) C56X trots beskrivningen; SE-RIJ
@@ -956,6 +1133,11 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** Enhet
 
 **UIREQ-10 / P2**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Guiden och nästa-leg-dialogen
+  granskades. Offline-avsnittet säger att alternates kräver TAF trots att guiden
+  och UI också medger Manual; två massavsnitt hänvisar till en sliderinställning
+  som inte identifierats. Varje operativt påstående är inte källreviderat.
+  Tidigare användarbeslut och öppen vindreferens gäller fortsatt.
 - **Användarbeslut efter granskningen:** Alternate 1 krävs, Alternate 2 är valfri;
   VRB och gust ska beskriva kodens beteende. Guiden har uppdaterats. Användaren
   bekräftar att avisningsfaktorn gäller C56X och finns i AFM; ingen faktorändring.
@@ -974,6 +1156,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 ## 8. Offline, release och återhämtning
 
 **OFF-01 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom stubbad installation och
+  asset-/importkontroll i CI; fysisk lagringspersistens ingår inte.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom stubbad installationskontroll.
   PWA-testet kontrollerar ready-status och cacheantal; Node-testet kontrollerar att
@@ -984,6 +1168,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** Kt + E
 
 **OFF-02 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för injicerat workbookfel,
+  retry och omladdning i Chromium; andra nätverksfel är inte uttömda.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för injicerat workbookfel i Chromium:
   felstatus, retry, ny nedladdning och återstart utan initieringsfel kontrolleras.
@@ -993,6 +1179,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **OFF-03 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. C56X offline-reload och
+  återanslutning provas i Chromium, inte hela motor-/fas-/enhetsmatrisen.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. C56X startar i simulerat offline-läge
   och återansluter i Chromium; alla workbook-/fas-/customkombinationer och fysisk
@@ -1003,6 +1191,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E/Enhet
 
 **OFF-04 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom testserverns simulerade
+  releasebyte; verklig publiceringssekvens och framtida artefakt provas inte.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom testserverns releasebyte.
   Chromium-assertions kontrollerar väntande worker, tidigare skal, installation,
@@ -1013,6 +1203,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **OFF-05 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för två Chromium-flikar och ett
+  simulerat byte; inte alla iPadOS-livscykeltillstånd.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för två Chromium-flikar och ett
   simulerat releasebyte; andra iPadOS-livscykeltillstånd ingår inte.
@@ -1022,6 +1214,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **OFF-06 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för injicerat installationsfel
+  och tidigare snapshot efter offline-reload i Chromium.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för injicerad misslyckad worker-
   installation: tidigare version och synlig app kontrolleras efter offline-reload.
@@ -1031,6 +1225,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **OFF-07 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för testade reparations-,
+  versionsmismatch- och avbrottsfall; enskilda filers innehåll hashas inte.
 - **Granskning 2026-12-08, b03f569:** Olöst. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom testat urval. CI:s Chromiumfall
   kontrollerar matchande version, mismatch, versionsbyte under svar och återhämtning
@@ -1043,6 +1239,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** E
 
 **OFF-08 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom befintligt urval av
+  utvecklingsportar; ingen fysisk enhet ingår.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för portarna 5500, 4173 och 8080
   i aktuell REG-assertion; inte varje möjlig utvecklingsserverkonfiguration.
@@ -1052,6 +1250,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** U/I
 
 **OFF-09 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Fysisk installerad iPad-kontroll inte
+  utförd. Chromium-simulering och WebKit-emulering ersätter inte den kontrollen.
 - **Granskning 2026-12-08, b03f569:** Manuell/återstår. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Fysisk iPad-kontroll inte utförd. Chromium
   simulerar offline och service-worker-livscykel; frånvaron av enhet är inte ensam
@@ -1062,6 +1262,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 - **Föreslagen nivå:** Enhet
 
 **OFF-10 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Simulerat nedladdnings-,
+  versions- och cache-skrivfel provas; alla verkliga lagringsfel ingår inte.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Chromium provar misslyckad nedladdning,
   partiellt cache write-fel och återhämtning till ny release; alla quota-/eviction-
@@ -1077,6 +1279,8 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 Följande är en avgränsad granskning av aktuella tester och deras assertioner, inte en fullständig kravmatris eller oberoende prestandaverifiering. B/D/N/M använder samma definitioner som ovan; B gäller bara det uttryckligen angivna urvalet. Testernas namn finns i respektive fil och i Excel-katalogen.
 
 **DSP-01 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Ranking, manuellt banval och
+  felande kandidater provas; oberoende prestandafacit för varje bana saknas.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Direkta assertions jämför automatisk
   ranking med explicit bana/intersection, inklusive fel och lika resultat. Oberoende
@@ -1085,6 +1289,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Identifierad testtäckning och begränsning:** [Direkta Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js) och [banval](tests/node/dispatch-runway-selection.spec.js) testar ranking, felande kandidater och att vald hel bana inte ersätts av intersection. [Omladdningstestet](tests/dispatch-schedule.spec.js) kontrollerar att manuellt val av bana och intersection återställs efter att flygplatsdatabasen laddats. D: inte ett oberoende prestandafacit för varje flygplan och bana.
 
 **DSP-02 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Nollvind och flera prognosvindar/
+  byar provas med styrda kandidater; alla kombinationer är inte källverifierade.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Direkta assertions kräver sannolikt
   vindfall och nollvind samt alla tillämpliga prognoskontroller, även BECMG och byar;
@@ -1093,6 +1299,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Identifierad testtäckning och begränsning:** [Direkta Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js), [Dispatch-flöden](tests/dispatch.spec.js) testar separata vindfall, vindbyar och exempel för olika flygplan. D: inte alla kombinationer eller oberoende AFM-verifiering.
 
 **DSP-03 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Obligatoriskt/valfritt alternativ,
+  ICAO, massa och väderfel provas; inte varje fält/flygplanspar ingår.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Direkta assertions skiljer obligatoriskt
   Alternate 1 från valfritt Alternate 2 och provar ogiltig ICAO, massa och väderfel;
@@ -1101,6 +1309,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Identifierad testtäckning och begränsning:** [Dispatch-beräkningar](tests/node/dispatch-calculations.spec.js), [mass-/RCC-fall](tests/dispatch-schedule.spec.js) och [massgränser](tests/dispatch.spec.js). D: inte alla ogiltiga värden eller flygplan × fält.
 
 **DSP-04 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis inom testat överförings- och
+  låsningsurval. Tidigare användarbeslut om avrundning som avsedd gäller fortsatt.
 - **Användarbeslut efter granskningen:** Avrundning uppåt vid överföring till
   Take-off och Landing är as designed. Skillnaden i gränsbeslut är därmed inte
   klassad som en defekt eller mergeblockerare; piloten verifierar flygflikarna.
@@ -1118,6 +1328,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Identifierad testtäckning och begränsning:** [Dispatch-flöden](tests/dispatch.spec.js) testar överföring för tre registreringar, låsning, återställning och fördröjt METAR-svar. D: inte alla samtidighetsordningar eller registreringar.
 
 **DSP-05 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Felvägar provas med styrda svar;
+  ett live ESGG-METAR/TAF hämtades i Chromium, inte hela leverantörsmatrisen.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Automattesterna injicerar väder och
   fel. En manuell kontroll hämtade live-METAR/TAF för ESSA, ESGG och ESNU; detta
@@ -1126,6 +1338,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Identifierad testtäckning och begränsning:** [Dispatch-flöden](tests/dispatch.spec.js) testar uttrycklig uppdatering, simulerat fel och automatisk omräkning. Ett riktat test avvisar dessutom METAR utan vind, temperatur eller QNH innan fält från föregående rapport kan återanvändas. D: nätverkskällorna simuleras; verkliga tjänster och fysisk iPad omfattas inte.
 
 **DSP-06 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Utvalda UTC-datum, TAF-perioder,
+  ändringsgrupper och fel provas; alla format och kalendergränser ingår inte.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. TAF- och schematester kontrollerar
   utvalda datum, överlapp och fel, inte alla prognosformat eller kalendergränser.
@@ -1133,6 +1347,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Identifierad testtäckning och begränsning:** [Datum- och TAF-tester](tests/node/dispatch-taf.spec.js), [schematester](tests/dispatch-schedule.spec.js) och [ETA-/TAF-flöden](tests/dispatch.spec.js). D: utvalda datum och prognosformat, inte alla TAF-varianter.
 
 **DSP-07 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Utvalda manuella ETA-värden och
+  återställning provas; alla historiska lagringsformat är inte uttömda.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Aktuellt ETA-flöde prövar manuell
   markering och värde efter omladdning; historiska lagringsvarianter är inte uttömda.
@@ -1140,6 +1356,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Identifierad testtäckning och begränsning:** [ETA-flödet](tests/dispatch.spec.js) kontrollerar värde, färg, bakgrund, ram och status efter omladdning; en automatisk ETA behåller status. D: inte alla historiska lagringsformat.
 
 **DSP-08 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Clear, presets och injicerat
+  lagringsfel provas; inte alla migrerings- och redigeringssekvenser.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Clear, lokala/centrala presets och
   simulerat lagringsfel provas; alla migrations- och redigeringssekvenser täcks inte.
@@ -1147,6 +1365,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Identifierad testtäckning och begränsning:** [Clear och schema](tests/dispatch-schedule.spec.js), [presetlogik](tests/node/dispatch-presets.spec.js) och [presetflöden](tests/dispatch.spec.js) testar återställning, sparande, inläsning och fel vid lagring. D: inte alla sekvenser och migreringsvarianter.
 
 **DSP-09 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Versions-/invalideringstoken och
+  några sena browser-svar provas; alla samtidighetsordningar ingår inte.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Aktuella direkta assertions avvisar
   invaliderade och överskrivna revisionssvar; browserfall täcker några sena svar,
@@ -1155,6 +1375,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Identifierad testtäckning och begränsning:** [Revision och uppdateringsorkestrering](tests/node/dispatch-calculations.spec.js) testar att inaktuella resultat inte publiceras; [Dispatch-flöden](tests/dispatch.spec.js) testar vissa sena svar och flygplansbyten. D: inte uttömmande samtidighet.
 
 **DSP-10 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Manuella 744 × 1133-flöden och
+  CI:s WebKit-emulering ger urvalsbevis; fysisk iPad/VoiceOver är inte provade.
 - **Granskning 2026-12-08, b03f569:** Manuell/återstår. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Dispatch-flödet granskades manuellt i
   744 × 1133 Chromium och iPad-projektets touch/layoutfall kördes i WebKit; faktisk
@@ -1163,6 +1385,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Identifierad testtäckning och begränsning:** M: emulering och automatiserade kontroller ersätter inte granskning av fokus, tangentbord, klick/tryck, läsbarhet och arbetsflöde på en verklig enhet.
 
 **DSP-11 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för testets blandade EDDN/ESSA-
+  scenario med simulerat väder; det är inte ett live-providerbevis.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för ett stabbat EDDN/ESSA-fall i
   [custom-flygplatstestet](tests/custom-airport-dispatch.spec.js); live-provider och
@@ -1171,6 +1395,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Identifierad testtäckning och begränsning:** [Custom-airport Dispatch-flöde](tests/custom-airport-dispatch.spec.js): EDDN saknas i databasen, ESSA används från databasen, custom-destinationen märks och stubbad METAR/TAF importeras. B för detta scenario; inte live-provider- eller fysisk-iPad-verifiering.
 
 **DSP-12 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för testad ESSA-kollision;
+  alla normaliserings-/skiftlägesvarianter ingår inte i just det fallet.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för ESSA-kollision i
   [dubblettestet](tests/custom-airport-dispatch.spec.js); inte separat för alla
@@ -1182,6 +1408,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 ## Ytterligare aktuellt regressionstäckningsurval
 
 **LEG-01 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad för testade avbryt/bekräfta/
+  reload-fall i tre familjer; nätverket är simulerat och inte alla inställningar provas.
 - **Granskning 2026-12-09, arbetskopiediff:** Verifierad enligt avsedd produktregel.
 - **Granskning 2026-12-13, 0f04587:** Verifierad för tre familjers
   [avbryt/bekräfta/reload-fall](tests/next-leg.spec.js) och manuellt B190-flöde;
@@ -1190,6 +1418,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Identifierad testtäckning och begränsning:** [Next-leg-flöden](tests/next-leg.spec.js) kontrollerar avbryt/bekräfta, Auto-select i den nya planen och bevarade flygplats-, ban-, mass- och RCC-värden genom omladdning för en registrering per familj. Nätverk simuleras.
 
 **REGBASE-01 / P0**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Fasta workbook- och C56X-utdata
+  jämförs; regressionsbaslinjen är inte i sig ett fullständigt oberoende AFM-facit.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. [Motorregressionen](tests/engine-regression.spec.js)
   jämför fyra arbetsböcker och ett C56X-fall med fasta värden; den täcker inte alla
@@ -1201,6 +1431,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 ## 9. Test- och rapportkontrakt
 
 **QA-01 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Ej tillämpligt som separat metatest;
+  konfiguration och CI visar separata Node-, browser- och statiska lager.
 - **Granskning 2026-12-08, b03f569:** Ej tillämpligt för automatiskt metatest. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Ej tillämpligt som separat automatiskt
   metatest. Konfiguration och CI-jobb visar separata Node-, browser- och statiska lager.
@@ -1210,6 +1442,9 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Föreslagen nivå:** CI-review
 
 **QA-02 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. CI-JSON granskades för projekt,
+  status och skips och rapportuppladdning finns; faktisk uppladdning vid failure
+  har inte injicerats i denna körning.
 - **Granskning 2026-12-08, b03f569:** Manuell/återstår. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. CI:s JSON innehåller projektstatus,
   skip och bilagor; workflow laddar upp rapport vid `always()`. Lokal fullkörning
@@ -1220,6 +1455,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Föreslagen nivå:** CI-review
 
 **QA-03 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom hjälptestens urval för
+  scope, nolltäckning och sammanslagning; procentsatsen är inte funktionsbevis.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom helpertestets urval.
   [Assertions](tests/node/coverage-report.spec.js) kontrollerar moduler, utelämnade
@@ -1230,6 +1467,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Föreslagen nivå:** U/Kt
 
 **QA-04 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Verifierad inom asset-/import- och
+  checkoutattributtesternas urval, utan påstående om innehållsautenticitet.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Verifierad inom assetlistans urval.
   [Assertions](tests/node/source-integrity.spec.js) jämför Git-attribut och radslut
@@ -1240,6 +1479,9 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Föreslagen nivå:** Kt
 
 **QA-05 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Delvis. Rapporten skiljer commit, lokal
+  körning, CI, projekt och efterföljande dokumentationsändring; automatisk
+  krav-ID-rollup saknas.
 - **Granskning 2026-12-08, b03f569:** Delvis. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Delvis. Rapporten skiljer CI:s identiska
   källträd, lokal Node-/browserstatus och efterföljande fokuserade teständringar;
@@ -1250,6 +1492,8 @@ Följande är en avgränsad granskning av aktuella tester och deras assertioner,
 - **Föreslagen nivå:** Rapportprocess
 
 **QA-06 / P1**
+- **Granskning 2026-12-17, 46f1f74:** Full och `--omit=dev` npm audit gav noll
+  rapporterade sårbarheter vid körningen; separat vendored runtime omfattas inte.
 - **Granskning 2026-12-08, b03f569:** Verifierad inom angivet urval. Omfattning och kvarstående luckor anges i testkopplingen nedan.
 - **Granskning 2026-12-13, 0f04587:** Fullständig `npm audit` och separat
   `npm audit --omit=dev` rapporterade noll kända sårbarheter vid granskningstillfället.
