@@ -439,7 +439,7 @@ for (const item of [
     await waitForAppInitialization(page);
 
     await expect(page.locator('#global-registration')).toHaveValue(item.registration);
-    await expect(page.locator('#page-dispatch')).toBeVisible();
+    await expect(page.locator('#page-landing')).toBeVisible();
     for (const [id, value] of Object.entries({
       'to-mass': item.takeoffMass, 'to-flaps': item.flaps, 'to-anti-ice': 'OFF', 'to-rwcc': '4',
       'to-wind-dir': '35', 'to-wind-spd': '9', 'to-oat': '12', 'to-qnh': '1008',
