@@ -597,7 +597,7 @@ test('BE20 takeoff and landing inputs and selected airport persist through reloa
 
   await page.reload();
   await waitForAppInitialization(page);
-  await expect(page.locator('#page-dispatch')).toBeVisible();
+  await expect(page.locator('#page-landing')).toBeVisible();
   await expect(page.locator('#to-airport-icao')).toHaveValue('ESSA');
   await expect(page.locator('#to-airport-rwy')).toHaveValue('01L');
   await expect(page.locator('#to-wind-dir')).toHaveValue('20');

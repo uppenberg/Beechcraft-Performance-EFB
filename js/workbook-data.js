@@ -222,7 +222,7 @@ export function persistFormState() {
   localStorage.setItem(getPersistedFormStateKey(), JSON.stringify(formState));
 }
 
-export function restorePersistedFormState(overrides = {}) {
+export function restorePersistedFormState(overrides = {}, { persist = true } = {}) {
   const formState = { ...getPersistedFormState(), ...overrides };
   document.querySelectorAll('main input[id], main select[id]').forEach((control) => {
     if (control.closest('#page-dispatch, #dispatch-preset-editor')) return;
@@ -256,7 +256,7 @@ export function restorePersistedFormState(overrides = {}) {
   }
   setLandingTafSource(formState.__landingTafIcao === AppState.airportSelection.ldg.icao ? formState.__landingTafIcao : '');
   // Restore events can persist intermediate values before wind metadata is reapplied.
-  if (Object.keys(formState).length) persistFormState();
+  if (persist && Object.keys(formState).length) persistFormState();
   return formState;
 }
 

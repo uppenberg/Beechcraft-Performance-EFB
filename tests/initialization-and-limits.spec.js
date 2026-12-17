@@ -120,6 +120,23 @@ for (const tab of ['takeoff', 'landing']) {
   });
 }
 
+for (const savedTab of [null, 'invalid']) {
+  test(`startup uses Dispatch for ${savedTab === null ? 'missing' : 'invalid'} saved tab`, catalog(
+    'Start with no valid saved page selection.',
+    'Dispatch is active after startup.',
+    'Handle missing and invalid saved tabs consistently.'
+  ), async ({ page }) => {
+    await page.addInitScript((tab) => {
+      localStorage.setItem('selected_reg', 'SE-LTL');
+      if (tab === null) localStorage.removeItem('selected_tab');
+      else localStorage.setItem('selected_tab', tab);
+    }, savedTab);
+    await page.goto('/');
+    await waitForAppInitialization(page);
+    await expect(page.locator('#page-dispatch')).toBeVisible();
+  });
+}
+
 test('startup restores a saved RCC when the control loses its selection', catalog(
   'Save RCC 3, then clear the take-off control during the next workbook load.',
   'Startup completes without user input and both form and workbook retain RCC 3.',
@@ -161,6 +178,61 @@ test('invalid saved RCC is not replaced by a default', catalog(
   await expect(page.locator('#recovery-to-rwcc')).toBeVisible({ timeout: 10000 });
   await expect(page.locator('main')).toBeHidden();
 });
+
+test('C56X does not replace an invalid saved RCC with 6', catalog(
+  'A C56X has an invalid saved take-off RCC.',
+  'Startup requires a new RCC selection; the selected value remains after reload.',
+  'Avoid silently replacing an unknown runway condition with a dry runway.'
+), async ({ page }) => {
+  await openApp(page, 'SE-RIJ');
+  await page.evaluate(() => {
+    localStorage.setItem(BeechcraftApp.state.getPersistedFormStateKey(), JSON.stringify({ 'to-rwcc': 'invalid' }));
+  });
+  await page.reload();
+  await expect(page.locator('#recovery-to-rwcc')).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem(BeechcraftApp.state.getPersistedFormStateKey()))['to-rwcc'])).toBe('invalid');
+  await page.locator('#recovery-to-rwcc').selectOption('3');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await waitForAppInitialization(page);
+  await page.reload();
+  await waitForAppInitialization(page);
+  await expect(page.locator('#to-rwcc')).toHaveValue('3');
+});
+
+for (const [registration, id, value, phase, field] of [
+  ['SE-LTL', 'to-mass', '12000', 'takeoff', 'mass'],
+  ['SE-LTL', 'ldg-mass', '11500', 'landing', 'mass'],
+  ['SE-LTL', 'to-flaps', 'APP', 'takeoff', 'flaps'],
+  ['SE-LTL', 'to-anti-ice', 'ON', 'takeoff', 'antiIce'],
+  ['SE-MHU', 'to-technique', 'Static T/O power', 'takeoff', 'technique'],
+]) {
+  test(`invalid saved ${id} can be corrected and synchronized`, catalog(
+    `An invalid saved ${id} for ${registration}.`,
+    'The user corrects it, and the form and corresponding workbook cell agree after reload.',
+    'Avoid silently substituting workbook or form defaults for invalid saved inputs.'
+  ), async ({ page }) => {
+    await openApp(page, registration);
+    await page.evaluate((id) => {
+      const key = BeechcraftApp.state.getPersistedFormStateKey();
+      localStorage.setItem(key, JSON.stringify({ [id]: 'invalid' }));
+    }, id);
+    await page.reload();
+    const recovery = page.locator(`#recovery-${id}`);
+    await expect(recovery).toBeVisible();
+    if (id.endsWith('-mass')) await recovery.fill(value);
+    else await recovery.selectOption(value);
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await waitForAppInitialization(page);
+    await page.reload();
+    await waitForAppInitialization(page);
+    await expect(page.locator(`#${id}`)).toHaveValue(value);
+    const workbookValue = await page.evaluate(({ phase, field }) => {
+      const config = BeechcraftApp.state.CELL_MAPPING[phase];
+      return BeechcraftApp.workbookEngine.getOutputVal(config.sheetName, config.inputs[field], false);
+    }, { phase, field });
+    expect(String(workbookValue)).toBe(value);
+  });
+}
 
 test('startup identifies airport data errors without claiming a download failure', catalog(
   'The airport database loads with an invalid format.',

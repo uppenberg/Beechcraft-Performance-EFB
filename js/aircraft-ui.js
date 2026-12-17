@@ -33,7 +33,7 @@ export function configureC56xRunwayInputs(registration) {
   if (rwccSelect) {
     const selectedValue = ['1', '2', '3', '4', '5', '6'].includes(rwccSelect.value)
       ? rwccSelect.value
-      : '6';
+      : '';
     rwccSelect.replaceChildren(...['1', '2', '3', '4', '5', '6'].map(
       (code) => new Option(code, code)
     ));
@@ -145,13 +145,23 @@ export function configureTakeoffTechnique(registration) {
 // Workbook defaults and visible controls must agree before any results are rendered.
 // Weather comes from the workbook when it has a valid number; saved form inputs
 // are restored afterwards. The C56X engine does not use workbook cells.
-export function initializeWorkbookInputs(registration, invalidSaved = new Set()) {
+function requiredWorkbookFields(registration) {
+  const fields = [
+    ['Take-off mass', 'to-mass'], ['Landing mass', 'ldg-mass'],
+    ['Take-off RCC', 'to-rwcc'], ['Landing RCC', 'ldg-rwcc'],
+    ['Take-off flaps', 'to-flaps'], ['Take-off anti-ice', 'to-anti-ice'],
+  ];
+  if (AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190') fields.push(['Take-off technique', 'to-technique']);
+  return fields;
+}
+
+export function initializeWorkbookInputs(registration, invalidSaved = new Set(), syncWeather = true) {
   if (AIRCRAFT_REGISTRATIONS[registration]?.performanceEngine !== 'workbook' || !AppState.hfInstance) {
     throw new Error('A workbook must be loaded before synchronizing its inputs.');
   }
 
   const weatherFields = { 'wind-dir': 'windDir', 'wind-spd': 'windSpeed', oat: 'oat', qnh: 'qnh' };
-  for (const [prefix, sheetType] of [['to', 'takeoff'], ['ldg', 'landing']]) {
+  for (const [prefix, sheetType] of syncWeather ? [['to', 'takeoff'], ['ldg', 'landing']] : []) {
     const config = CELL_MAPPING[sheetType];
     for (const [controlName, field] of Object.entries(weatherFields)) {
       const control = document.getElementById(`${prefix}-${controlName}`);
@@ -162,23 +172,16 @@ export function initializeWorkbookInputs(registration, invalidSaved = new Set())
   }
 
   const inputs = readPerformanceInputs(document);
-  const required = [
-    ['Take-off mass', inputs.takeoff.mass, 'to-mass'], ['Landing mass', inputs.landing.mass, 'ldg-mass'],
-    ['Take-off RCC', inputs.takeoff.rwcc, 'to-rwcc'], ['Landing RCC', inputs.landing.rwcc, 'ldg-rwcc'],
-    ['Take-off flaps', inputs.takeoff.flaps, 'to-flaps'], ['Take-off anti-ice', inputs.takeoff.antiIce, 'to-anti-ice'],
-  ];
-  if (AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190') {
-    required.push(['Take-off technique', inputs.takeoff.technique, 'to-technique']);
-  }
-  const missing = required.filter(([, value, id]) => {
+  const missing = requiredWorkbookFields(registration).filter(([, id]) => {
     const control = document.getElementById(id);
+    const value = control?.value;
     return invalidSaved.has(id) || !value || !control || !control.checkValidity() ||
       (id.endsWith('-mass') && (!Number.isFinite(Number(value)) || Number(value) <= 0));
   });
   if (missing.length) {
     const error = new Error(`Missing or invalid required performance inputs: ${missing.map(([label]) => label).join(', ')}.`);
     error.name = 'MissingPerformanceInputsError';
-    error.fields = missing.map(([label, , id]) => ({ label, id }));
+    error.fields = missing.map(([label, id]) => ({ label, id }));
     throw error;
   }
   const takeoff = {
@@ -255,8 +258,7 @@ async function recoverMissingFields(error, saved) {
 async function recoverWorkbookInputs(registration) {
   let saved = getPersistedFormState();
   const invalidSaved = new Set();
-  for (const id of ['to-mass', 'ldg-mass', 'to-rwcc', 'ldg-rwcc', 'to-flaps', 'to-anti-ice',
-    ...(AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190' ? ['to-technique'] : [])]) {
+  for (const [, id] of requiredWorkbookFields(registration)) {
     if (!Object.prototype.hasOwnProperty.call(saved, id)) continue;
     const control = document.getElementById(id);
     const value = saved[id];
@@ -279,6 +281,21 @@ async function recoverWorkbookInputs(registration) {
       saved = {};
     }
   }
+}
+
+async function recoverC56xRunwayConditions(savedInputs) {
+  for (const id of ['to-rwcc', 'ldg-rwcc']) {
+    const control = document.getElementById(id);
+    if (Object.prototype.hasOwnProperty.call(savedInputs, id) &&
+        !['1', '2', '3', '4', '5', '6'].includes(savedInputs[id])) control.value = '';
+  }
+  const missing = ['to', 'ldg'].filter(prefix =>
+    !['1', '2', '3', '4', '5', '6'].includes(document.getElementById(`${prefix}-rwcc`)?.value)
+  ).map(prefix => ({ id: `${prefix}-rwcc`, label: `${prefix === 'to' ? 'Take-off' : 'Landing'} RCC` }));
+  if (!missing.length) return;
+  await recoverMissingFields({ message: `Missing or invalid required performance inputs: ${missing.map(field => field.label).join(', ')}.`, fields: missing }, {});
+  persistFormState();
+  showAirportSelectionError('');
 }
 
 export function showRegistrationError(message) {
@@ -440,10 +457,11 @@ export async function init({ onWorkbookReady } = {}) {
       AppState.globalData.airports = await loadAirportDatabase();
       stage = 'application setup';
       populateAirportSelects();
+      const savedC56xInputs = getPersistedFormState();
+      restorePersistedFormState({}, { persist: false });
+      await recoverC56xRunwayConditions(savedC56xInputs);
+      if (Object.keys(savedC56xInputs).length) persistFormState();
       setupEventListeners();
-      restorePersistedFormState();
-      const c56xRwcc = document.getElementById('to-rwcc');
-      if (c56xRwcc && !['1', '2', '3', '4', '5', '6'].includes(c56xRwcc.value)) c56xRwcc.value = '6';
       updateMaxTakeoffMass();
       updateC56xTakeoffFieldLength();
       updateC56xLanding();
@@ -484,6 +502,7 @@ export async function init({ onWorkbookReady } = {}) {
     populateAirportSelects();
     setupEventListeners();
     restorePersistedFormState(recoveredInputs || {});
+    initializeWorkbookInputs(selectedRegistration, new Set(), false);
     if (recoveredInputs) persistFormState();
     refreshOutputs();
     const savedTab = localStorage.getItem('selected_tab');
