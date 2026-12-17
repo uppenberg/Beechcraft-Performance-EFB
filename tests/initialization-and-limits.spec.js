@@ -110,6 +110,30 @@ test('Dispatch remains the default if the saved tab disappears during startup', 
   await expect(page.locator('#page-dispatch')).toBeVisible();
 });
 
+test('C56X defaults to Dispatch if the saved tab disappears during startup', catalog(
+  'Start C56X on Landing and remove the saved tab while airport data loads.',
+  'Dispatch is active and saved after initialization.',
+  'Apply the same tab fallback to C56X and workbook startup.'
+), async ({ page }) => {
+  let release;
+  let started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requested = new Promise(resolve => { started = resolve; });
+  await page.addInitScript(() => {
+    localStorage.setItem('selected_reg', 'SE-RIJ');
+    localStorage.setItem('selected_tab', 'landing');
+  });
+  await page.route('**/data/airports.json', async route => { started(); await gate; await route.continue(); });
+  const loading = page.goto('/');
+  await requested;
+  await page.evaluate(() => localStorage.removeItem('selected_tab'));
+  release();
+  await loading;
+  await waitForAppInitialization(page);
+  await expect(page.locator('#page-dispatch')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('selected_tab'))).toBe('dispatch');
+});
+
 test('startup identifies missing workbook inputs without exposing their values', catalog(
   'Remove multiple required input controls while the workbook loads.',
   'The error names each affected field and includes startup context without offline advice.',

@@ -371,7 +371,8 @@ export async function init({ onWorkbookReady } = {}) {
       updateMaxTakeoffMass();
       updateC56xTakeoffFieldLength();
       updateC56xLanding();
-      if (['dispatch', 'landing'].includes(localStorage.getItem('selected_tab'))) switchTab(localStorage.getItem('selected_tab'));
+      const savedTab = localStorage.getItem('selected_tab');
+      switchTab(['dispatch', 'takeoff', 'landing'].includes(savedTab) ? savedTab : 'dispatch');
       ['to', 'ldg'].forEach((prefix) => {
         if (getAirportRows(AppState.airportSelection[prefix].icao).length) {
           fetchMetarForAirport(prefix);
