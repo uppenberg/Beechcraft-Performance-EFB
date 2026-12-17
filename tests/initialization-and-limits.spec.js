@@ -194,6 +194,13 @@ test('workbook download and processing failures produce distinct diagnostics', c
   await expect(page.locator('main')).toBeHidden();
 });
 
+test('startup diagnostics report an unknown version when version information is unavailable', async ({ page }) => {
+  await page.route('**/version.js', route => route.abort());
+  await page.route('**/data/se-ltl.xlsx', route => route.fulfill({ status: 503 }));
+  await page.goto('/');
+  await expect(page.locator('#airport-selection-error')).toContainText('Version: unknown;');
+});
+
 test('version.js is the single release marker and does not block calculator startup', async ({ page }) => {
   await page.route('**/version.js', (route) => route.fulfill({
     status: 200, contentType: 'text/javascript', body: "self.APP_VERSION = 'test-release';",

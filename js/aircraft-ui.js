@@ -311,7 +311,8 @@ export async function init({ onWorkbookReady } = {}) {
       const installedVersion = activeWorkerUrl
         ? new URL(activeWorkerUrl).searchParams.get('v')
         : null;
-      versionElement.textContent = `v${installedVersion || window.APP_VERSION}`;
+      const version = installedVersion || window.APP_VERSION;
+      versionElement.textContent = version ? `v${version}` : 'unknown';
     }
 
     console.log("Startar PWA och laddar data...");
