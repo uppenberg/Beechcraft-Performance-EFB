@@ -88,6 +88,78 @@ test('startup identifies missing inputs without suggesting offline repair', cata
   await expect(error).toContainText('start type:');
   await expect(error).not.toContainText('Offline use');
   await expect(page.locator('main')).toBeHidden();
+  await page.locator('#recovery-to-rwcc').selectOption('3');
+  await page.locator('#recovery-ldg-rwcc').selectOption('2');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.locator('main')).toBeVisible();
+  expect(await page.evaluate(() => {
+    const app = BeechcraftApp;
+    return ['takeoff', 'landing'].map((phase) => {
+      const config = app.state.CELL_MAPPING[phase];
+      return app.workbookEngine.getOutputVal(config.sheetName, config.inputs.rwcc, false);
+    });
+  })).toEqual([3, 2]);
+  await page.reload();
+  await waitForAppInitialization(page);
+  await expect(page.locator('#to-rwcc')).toHaveValue('3');
+  await expect(page.locator('#ldg-rwcc')).toHaveValue('2');
+});
+
+for (const tab of ['takeoff', 'landing']) {
+  test(`startup restores the ${tab} tab after reload`, catalog(
+    `Select ${tab} and reload the app.`,
+    `The ${tab} page remains active and the choice stays saved.`,
+    'Preserve the last-used page across startup.'
+  ), async ({ page }) => {
+    await openApp(page, 'SE-LTL');
+    await page.getByRole('button', { name: tab === 'takeoff' ? 'Take-off' : 'Landing', exact: true }).click();
+    await page.reload();
+    await waitForAppInitialization(page);
+    await expect(page.locator(`#page-${tab}`)).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('selected_tab'))).toBe(tab);
+  });
+}
+
+test('startup restores a saved RCC when the control loses its selection', catalog(
+  'Save RCC 3, then clear the take-off control during the next workbook load.',
+  'Startup completes without user input and both form and workbook retain RCC 3.',
+  'Recover a known user selection without substituting a default.'
+), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+  await page.locator('#to-rwcc').selectOption('3');
+  let release;
+  let started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requested = new Promise(resolve => { started = resolve; });
+  await page.route('**/data/se-ltl.xlsx', async route => { started(); await gate; await route.continue(); });
+  const reload = page.reload();
+  await requested;
+  await page.evaluate(() => { document.getElementById('to-rwcc').value = ''; });
+  release();
+  await reload;
+  await waitForAppInitialization(page);
+  await expect(page.locator('#to-rwcc')).toHaveValue('3');
+  expect(await page.evaluate(() => {
+    const config = BeechcraftApp.state.CELL_MAPPING.takeoff;
+    return BeechcraftApp.workbookEngine.getOutputVal(config.sheetName, config.inputs.rwcc, false);
+  })).toBe(3);
+  await expect(page.locator('#startup-input-recovery')).toHaveCount(0);
+});
+
+test('invalid saved RCC is not replaced by a default', catalog(
+  'A saved take-off RCC no longer matches an available option.',
+  'Startup requests a correction instead of displaying a default as the selected RCC.',
+  'Prevent an unknown saved runway condition from becoming dry runway by assumption.'
+), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.evaluate(() => {
+    const key = BeechcraftApp.state.getPersistedFormStateKey();
+    localStorage.setItem(key, JSON.stringify({ 'to-rwcc': 'invalid' }));
+  });
+  await page.reload();
+  await expect(page.locator('#recovery-to-rwcc')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('main')).toBeHidden();
 });
 
 test('startup identifies airport data errors without claiming a download failure', catalog(

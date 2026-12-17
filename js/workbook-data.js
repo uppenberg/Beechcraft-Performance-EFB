@@ -222,8 +222,8 @@ export function persistFormState() {
   localStorage.setItem(getPersistedFormStateKey(), JSON.stringify(formState));
 }
 
-export function restorePersistedFormState() {
-  const formState = getPersistedFormState();
+export function restorePersistedFormState(overrides = {}) {
+  const formState = { ...getPersistedFormState(), ...overrides };
   document.querySelectorAll('main input[id], main select[id]').forEach((control) => {
     if (control.closest('#page-dispatch, #dispatch-preset-editor')) return;
     if (AIRPORT_CONTROL_IDS.has(control.id) ||

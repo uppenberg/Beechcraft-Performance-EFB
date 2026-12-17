@@ -3,7 +3,7 @@ import { AIRCRAFT_REGISTRATIONS, AIRCRAFT_TYPE_BY_REGISTRATION, AppState, CELL_M
 import { updateC56xTakeoffFieldLength, updateMaxTakeoffMass } from './c56x-ui.js';
 import { checkOfflineData, registerAppServiceWorker, setupSettingsMenu } from './offline-ui.js';
 import { fetchMetarForAirport } from './results-ui.js';
-import { loadAirportDatabase, loadC56xPerformanceData, loadData, populateAirportSelects, restorePersistedFormState, setupEventListeners } from './workbook-data.js';
+import { getPersistedFormState, loadAirportDatabase, loadC56xPerformanceData, loadData, persistFormState, populateAirportSelects, restorePersistedFormState, setupEventListeners } from './workbook-data.js';
 import { getOutputVal } from './workbook-adapter.js';
 import { refreshOutputs, updateC56xLanding, updateEngineCellValues } from './workbook-engine.js';
 import { readPerformanceInputs } from './performance-inputs.js';
@@ -145,7 +145,7 @@ export function configureTakeoffTechnique(registration) {
 // Workbook defaults and visible controls must agree before any results are rendered.
 // Weather comes from the workbook when it has a valid number; saved form inputs
 // are restored afterwards. The C56X engine does not use workbook cells.
-export function initializeWorkbookInputs(registration) {
+export function initializeWorkbookInputs(registration, invalidSaved = new Set()) {
   if (AIRCRAFT_REGISTRATIONS[registration]?.performanceEngine !== 'workbook' || !AppState.hfInstance) {
     throw new Error('A workbook must be loaded before synchronizing its inputs.');
   }
@@ -163,17 +163,22 @@ export function initializeWorkbookInputs(registration) {
 
   const inputs = readPerformanceInputs(document);
   const required = [
-    ['Take-off mass', inputs.takeoff.mass], ['Landing mass', inputs.landing.mass],
-    ['Take-off RCC', inputs.takeoff.rwcc], ['Landing RCC', inputs.landing.rwcc],
-    ['Take-off flaps', inputs.takeoff.flaps], ['Take-off anti-ice', inputs.takeoff.antiIce],
+    ['Take-off mass', inputs.takeoff.mass, 'to-mass'], ['Landing mass', inputs.landing.mass, 'ldg-mass'],
+    ['Take-off RCC', inputs.takeoff.rwcc, 'to-rwcc'], ['Landing RCC', inputs.landing.rwcc, 'ldg-rwcc'],
+    ['Take-off flaps', inputs.takeoff.flaps, 'to-flaps'], ['Take-off anti-ice', inputs.takeoff.antiIce, 'to-anti-ice'],
   ];
   if (AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190') {
-    required.push(['Take-off technique', inputs.takeoff.technique]);
+    required.push(['Take-off technique', inputs.takeoff.technique, 'to-technique']);
   }
-  const missing = required.filter(([, value]) => !value).map(([label]) => label);
+  const missing = required.filter(([, value, id]) => {
+    const control = document.getElementById(id);
+    return invalidSaved.has(id) || !value || !control || !control.checkValidity() ||
+      (id.endsWith('-mass') && (!Number.isFinite(Number(value)) || Number(value) <= 0));
+  });
   if (missing.length) {
-    const error = new Error(`Missing required performance inputs: ${missing.join(', ')}.`);
+    const error = new Error(`Missing or invalid required performance inputs: ${missing.map(([label]) => label).join(', ')}.`);
     error.name = 'MissingPerformanceInputsError';
+    error.fields = missing.map(([label, , id]) => ({ label, id }));
     throw error;
   }
   const takeoff = {
@@ -187,7 +192,93 @@ export function initializeWorkbookInputs(registration) {
   }
   updateEngineCellValues('takeoff', takeoff);
   updateEngineCellValues('landing', { mass: Number(inputs.landing.mass), rwcc: inputs.landing.rwcc });
+  for (const [phase, values] of [['takeoff', takeoff], ['landing', { mass: Number(inputs.landing.mass), rwcc: inputs.landing.rwcc }]]) {
+    const config = CELL_MAPPING[phase];
+    for (const [field, expected] of Object.entries(values)) {
+      if (String(getOutputVal(config.sheetName, config.inputs[field], false)) !== String(expected)) {
+        throw new Error(`Could not synchronize ${phase} ${field} to the workbook.`);
+      }
+    }
+  }
   refreshOutputs();
+}
+
+async function recoverMissingFields(error, saved) {
+      const fields = error.fields;
+      let restored = false;
+      for (const { id } of fields) {
+        const control = document.getElementById(id);
+        const value = saved[id];
+        if (!control || typeof value !== 'string' || !value) continue;
+        if (control instanceof HTMLSelectElement && ![...control.options].some(option => option.value === value)) continue;
+        control.value = value;
+        if (control.value === value && control.checkValidity()) restored = true;
+      }
+      if (restored) return false;
+      const version = document.getElementById('app-version')?.textContent || 'unknown';
+      const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type || 'unknown';
+      showAirportSelectionError(`${error.message} Performance results are unavailable. Version: ${version}; start type: ${navigation}.`);
+      const form = document.createElement('form');
+      form.id = 'startup-input-recovery';
+      const explanation = document.createElement('p');
+      explanation.textContent = 'Select the missing values to continue. Performance results are unavailable until the inputs are synchronized.';
+      form.append(explanation);
+      for (const { label, id } of fields) {
+        const original = document.getElementById(id);
+        if (!original) throw new Error(`Missing required control: ${id}`);
+        const wrapper = document.createElement('label');
+        wrapper.textContent = label;
+        const control = original.cloneNode(true);
+        if (control instanceof HTMLInputElement && control.type === 'range') control.type = 'number';
+        control.id = `recovery-${id}`;
+        control.removeAttribute('data-action-change');
+        control.removeAttribute('data-action-input');
+        control.required = true;
+        control.value = '';
+        wrapper.append(control);
+        form.append(wrapper);
+      }
+      const button = document.createElement('button');
+      button.type = 'submit';
+      button.textContent = 'Continue';
+      form.append(button);
+      document.querySelector('main').before(form);
+      await new Promise(resolve => form.addEventListener('submit', event => {
+        event.preventDefault();
+        for (const { id } of fields) document.getElementById(id).value = form.querySelector(`#recovery-${id}`).value;
+        form.remove();
+        resolve();
+      }, { once: true }));
+      return true;
+}
+
+async function recoverWorkbookInputs(registration) {
+  let saved = getPersistedFormState();
+  const invalidSaved = new Set();
+  for (const id of ['to-mass', 'ldg-mass', 'to-rwcc', 'ldg-rwcc', 'to-flaps', 'to-anti-ice',
+    ...(AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190' ? ['to-technique'] : [])]) {
+    if (!Object.prototype.hasOwnProperty.call(saved, id)) continue;
+    const control = document.getElementById(id);
+    const value = saved[id];
+    if (!control || typeof value !== 'string' || !value) { invalidSaved.add(id); continue; }
+    control.value = value;
+    if (control.value !== value || !control.checkValidity() || (id.endsWith('-mass') && Number(value) <= 0)) invalidSaved.add(id);
+  }
+  let recovered = false;
+  const correctedFields = new Set();
+  while (true) {
+    try {
+      initializeWorkbookInputs(registration, invalidSaved);
+      showAirportSelectionError('');
+      return recovered ? Object.fromEntries([...correctedFields].map(id => [id, document.getElementById(id).value])) : null;
+    } catch (error) {
+      if (error.name !== 'MissingPerformanceInputsError') throw error;
+      const corrected = await recoverMissingFields(error, saved);
+      if (corrected) error.fields.forEach(({ id }) => { invalidSaved.delete(id); correctedFields.add(id); });
+      recovered = true;
+      saved = {};
+    }
+  }
 }
 
 export function showRegistrationError(message) {
@@ -384,7 +475,7 @@ export async function init({ onWorkbookReady } = {}) {
     await loadData(selectedRegistration);
     stage = 'workbook initialization';
     onWorkbookReady?.(AppState.hfInstance);
-    initializeWorkbookInputs(selectedRegistration);
+    const recoveredInputs = await recoverWorkbookInputs(selectedRegistration);
     stage = 'airport data';
     AppState.globalData.airports = await loadAirportDatabase();
     stage = 'application setup';
@@ -392,7 +483,8 @@ export async function init({ onWorkbookReady } = {}) {
     // Fyll rullistor och koppla eventlyssnare
     populateAirportSelects();
     setupEventListeners();
-    restorePersistedFormState();
+    restorePersistedFormState(recoveredInputs || {});
+    if (recoveredInputs) persistFormState();
     refreshOutputs();
     const savedTab = localStorage.getItem('selected_tab');
     switchTab(['dispatch', 'landing'].includes(savedTab) ? savedTab : 'takeoff');
