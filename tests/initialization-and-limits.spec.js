@@ -59,6 +59,52 @@ test('performance stays hidden until the workbook and visible inputs are synchro
   await expect(page.locator('#initialization-status')).toHaveCount(0);
 });
 
+test('startup identifies missing inputs without suggesting offline repair', catalog(
+  'Take-off and landing RCC are cleared while the workbook loads.',
+  'Both fields are identified, diagnostic context is shown, and performance remains hidden.',
+  'Distinguish missing inputs from offline file failures.'
+), async ({ page }) => {
+  let release;
+  let started;
+  const gate = new Promise((resolve) => { release = resolve; });
+  const requested = new Promise((resolve) => { started = resolve; });
+  await page.route('**/data/se-ltl.xlsx', async (route) => {
+    started();
+    await gate;
+    await route.continue();
+  });
+  await page.addInitScript(() => localStorage.setItem('selected_reg', 'SE-LTL'));
+  const opening = page.goto('/');
+  await requested;
+  await page.evaluate(() => {
+    document.getElementById('to-rwcc').value = '';
+    document.getElementById('ldg-rwcc').value = '';
+  });
+  release();
+  await opening;
+  const error = page.locator('#airport-selection-error');
+  await expect(error).toContainText('Take-off RCC, Landing RCC');
+  await expect(error).toContainText('Version:');
+  await expect(error).toContainText('start type:');
+  await expect(error).not.toContainText('Offline use');
+  await expect(page.locator('main')).toBeHidden();
+});
+
+test('startup identifies airport data errors without claiming a download failure', catalog(
+  'The airport database loads with an invalid format.',
+  'Startup reports the airport data stage without suggesting offline repair.',
+  'Avoid diagnosing malformed data as missing offline files.'
+), async ({ page }) => {
+  await page.route('**/data/airports.json', (route) => route.fulfill({
+    status: 200, contentType: 'application/json', body: '{}',
+  }));
+  await page.goto('/');
+  const error = page.locator('#airport-selection-error');
+  await expect(error).toContainText('airport data');
+  await expect(error).not.toContainText('Offline use');
+  await expect(page.locator('main')).toBeHidden();
+});
+
 test('version.js is the single release marker and does not block calculator startup', async ({ page }) => {
   await page.route('**/version.js', (route) => route.fulfill({
     status: 200, contentType: 'text/javascript', body: "self.APP_VERSION = 'test-release';",
