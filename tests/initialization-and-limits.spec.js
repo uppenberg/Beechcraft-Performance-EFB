@@ -194,7 +194,11 @@ test('workbook download and processing failures produce distinct diagnostics', c
   await expect(page.locator('main')).toBeHidden();
 });
 
-test('startup diagnostics report an unknown version when version information is unavailable', async ({ page }) => {
+test('startup diagnostics report an unknown version when version information is unavailable', catalog(
+  'Start without version information and fail the workbook download.',
+  'The startup diagnostic reports the version as unknown.',
+  'Avoid reporting an undefined value as an application version.'
+), async ({ page }) => {
   await page.route('**/version.js', route => route.abort());
   await page.route('**/data/se-ltl.xlsx', route => route.fulfill({ status: 503 }));
   await page.goto('/');
