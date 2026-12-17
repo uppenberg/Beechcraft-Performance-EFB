@@ -1,9 +1,9 @@
 import { getAirportRows, showAirportSelectionError, switchTab } from './airport-ui.js';
-import { AIRCRAFT_REGISTRATIONS, AIRCRAFT_TYPE_BY_REGISTRATION, AppState, CELL_MAPPING, MASS_SLIDER_RANGES_BY_TYPE, MAX_DESIGN_LANDING_WEIGHT_LB_BY_TYPE, TAKEOFF_FLAPS_OPTIONS_BY_TYPE, configureAircraftRegistrationOptions, getPersistedFormStateKey } from './app-state.js';
+import { AIRCRAFT_REGISTRATIONS, AIRCRAFT_TYPE_BY_REGISTRATION, AppState, CELL_MAPPING, MASS_SLIDER_RANGES_BY_TYPE, MAX_DESIGN_LANDING_WEIGHT_LB_BY_TYPE, TAKEOFF_FLAPS_OPTIONS_BY_TYPE, configureAircraftRegistrationOptions } from './app-state.js';
 import { updateC56xTakeoffFieldLength, updateMaxTakeoffMass } from './c56x-ui.js';
 import { checkOfflineData, registerAppServiceWorker, setupSettingsMenu } from './offline-ui.js';
 import { fetchMetarForAirport } from './results-ui.js';
-import { getPersistedFormState, loadAirportDatabase, loadC56xPerformanceData, loadData, persistFormState, populateAirportSelects, restorePersistedFormState, setupEventListeners } from './workbook-data.js';
+import { loadAirportDatabase, loadC56xPerformanceData, loadData, populateAirportSelects, restorePersistedFormState, setupEventListeners } from './workbook-data.js';
 import { getOutputVal } from './workbook-adapter.js';
 import { refreshOutputs, updateC56xLanding, updateEngineCellValues } from './workbook-engine.js';
 import { readPerformanceInputs } from './performance-inputs.js';
@@ -33,7 +33,7 @@ export function configureC56xRunwayInputs(registration) {
   if (rwccSelect) {
     const selectedValue = ['1', '2', '3', '4', '5', '6'].includes(rwccSelect.value)
       ? rwccSelect.value
-      : '';
+      : '6';
     rwccSelect.replaceChildren(...['1', '2', '3', '4', '5', '6'].map(
       (code) => new Option(code, code)
     ));
@@ -145,23 +145,13 @@ export function configureTakeoffTechnique(registration) {
 // Workbook defaults and visible controls must agree before any results are rendered.
 // Weather comes from the workbook when it has a valid number; saved form inputs
 // are restored afterwards. The C56X engine does not use workbook cells.
-function requiredWorkbookFields(registration) {
-  const fields = [
-    ['Take-off mass', 'to-mass'], ['Landing mass', 'ldg-mass'],
-    ['Take-off RCC', 'to-rwcc'], ['Landing RCC', 'ldg-rwcc'],
-    ['Take-off flaps', 'to-flaps'], ['Take-off anti-ice', 'to-anti-ice'],
-  ];
-  if (AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190') fields.push(['Take-off technique', 'to-technique']);
-  return fields;
-}
-
-export function initializeWorkbookInputs(registration, invalidSaved = new Set(), syncWeather = true) {
+export function initializeWorkbookInputs(registration) {
   if (AIRCRAFT_REGISTRATIONS[registration]?.performanceEngine !== 'workbook' || !AppState.hfInstance) {
     throw new Error('A workbook must be loaded before synchronizing its inputs.');
   }
 
   const weatherFields = { 'wind-dir': 'windDir', 'wind-spd': 'windSpeed', oat: 'oat', qnh: 'qnh' };
-  for (const [prefix, sheetType] of syncWeather ? [['to', 'takeoff'], ['ldg', 'landing']] : []) {
+  for (const [prefix, sheetType] of [['to', 'takeoff'], ['ldg', 'landing']]) {
     const config = CELL_MAPPING[sheetType];
     for (const [controlName, field] of Object.entries(weatherFields)) {
       const control = document.getElementById(`${prefix}-${controlName}`);
@@ -172,17 +162,9 @@ export function initializeWorkbookInputs(registration, invalidSaved = new Set(),
   }
 
   const inputs = readPerformanceInputs(document);
-  const missing = requiredWorkbookFields(registration).filter(([, id]) => {
-    const control = document.getElementById(id);
-    const value = control?.value;
-    return invalidSaved.has(id) || !value || !control || !control.checkValidity() ||
-      (id.endsWith('-mass') && (!Number.isFinite(Number(value)) || Number(value) <= 0));
-  });
-  if (missing.length) {
-    const error = new Error(`Missing or invalid required performance inputs: ${missing.map(([label]) => label).join(', ')}.`);
-    error.name = 'MissingPerformanceInputsError';
-    error.fields = missing.map(([label, id]) => ({ label, id }));
-    throw error;
+  if (!inputs.takeoff.mass || !inputs.landing.mass || !inputs.takeoff.rwcc || !inputs.landing.rwcc ||
+      !inputs.takeoff.flaps || !inputs.takeoff.antiIce) {
+    throw new Error('A required workbook performance input is missing.');
   }
   const takeoff = {
     mass: Number(inputs.takeoff.mass),
@@ -191,116 +173,12 @@ export function initializeWorkbookInputs(registration, invalidSaved = new Set(),
     antiIce: inputs.takeoff.antiIce,
   };
   if (AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190') {
+    if (!inputs.takeoff.technique) throw new Error('A take-off technique is required for B190.');
     takeoff.technique = inputs.takeoff.technique;
   }
   updateEngineCellValues('takeoff', takeoff);
   updateEngineCellValues('landing', { mass: Number(inputs.landing.mass), rwcc: inputs.landing.rwcc });
-  for (const [phase, values] of [['takeoff', takeoff], ['landing', { mass: Number(inputs.landing.mass), rwcc: inputs.landing.rwcc }]]) {
-    const config = CELL_MAPPING[phase];
-    for (const [field, expected] of Object.entries(values)) {
-      if (String(getOutputVal(config.sheetName, config.inputs[field], false)) !== String(expected)) {
-        throw new Error(`Could not synchronize ${phase} ${field} to the workbook.`);
-      }
-    }
-  }
   refreshOutputs();
-}
-
-async function recoverMissingFields(error, saved) {
-      const fields = error.fields;
-      let restored = false;
-      for (const { id } of fields) {
-        const control = document.getElementById(id);
-        const value = saved[id];
-        if (!control || typeof value !== 'string' || !value) continue;
-        if (control instanceof HTMLSelectElement && ![...control.options].some(option => option.value === value)) continue;
-        control.value = value;
-        if (control.value === value && control.checkValidity()) restored = true;
-      }
-      if (restored) return false;
-      const version = document.getElementById('app-version')?.textContent || 'unknown';
-      const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type || 'unknown';
-      showAirportSelectionError(`${error.message} Performance results are unavailable. Version: ${version}; start type: ${navigation}.`);
-      const form = document.createElement('form');
-      form.id = 'startup-input-recovery';
-      const explanation = document.createElement('p');
-      explanation.textContent = 'Select the missing values to continue. Performance results are unavailable until the inputs are synchronized.';
-      form.append(explanation);
-      for (const { label, id } of fields) {
-        const original = document.getElementById(id);
-        if (!original) throw new Error(`Missing required control: ${id}`);
-        const wrapper = document.createElement('label');
-        wrapper.textContent = label;
-        const control = original.cloneNode(true);
-        if (control instanceof HTMLInputElement && control.type === 'range') control.type = 'number';
-        control.id = `recovery-${id}`;
-        control.removeAttribute('data-action-change');
-        control.removeAttribute('data-action-input');
-        control.required = true;
-        control.value = '';
-        wrapper.append(control);
-        form.append(wrapper);
-      }
-      const button = document.createElement('button');
-      button.type = 'submit';
-      button.textContent = 'Continue';
-      form.append(button);
-      document.querySelector('main').before(form);
-      await new Promise(resolve => form.addEventListener('submit', event => {
-        event.preventDefault();
-        for (const { id } of fields) document.getElementById(id).value = form.querySelector(`#recovery-${id}`).value;
-        form.remove();
-        resolve();
-      }, { once: true }));
-      return true;
-}
-
-async function recoverWorkbookInputs(registration, { syncWeather = true, restoreSaved = true } = {}) {
-  let saved = getPersistedFormState();
-  const invalidSaved = new Set();
-  for (const [, id] of restoreSaved ? requiredWorkbookFields(registration) : []) {
-    if (!Object.prototype.hasOwnProperty.call(saved, id)) continue;
-    const control = document.getElementById(id);
-    const value = saved[id];
-    if (!control || typeof value !== 'string' || !value) { invalidSaved.add(id); continue; }
-    control.value = value;
-    if (control.value !== value || !control.checkValidity() || (id.endsWith('-mass') && Number(value) <= 0)) invalidSaved.add(id);
-  }
-  let recovered = false;
-  const correctedFields = new Set();
-  while (true) {
-    try {
-      initializeWorkbookInputs(registration, invalidSaved, syncWeather);
-      showAirportSelectionError('');
-      return recovered ? Object.fromEntries([...correctedFields].map(id => [id, document.getElementById(id).value])) : null;
-    } catch (error) {
-      if (error.name !== 'MissingPerformanceInputsError') throw error;
-      const corrected = await recoverMissingFields(error, saved);
-      if (corrected) error.fields.forEach(({ id }) => { invalidSaved.delete(id); correctedFields.add(id); });
-      recovered = true;
-      saved = {};
-    }
-  }
-}
-
-function persistRecoveredInputs(inputs) {
-  if (!inputs || !Object.keys(inputs).length) return;
-  localStorage.setItem(getPersistedFormStateKey(), JSON.stringify({ ...getPersistedFormState(), ...inputs }));
-}
-
-async function recoverC56xRunwayConditions(savedInputs) {
-  for (const id of ['to-rwcc', 'ldg-rwcc']) {
-    const control = document.getElementById(id);
-    if (Object.prototype.hasOwnProperty.call(savedInputs, id) &&
-        !['1', '2', '3', '4', '5', '6'].includes(savedInputs[id])) control.value = '';
-  }
-  const missing = ['to', 'ldg'].filter(prefix =>
-    !['1', '2', '3', '4', '5', '6'].includes(document.getElementById(`${prefix}-rwcc`)?.value)
-  ).map(prefix => ({ id: `${prefix}-rwcc`, label: `${prefix === 'to' ? 'Take-off' : 'Landing'} RCC` }));
-  if (!missing.length) return;
-  await recoverMissingFields({ message: `Missing or invalid required performance inputs: ${missing.map(field => field.label).join(', ')}.`, fields: missing }, {});
-  persistFormState();
-  showAirportSelectionError('');
 }
 
 export function showRegistrationError(message) {
@@ -462,11 +340,10 @@ export async function init({ onWorkbookReady } = {}) {
       AppState.globalData.airports = await loadAirportDatabase();
       stage = 'application setup';
       populateAirportSelects();
-      const savedC56xInputs = getPersistedFormState();
-      restorePersistedFormState({}, { persist: false });
-      await recoverC56xRunwayConditions(savedC56xInputs);
-      if (Object.keys(savedC56xInputs).length) persistFormState();
       setupEventListeners();
+      restorePersistedFormState();
+      const c56xRwcc = document.getElementById('to-rwcc');
+      if (c56xRwcc && !['1', '2', '3', '4', '5', '6'].includes(c56xRwcc.value)) c56xRwcc.value = '6';
       updateMaxTakeoffMass();
       updateC56xTakeoffFieldLength();
       updateC56xLanding();
@@ -498,19 +375,15 @@ export async function init({ onWorkbookReady } = {}) {
     await loadData(selectedRegistration);
     stage = 'workbook initialization';
     onWorkbookReady?.(AppState.hfInstance);
-    const recoveredInputs = await recoverWorkbookInputs(selectedRegistration);
-    persistRecoveredInputs(recoveredInputs);
+    initializeWorkbookInputs(selectedRegistration);
     stage = 'airport data';
     AppState.globalData.airports = await loadAirportDatabase();
     stage = 'application setup';
 
     // Fyll rullistor och koppla eventlyssnare
     populateAirportSelects();
-    restorePersistedFormState(recoveredInputs || {}, { persist: false });
-    const laterCorrections = await recoverWorkbookInputs(selectedRegistration, { syncWeather: false, restoreSaved: false });
-    persistRecoveredInputs(laterCorrections);
-    persistFormState();
     setupEventListeners();
+    restorePersistedFormState();
     refreshOutputs();
     const savedTab = localStorage.getItem('selected_tab');
     switchTab(['dispatch', 'takeoff', 'landing'].includes(savedTab) ? savedTab : 'dispatch');
@@ -535,12 +408,11 @@ export async function init({ onWorkbookReady } = {}) {
     const initStatus = document.getElementById('initialization-status');
     if (initStatus) initStatus.textContent = 'The performance calculator could not start.';
     try { setupSettingsMenu(); } catch (settingsError) { console.error('Could not initialize settings:', settingsError); }
-    const message = error?.name === 'MissingPerformanceInputsError' ? error.message
-      : error?.name === 'WorkbookDownloadError'
-        ? 'The aircraft workbook could not be downloaded. Check your connection or Settings → Offline use.'
-        : stage === 'aircraft workbook'
-          ? 'The aircraft workbook could not be processed.'
-          : `An error occurred during ${stage}.`;
+    const message = error?.name === 'WorkbookDownloadError'
+      ? 'The aircraft workbook could not be downloaded. Check your connection or Settings → Offline use.'
+      : stage === 'aircraft workbook'
+        ? 'The aircraft workbook could not be processed.'
+        : `An error occurred during ${stage}.`;
     const version = document.getElementById('app-version')?.textContent || 'unknown';
     const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type || 'unknown';
     showAirportSelectionError(

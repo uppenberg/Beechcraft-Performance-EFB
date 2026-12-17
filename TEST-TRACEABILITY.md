@@ -134,16 +134,6 @@ Varje krav-ID är avsett att behållas även om testfiler flyttas. Testreferense
 
 ## 1. Start, flygplansval och indata
 
-**INIT-RECOVERY-55 / P0**
-- **Krav och risk:** Issue #55. Saknade eller ogiltiga startvärden får inte ersättas
-  med antaganden och resultat ska vara spärrade tills rätt arbetsbok är synkroniserad.
-- **Testkoppling:** [Riktade starttester](tests/initialization-and-limits.spec.js)
-  täcker RCC, massa, klaff, anti-is och B190-teknik, sparat tillstånd, misslyckad
-  senare flygplatsladdning samt misslyckad arbetsbokssynkronisering.
-- **Status:** Delvis verifierad i Chromium; fysisk iPad/ForeFlight och installerad
-  app kontrolleras av användaren. Tester använder befintlig cellmappning och är
-  inte en oberoende granskning av mappningen mot flygplansreferenserna.
-
 **INIT-DIAGNOSTICS-54 / P1**
 - **Krav och risk:** Issue #54. Identifiera berörda fält och startkontext utan
   onödiga operativa uppgifter; skilj nedladdningsfel från felaktigt datainnehåll.
