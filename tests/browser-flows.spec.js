@@ -643,6 +643,7 @@ test('BE20 to B190 and C56X model changes require confirmation and load the sele
   await page.locator('.aircraft-change-confirm').click();
   await expect(registration).toHaveValue('SE-RIJ');
   await expect(page.locator('#to-mass')).toHaveAttribute('max', '20000');
+  await expect(page.locator('#page-takeoff')).toBeVisible();
   await expect(page.locator('#to-flaps option')).toHaveText(['Flaps 15°', 'Flaps 7°']);
   await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await expect(page.locator('#c56x-takeoff-performance')).toBeVisible();

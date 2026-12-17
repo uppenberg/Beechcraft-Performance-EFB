@@ -25,16 +25,21 @@ export async function loadData(registration) {
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), 20000);
     let response;
+    let arrayBuffer;
     try {
       response = await fetch(basePath, { signal: controller.signal });
+      if (!response.ok) throw new Error('Workbook download failed.');
+      arrayBuffer = await response.arrayBuffer();
+    } catch (error) {
+      const downloadError = new Error('Could not download the aircraft workbook.');
+      downloadError.name = 'WorkbookDownloadError';
+      downloadError.cause = error;
+      throw downloadError;
     } finally {
       window.clearTimeout(timeoutId);
     }
     console.log("3. Fetch klar, status:", response.status);
 
-    if (!response.ok) throw new Error(`Kunde inte hämta filen (${response.statusText})`);
-
-    const arrayBuffer = await response.arrayBuffer();
     console.log("4. ArrayBuffer inläst, läser med XLSX...");
 
     const workbook = XLSX.read(arrayBuffer, { type: 'array', cellFormula: true, cellValue: true });

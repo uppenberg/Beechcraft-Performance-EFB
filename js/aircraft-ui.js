@@ -1,5 +1,5 @@
 import { getAirportRows, showAirportSelectionError, switchTab } from './airport-ui.js';
-import { AIRCRAFT_REGISTRATIONS, AIRCRAFT_TYPE_BY_REGISTRATION, AppState, CELL_MAPPING, MASS_SLIDER_RANGES_BY_TYPE, MAX_DESIGN_LANDING_WEIGHT_LB_BY_TYPE, TAKEOFF_FLAPS_OPTIONS_BY_TYPE, configureAircraftRegistrationOptions } from './app-state.js';
+import { AIRCRAFT_REGISTRATIONS, AIRCRAFT_TYPE_BY_REGISTRATION, AppState, CELL_MAPPING, MASS_SLIDER_RANGES_BY_TYPE, MAX_DESIGN_LANDING_WEIGHT_LB_BY_TYPE, TAKEOFF_FLAPS_OPTIONS_BY_TYPE, configureAircraftRegistrationOptions, getPersistedFormStateKey } from './app-state.js';
 import { updateC56xTakeoffFieldLength, updateMaxTakeoffMass } from './c56x-ui.js';
 import { checkOfflineData, registerAppServiceWorker, setupSettingsMenu } from './offline-ui.js';
 import { fetchMetarForAirport } from './results-ui.js';
@@ -255,10 +255,10 @@ async function recoverMissingFields(error, saved) {
       return true;
 }
 
-async function recoverWorkbookInputs(registration) {
+async function recoverWorkbookInputs(registration, { syncWeather = true, restoreSaved = true } = {}) {
   let saved = getPersistedFormState();
   const invalidSaved = new Set();
-  for (const [, id] of requiredWorkbookFields(registration)) {
+  for (const [, id] of restoreSaved ? requiredWorkbookFields(registration) : []) {
     if (!Object.prototype.hasOwnProperty.call(saved, id)) continue;
     const control = document.getElementById(id);
     const value = saved[id];
@@ -270,7 +270,7 @@ async function recoverWorkbookInputs(registration) {
   const correctedFields = new Set();
   while (true) {
     try {
-      initializeWorkbookInputs(registration, invalidSaved);
+      initializeWorkbookInputs(registration, invalidSaved, syncWeather);
       showAirportSelectionError('');
       return recovered ? Object.fromEntries([...correctedFields].map(id => [id, document.getElementById(id).value])) : null;
     } catch (error) {
@@ -281,6 +281,11 @@ async function recoverWorkbookInputs(registration) {
       saved = {};
     }
   }
+}
+
+function persistRecoveredInputs(inputs) {
+  if (!inputs || !Object.keys(inputs).length) return;
+  localStorage.setItem(getPersistedFormStateKey(), JSON.stringify({ ...getPersistedFormState(), ...inputs }));
 }
 
 async function recoverC56xRunwayConditions(savedInputs) {
@@ -494,19 +499,21 @@ export async function init({ onWorkbookReady } = {}) {
     stage = 'workbook initialization';
     onWorkbookReady?.(AppState.hfInstance);
     const recoveredInputs = await recoverWorkbookInputs(selectedRegistration);
+    persistRecoveredInputs(recoveredInputs);
     stage = 'airport data';
     AppState.globalData.airports = await loadAirportDatabase();
     stage = 'application setup';
 
     // Fyll rullistor och koppla eventlyssnare
     populateAirportSelects();
+    restorePersistedFormState(recoveredInputs || {}, { persist: false });
+    const laterCorrections = await recoverWorkbookInputs(selectedRegistration, { syncWeather: false, restoreSaved: false });
+    persistRecoveredInputs(laterCorrections);
+    persistFormState();
     setupEventListeners();
-    restorePersistedFormState(recoveredInputs || {});
-    initializeWorkbookInputs(selectedRegistration, new Set(), false);
-    if (recoveredInputs) persistFormState();
     refreshOutputs();
     const savedTab = localStorage.getItem('selected_tab');
-    switchTab(['dispatch', 'landing'].includes(savedTab) ? savedTab : 'takeoff');
+    switchTab(['dispatch', 'takeoff', 'landing'].includes(savedTab) ? savedTab : 'dispatch');
     ['to', 'ldg'].forEach((prefix) => {
       if (getAirportRows(AppState.airportSelection[prefix].icao).length) {
         fetchMetarForAirport(prefix);
@@ -528,9 +535,12 @@ export async function init({ onWorkbookReady } = {}) {
     const initStatus = document.getElementById('initialization-status');
     if (initStatus) initStatus.textContent = 'The performance calculator could not start.';
     try { setupSettingsMenu(); } catch (settingsError) { console.error('Could not initialize settings:', settingsError); }
-    const message = error?.name === 'MissingPerformanceInputsError'
-      ? error.message
-      : `An error occurred during ${stage}.`;
+    const message = error?.name === 'MissingPerformanceInputsError' ? error.message
+      : error?.name === 'WorkbookDownloadError'
+        ? 'The aircraft workbook could not be downloaded. Check your connection or Settings → Offline use.'
+        : stage === 'aircraft workbook'
+          ? 'The aircraft workbook could not be processed.'
+          : `An error occurred during ${stage}.`;
     const version = document.getElementById('app-version')?.textContent || 'unknown';
     const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type || 'unknown';
     showAirportSelectionError(

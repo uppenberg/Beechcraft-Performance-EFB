@@ -73,6 +73,7 @@ test('startup identifies missing inputs without suggesting offline repair', cata
     await gate;
     await route.continue();
   });
+  await page.route('**/version.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: "self.APP_VERSION = 'diagnostic-test';" }));
   await page.addInitScript(() => localStorage.setItem('selected_reg', 'SE-LTL'));
   const opening = page.goto('/');
   await requested;
@@ -84,8 +85,8 @@ test('startup identifies missing inputs without suggesting offline repair', cata
   await opening;
   const error = page.locator('#airport-selection-error');
   await expect(error).toContainText('Take-off RCC, Landing RCC');
-  await expect(error).toContainText('Version:');
-  await expect(error).toContainText('start type:');
+  await expect(error).toContainText('Version: vdiagnostic-test');
+  await expect(error).toContainText('start type: navigate');
   await expect(error).not.toContainText('Offline use');
   await expect(page.locator('main')).toBeHidden();
   await page.locator('#recovery-to-rwcc').selectOption('3');
@@ -137,6 +138,25 @@ for (const savedTab of [null, 'invalid']) {
   });
 }
 
+test('Dispatch remains the default if the saved tab disappears during startup', catalog(
+  'Remove the saved tab while the workbook loads.',
+  'Dispatch is shown when initialization finishes.',
+  'Apply the same default at both startup and final tab restoration.'
+), async ({ page }) => {
+  let release;
+  let started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requested = new Promise(resolve => { started = resolve; });
+  await page.route('**/data/se-ltl.xlsx', async route => { started(); await gate; await route.continue(); });
+  const loading = page.goto('/');
+  await requested;
+  await page.evaluate(() => localStorage.removeItem('selected_tab'));
+  release();
+  await loading;
+  await waitForAppInitialization(page);
+  await expect(page.locator('#page-dispatch')).toBeVisible();
+});
+
 test('startup restores a saved RCC when the control loses its selection', catalog(
   'Save RCC 3, then clear the take-off control during the next workbook load.',
   'Startup completes without user input and both form and workbook retain RCC 3.',
@@ -176,6 +196,99 @@ test('invalid saved RCC is not replaced by a default', catalog(
   });
   await page.reload();
   await expect(page.locator('#recovery-to-rwcc')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('main')).toBeHidden();
+});
+
+test('a corrected RCC survives a later airport data failure', catalog(
+  'An invalid saved RCC is corrected before airport database loading fails.',
+  'The correction is preserved through the failure and the following reload.',
+  'Do not lose a validated user correction during a later startup failure.'
+), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.evaluate(() => {
+    localStorage.setItem(BeechcraftApp.state.getPersistedFormStateKey(), JSON.stringify({ 'to-rwcc': 'invalid', 'ldg-rwcc': '2' }));
+  });
+  await page.route('**/data/airports.json', route => route.fulfill({ status: 503, body: 'unavailable' }));
+  await page.reload();
+  await page.locator('#recovery-to-rwcc').selectOption('3');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.locator('#airport-selection-error')).toContainText('airport data');
+  await expect(page.locator('main')).toBeHidden();
+  await page.unroute('**/data/airports.json');
+  await page.reload();
+  await waitForAppInitialization(page);
+  await expect(page.locator('#to-rwcc')).toHaveValue('3');
+  await expect(page.locator('#ldg-rwcc')).toHaveValue('2');
+});
+
+test('an input lost during airport loading is recovered before results are shown', catalog(
+  'Clear a required input while the airport database request is delayed.',
+  'The known saved input is restored and synchronized before performance is shown.',
+  'Protect the later asynchronous startup boundary from stale workbook results.'
+), async ({ page }) => {
+  await openApp(page, 'SE-LTL');
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
+  await page.locator('#to-rwcc').selectOption('3');
+  let release;
+  let started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requested = new Promise(resolve => { started = resolve; });
+  await page.route('**/data/airports.json', async route => { started(); await gate; await route.continue(); });
+  const loading = page.reload();
+  await requested;
+  await page.evaluate(() => { document.getElementById('to-rwcc').value = ''; });
+  await expect(page.locator('main')).toBeHidden();
+  release();
+  await loading;
+  await waitForAppInitialization(page);
+  await expect(page.locator('#to-rwcc')).toHaveValue('3');
+  expect(await page.evaluate(() => {
+    const config = BeechcraftApp.state.CELL_MAPPING.takeoff;
+    return BeechcraftApp.workbookEngine.getOutputVal(config.sheetName, config.inputs.rwcc, false);
+  })).toBe(3);
+});
+
+test('an unknown input lost during airport loading can be corrected', catalog(
+  'Clear an unsaved RCC while airport data is loading.',
+  'Performance stays hidden until the user corrects the missing RCC.',
+  'Recover a late missing input without guessing an operational value.'
+), async ({ page }) => {
+  let release;
+  let started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requested = new Promise(resolve => { started = resolve; });
+  await page.route('**/data/airports.json', async route => { started(); await gate; await route.continue(); });
+  const loading = page.goto('/');
+  await requested;
+  await page.evaluate(() => { document.getElementById('to-rwcc').value = ''; });
+  release();
+  await loading;
+  await expect(page.locator('#recovery-to-rwcc')).toBeVisible();
+  await expect(page.locator('main')).toBeHidden();
+  await page.locator('#recovery-to-rwcc').selectOption('3');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await waitForAppInitialization(page);
+  await expect(page.locator('#to-rwcc')).toHaveValue('3');
+});
+
+test('workbook synchronization failure never displays performance results', catalog(
+  'The workbook rejects an input update during initialization.',
+  'The app reports startup failure and keeps the performance interface hidden.',
+  'Prevent stale workbook values from being presented as valid results.'
+), async ({ page }) => {
+  let release;
+  let started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requested = new Promise(resolve => { started = resolve; });
+  await page.route('**/data/airports.json', async route => { started(); await gate; await route.continue(); });
+  const loading = page.goto('/');
+  await requested;
+  await page.evaluate(() => {
+    BeechcraftApp.state.AppState.hfInstance.setCellContents = () => { throw new Error('injected sync failure'); };
+  });
+  release();
+  await loading;
+  await expect(page.locator('#airport-selection-error')).toContainText('Could not initialize');
   await expect(page.locator('main')).toBeHidden();
 });
 
@@ -246,6 +359,28 @@ test('startup identifies airport data errors without claiming a download failure
   const error = page.locator('#airport-selection-error');
   await expect(error).toContainText('airport data');
   await expect(error).not.toContainText('Offline use');
+  await expect(page.locator('main')).toBeHidden();
+});
+
+test('workbook download and processing failures produce distinct diagnostics', catalog(
+  'The workbook request first fails, then returns malformed content.',
+  'Only the download failure suggests checking offline files; neither exposes the response body.',
+  'Provide useful diagnostics without misclassifying corrupt data or disclosing arbitrary data.'
+), async ({ page }) => {
+  await page.route('**/data/se-ltl.xlsx', route => route.fulfill({ status: 503, body: 'private-test-sentinel' }));
+  await page.goto('/');
+  const error = page.locator('#airport-selection-error');
+  await expect(error).toContainText('could not be downloaded');
+  await expect(error).toContainText('Offline use');
+  await expect(error).toContainText('start type: navigate');
+  await expect(error).not.toContainText('private-test-sentinel');
+  await page.unroute('**/data/se-ltl.xlsx');
+  await page.route('**/data/se-ltl.xlsx', route => route.fulfill({ status: 200, body: 'private-test-sentinel' }));
+  await page.reload();
+  await expect(error).toContainText('could not be processed');
+  await expect(error).toContainText('start type: reload');
+  await expect(error).not.toContainText('Offline use');
+  await expect(error).not.toContainText('private-test-sentinel');
   await expect(page.locator('main')).toBeHidden();
 });
 
