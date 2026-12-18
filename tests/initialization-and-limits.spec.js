@@ -1,4 +1,4 @@
-﻿const { test, expect } = require('./support/coverage-test');
+const { test, expect } = require('./support/coverage-test');
 const { openApp, waitForAppInitialization, blockExternalRequests, chooseAirport, fillWeather, setServerMode } = require('./support/app-helpers');
 const catalog = (input, pass, purpose) => ({ annotation: [
   { type: 'catalog-input', description: input },
@@ -57,6 +57,176 @@ test('performance stays hidden until the workbook and visible inputs are synchro
   await expect(page.locator('main')).toBeVisible();
   await expect(page.locator('#global-registration')).toBeEnabled();
   await expect(page.locator('#initialization-status')).toHaveCount(0);
+});
+
+for (const tab of ['takeoff', 'landing']) {
+  test(`startup restores the ${tab} tab after reload`, catalog(
+    `Select ${tab} and reload the app.`,
+    `The ${tab} page remains active and the choice stays saved.`,
+    'Preserve the last-used page across startup.'
+  ), async ({ page }) => {
+    await openApp(page, 'SE-LTL');
+    await page.getByRole('button', { name: tab === 'takeoff' ? 'Take-off' : 'Landing', exact: true }).click();
+    await page.reload();
+    await waitForAppInitialization(page);
+    await expect(page.locator(`#page-${tab}`)).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('selected_tab'))).toBe(tab);
+  });
+}
+
+for (const savedTab of [null, 'invalid']) {
+  test(`startup uses Dispatch for ${savedTab === null ? 'missing' : 'invalid'} saved tab`, catalog(
+    'Start with no valid saved page selection.',
+    'Dispatch is active after startup.',
+    'Handle missing and invalid saved tabs consistently.'
+  ), async ({ page }) => {
+    await page.addInitScript((tab) => {
+      localStorage.setItem('selected_reg', 'SE-LTL');
+      if (tab === null) localStorage.removeItem('selected_tab');
+      else localStorage.setItem('selected_tab', tab);
+    }, savedTab);
+    await page.goto('/');
+    await waitForAppInitialization(page);
+    await expect(page.locator('#page-dispatch')).toBeVisible();
+  });
+}
+
+test('Dispatch remains the default if the saved tab disappears during startup', catalog(
+  'Remove the saved tab while the workbook loads.',
+  'Dispatch is shown when initialization finishes.',
+  'Apply the same default at both startup and final tab restoration.'
+), async ({ page }) => {
+  let release;
+  let started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requested = new Promise(resolve => { started = resolve; });
+  await page.route('**/data/se-ltl.xlsx', async route => { started(); await gate; await route.continue(); });
+  const loading = page.goto('/');
+  await requested;
+  await page.evaluate(() => localStorage.removeItem('selected_tab'));
+  release();
+  await loading;
+  await waitForAppInitialization(page);
+  await expect(page.locator('#page-dispatch')).toBeVisible();
+});
+
+test('C56X defaults to Dispatch if the saved tab disappears during startup', catalog(
+  'Start C56X on Landing and remove the saved tab while airport data loads.',
+  'Dispatch is active and saved after initialization.',
+  'Apply the same tab fallback to C56X and workbook startup.'
+), async ({ page }) => {
+  let release;
+  let started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requested = new Promise(resolve => { started = resolve; });
+  await page.addInitScript(() => {
+    localStorage.setItem('selected_reg', 'SE-RIJ');
+    localStorage.setItem('selected_tab', 'landing');
+  });
+  await page.route('**/data/airports.json', async route => { started(); await gate; await route.continue(); });
+  const loading = page.goto('/');
+  await requested;
+  await page.evaluate(() => localStorage.removeItem('selected_tab'));
+  release();
+  await loading;
+  await waitForAppInitialization(page);
+  await expect(page.locator('#page-dispatch')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('selected_tab'))).toBe('dispatch');
+});
+
+test('startup identifies missing workbook inputs without exposing their values', catalog(
+  'Remove multiple required input controls while the workbook loads.',
+  'The error names each affected field and includes startup context without offline advice.',
+  'Diagnose the missing input scenario reported in issue 54.'
+), async ({ page }) => {
+  let release;
+  let started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requested = new Promise(resolve => { started = resolve; });
+  await page.route('**/data/se-ltl.xlsx', async route => { started(); await gate; await route.continue(); });
+  const loading = page.goto('/');
+  await requested;
+  await page.evaluate(() => {
+    for (const id of ['to-mass', 'ldg-mass', 'to-rwcc', 'ldg-rwcc', 'to-flaps', 'to-anti-ice']) {
+      document.getElementById(id).remove();
+    }
+  });
+  release();
+  await loading;
+  const error = page.locator('#airport-selection-error');
+  for (const field of ['take-off mass', 'landing mass', 'take-off RCC', 'landing RCC', 'take-off flaps', 'take-off anti-ice']) {
+    await expect(error).toContainText(field);
+  }
+  await expect(error).toContainText('workbook initialization');
+  await expect(error).toContainText('Version: v');
+  await expect(error).toContainText('start type: navigate');
+  await expect(error).not.toContainText('Offline use');
+  await expect(page.locator('main')).toBeHidden();
+});
+
+test('startup reports invalid saved custom airport data', catalog(
+  'Enable custom airports with malformed saved data.',
+  'The startup error identifies custom airport data and points to its settings.',
+  'Preserve an actionable cause when airport data cannot be loaded.'
+), async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('custom_airport_enabled', 'true');
+    localStorage.setItem('custom_airports', 'private-test-sentinel');
+  });
+  await page.goto('/');
+  const error = page.locator('#airport-selection-error');
+  await expect(error).toContainText('Saved custom airport data is invalid');
+  await expect(error).toContainText('Settings → Custom Airport');
+  await expect(error).not.toContainText('private-test-sentinel');
+  await expect(error).not.toContainText('Offline use');
+});
+
+test('startup identifies airport data errors without claiming a download failure', catalog(
+  'The airport database loads with an invalid format.',
+  'Startup reports the airport data stage without suggesting offline repair.',
+  'Avoid diagnosing malformed data as missing offline files.'
+), async ({ page }) => {
+  await page.route('**/data/airports.json', (route) => route.fulfill({
+    status: 200, contentType: 'application/json', body: '{}',
+  }));
+  await page.goto('/');
+  const error = page.locator('#airport-selection-error');
+  await expect(error).toContainText('airport data');
+  await expect(error).not.toContainText('Offline use');
+  await expect(page.locator('main')).toBeHidden();
+});
+
+test('workbook download and processing failures produce distinct diagnostics', catalog(
+  'The workbook request first fails, then returns malformed content.',
+  'Only the download failure suggests checking offline files; neither exposes the response body.',
+  'Provide useful diagnostics without misclassifying corrupt data or disclosing arbitrary data.'
+), async ({ page }) => {
+  await page.route('**/data/se-ltl.xlsx', route => route.fulfill({ status: 503, body: 'private-test-sentinel' }));
+  await page.goto('/');
+  const error = page.locator('#airport-selection-error');
+  await expect(error).toContainText('could not be downloaded');
+  await expect(error).toContainText('Offline use');
+  await expect(error).toContainText('start type: navigate');
+  await expect(error).not.toContainText('private-test-sentinel');
+  await page.unroute('**/data/se-ltl.xlsx');
+  await page.route('**/data/se-ltl.xlsx', route => route.fulfill({ status: 200, body: 'private-test-sentinel' }));
+  await page.reload();
+  await expect(error).toContainText('could not be processed');
+  await expect(error).toContainText('start type: reload');
+  await expect(error).not.toContainText('Offline use');
+  await expect(error).not.toContainText('private-test-sentinel');
+  await expect(page.locator('main')).toBeHidden();
+});
+
+test('startup diagnostics report an unknown version when version information is unavailable', catalog(
+  'Start without version information and fail the workbook download.',
+  'The startup diagnostic reports the version as unknown.',
+  'Avoid reporting an undefined value as an application version.'
+), async ({ page }) => {
+  await page.route('**/version.js', route => route.abort());
+  await page.route('**/data/se-ltl.xlsx', route => route.fulfill({ status: 503 }));
+  await page.goto('/');
+  await expect(page.locator('#airport-selection-error')).toContainText('Version: unknown;');
 });
 
 test('version.js is the single release marker and does not block calculator startup', async ({ page }) => {

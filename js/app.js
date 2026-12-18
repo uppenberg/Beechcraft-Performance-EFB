@@ -126,7 +126,8 @@ document.addEventListener('focus', (event) => {
 }, true);
 
 document.addEventListener('DOMContentLoaded', () => {
-  airports.switchTab('dispatch');
+  const savedTab = localStorage.getItem('selected_tab');
+  airports.switchTab(['dispatch', 'takeoff', 'landing'].includes(savedTab) ? savedTab : 'dispatch');
   const initialization = aircraft.init({ onWorkbookReady: setDispatchWorkbookTemplate });
   initialization.then(() => {
     if (state.AppState.appInitializationFailed) return;

@@ -954,9 +954,9 @@ test('verification locks Dispatch and opens Take-off after one second', catalog(
   await page.getByRole('button', { name: 'Landing', exact: true }).click();
   await page.clock.fastForward(1100);
   await expect(page.locator('#page-landing')).toBeVisible();
-  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   await page.reload();
   await expect(page.locator('#global-registration')).toBeEnabled({ timeout: 30000 });
+  await expect(page.locator('#page-landing')).toBeVisible();
   await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   await expect(verify).toHaveAttribute('aria-pressed', 'true');
   await expect(cards.first().locator('[data-field="icao"]')).toBeDisabled();

@@ -145,6 +145,23 @@ export function configureTakeoffTechnique(registration) {
 // Workbook defaults and visible controls must agree before any results are rendered.
 // Weather comes from the workbook when it has a valid number; saved form inputs
 // are restored afterwards. The C56X engine does not use workbook cells.
+class WorkbookInputError extends Error {}
+
+function startupErrorMessage(error, stage) {
+  if (error instanceof WorkbookInputError) return `During workbook initialization: ${error.message}`;
+  if (error?.name === 'InvalidCustomAirportDataError') {
+    return 'Saved custom airport data is invalid. Check Settings → Custom Airport.';
+  }
+  if (error?.name === 'CustomAirportConflictError') {
+    return 'A custom airport ICAO already exists in the airport database. Check Settings → Custom Airport.';
+  }
+  if (error?.name === 'WorkbookDownloadError') {
+    return 'The aircraft workbook could not be downloaded. Check your connection or Settings → Offline use.';
+  }
+  if (stage === 'aircraft workbook') return 'The aircraft workbook could not be processed.';
+  return `An error occurred during ${stage}.`;
+}
+
 export function initializeWorkbookInputs(registration) {
   if (AIRCRAFT_REGISTRATIONS[registration]?.performanceEngine !== 'workbook' || !AppState.hfInstance) {
     throw new Error('A workbook must be loaded before synchronizing its inputs.');
@@ -155,17 +172,24 @@ export function initializeWorkbookInputs(registration) {
     const config = CELL_MAPPING[sheetType];
     for (const [controlName, field] of Object.entries(weatherFields)) {
       const control = document.getElementById(`${prefix}-${controlName}`);
-      if (!control) throw new Error(`Missing ${prefix} ${controlName} input.`);
+      if (!control) throw new WorkbookInputError(`Missing ${prefix} ${controlName} input.`);
       const value = getOutputVal(config.sheetName, config.inputs[field], false);
       control.value = typeof value === 'number' && Number.isFinite(value) ? String(value) : '';
     }
   }
 
   const inputs = readPerformanceInputs(document);
-  if (!inputs.takeoff.mass || !inputs.landing.mass || !inputs.takeoff.rwcc || !inputs.landing.rwcc ||
-      !inputs.takeoff.flaps || !inputs.takeoff.antiIce) {
-    throw new Error('A required workbook performance input is missing.');
-  }
+  const invalidMass = (value) => !value.trim() || !Number.isFinite(Number(value)) || Number(value) <= 0;
+  const invalidFields = [
+    [invalidMass(inputs.takeoff.mass), 'take-off mass'],
+    [invalidMass(inputs.landing.mass), 'landing mass'],
+    [!inputs.takeoff.rwcc, 'take-off RCC'],
+    [!inputs.landing.rwcc, 'landing RCC'],
+    [!inputs.takeoff.flaps, 'take-off flaps'],
+    [!inputs.takeoff.antiIce, 'take-off anti-ice'],
+    [AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190' && !inputs.takeoff.technique, 'take-off technique'],
+  ].filter(([invalid]) => invalid).map(([, label]) => label);
+  if (invalidFields.length) throw new WorkbookInputError(`Missing or invalid workbook inputs: ${invalidFields.join(', ')}.`);
   const takeoff = {
     mass: Number(inputs.takeoff.mass),
     rwcc: inputs.takeoff.rwcc,
@@ -173,7 +197,6 @@ export function initializeWorkbookInputs(registration) {
     antiIce: inputs.takeoff.antiIce,
   };
   if (AIRCRAFT_TYPE_BY_REGISTRATION[registration] === 'B190') {
-    if (!inputs.takeoff.technique) throw new Error('A take-off technique is required for B190.');
     takeoff.technique = inputs.takeoff.technique;
   }
   updateEngineCellValues('takeoff', takeoff);
@@ -277,6 +300,7 @@ function finishInitialization() {
 
 // 1. Huvudfunktion som kör igång allt i rätt ordning
 export async function init({ onWorkbookReady } = {}) {
+  let stage = 'application setup';
   try {
     const warningDialog = document.getElementById('aircraft-change-dialog');
     warningDialog?.addEventListener('cancel', cancelAircraftTypeChange);
@@ -287,7 +311,8 @@ export async function init({ onWorkbookReady } = {}) {
       const installedVersion = activeWorkerUrl
         ? new URL(activeWorkerUrl).searchParams.get('v')
         : null;
-      versionElement.textContent = `v${installedVersion || window.APP_VERSION}`;
+      const version = installedVersion || window.APP_VERSION;
+      versionElement.textContent = version ? `v${version}` : 'unknown';
     }
 
     console.log("Startar PWA och laddar data...");
@@ -317,7 +342,9 @@ export async function init({ onWorkbookReady } = {}) {
     if (selectedAircraft.performanceEngine === 'c56x') {
       configureC56xRunwayInputs(selectedRegistration);
       configureC56xLandingPage(selectedRegistration);
+      stage = 'C56X performance data';
       await loadC56xPerformanceData();
+      stage = 'application setup';
       const c56xPerformance = document.getElementById('c56x-takeoff-performance');
       if (c56xPerformance) c56xPerformance.hidden = false;
       [
@@ -333,7 +360,9 @@ export async function init({ onWorkbookReady } = {}) {
       const maxMassTitle = document.getElementById('max-to-mass-title');
       if (maxMassTitle) maxMassTitle.textContent = 'Max take-off mass, current setup';
 
+      stage = 'airport data';
       AppState.globalData.airports = await loadAirportDatabase();
+      stage = 'application setup';
       populateAirportSelects();
       setupEventListeners();
       restorePersistedFormState();
@@ -342,7 +371,8 @@ export async function init({ onWorkbookReady } = {}) {
       updateMaxTakeoffMass();
       updateC56xTakeoffFieldLength();
       updateC56xLanding();
-      if (['dispatch', 'landing'].includes(localStorage.getItem('selected_tab'))) switchTab(localStorage.getItem('selected_tab'));
+      const savedTab = localStorage.getItem('selected_tab');
+      switchTab(['dispatch', 'takeoff', 'landing'].includes(savedTab) ? savedTab : 'dispatch');
       ['to', 'ldg'].forEach((prefix) => {
         if (getAirportRows(AppState.airportSelection[prefix].icao).length) {
           fetchMetarForAirport(prefix);
@@ -366,10 +396,14 @@ export async function init({ onWorkbookReady } = {}) {
     }
 
     // Ladda in Excel och skapa HyperFormula-instansen
+    stage = 'aircraft workbook';
     await loadData(selectedRegistration);
+    stage = 'workbook initialization';
     onWorkbookReady?.(AppState.hfInstance);
     initializeWorkbookInputs(selectedRegistration);
+    stage = 'airport data';
     AppState.globalData.airports = await loadAirportDatabase();
+    stage = 'application setup';
 
     // Fyll rullistor och koppla eventlyssnare
     populateAirportSelects();
@@ -377,7 +411,7 @@ export async function init({ onWorkbookReady } = {}) {
     restorePersistedFormState();
     refreshOutputs();
     const savedTab = localStorage.getItem('selected_tab');
-    switchTab(['dispatch', 'landing'].includes(savedTab) ? savedTab : 'takeoff');
+    switchTab(['dispatch', 'takeoff', 'landing'].includes(savedTab) ? savedTab : 'dispatch');
     ['to', 'ldg'].forEach((prefix) => {
       if (getAirportRows(AppState.airportSelection[prefix].icao).length) {
         fetchMetarForAirport(prefix);
@@ -397,11 +431,14 @@ export async function init({ onWorkbookReady } = {}) {
     const registration = document.getElementById('global-registration');
     if (registration) registration.disabled = false;
     const initStatus = document.getElementById('initialization-status');
-    if (initStatus) initStatus.textContent = 'Performance data could not be loaded.';
-    setupSettingsMenu();
+    if (initStatus) initStatus.textContent = 'The performance calculator could not start.';
+    try { setupSettingsMenu(); } catch (settingsError) { console.error('Could not initialize settings:', settingsError); }
+    const message = startupErrorMessage(error, stage);
+    const version = document.getElementById('app-version')?.textContent || 'unknown';
+    const navigation = performance.getEntriesByType?.('navigation')?.[0]?.type || 'unknown';
     showAirportSelectionError(
-      `Could not initialize the performance calculator: ${error.message} ` +
-      'Open Settings → Offline use to check or download missing files.'
+      `Could not initialize the performance calculator: ${message} ` +
+      `Performance results are unavailable. Version: ${version}; start type: ${navigation}.`
     );
     checkOfflineData();
   }

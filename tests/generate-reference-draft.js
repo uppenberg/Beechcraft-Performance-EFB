@@ -40,6 +40,7 @@ async function captureModel(browser, baseURL, aircraft) {
   await page.goto(baseURL);
   await waitForInit(page);
 
+  await page.getByRole('button', { name: 'Take-off', exact: true }).click();
   await page.locator('#to-airport-icao').fill('ESSA');
   await page.locator('#to-airport-rwy').selectOption('01L');
   const takeoffWeather = {
