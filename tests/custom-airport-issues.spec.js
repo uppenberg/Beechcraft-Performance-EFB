@@ -325,6 +325,7 @@ test('#37 invalidates Dispatch when a selected custom source is disabled', catal
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('custom_airports')).length)).toBe(2);
   await page.reload();
   await expect(page.locator('#dispatch-verify')).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click();
   await page.locator('#settings-toggle').click();
   await page.locator('#custom-airport-checkbox').check();
   await expect(page.locator('#dispatch-verify')).toBeEnabled({ timeout: 30000 });
