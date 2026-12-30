@@ -13,3 +13,7 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 
 Edit the "Label in our tracker" column to match whatever vocabulary you actually use.
+
+
+## QA severity
+P0 potential critical safety, P1 serious safety/compliance, P2 verified other defect or test gap, P3 improvement. Severity is separate from triage status. Do not create labels or apply them during dry run; verify actual labels before future activation.

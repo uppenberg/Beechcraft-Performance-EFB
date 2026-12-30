@@ -72,3 +72,6 @@ When Matt Pocock skills are available, use them proportionally to the task.
 Read the relevant skill's `SKILL.md` before applying it.
 Use only skills installed in the current environment.
 Avoid unnecessary ceremony for small changes.
+
+## Independent QA mandate
+For Dot QA, DOT-QA-SPECIFICATION.md governs the authorized audit. General implementation, refactoring, publishing, closing and deletion instructions do not authorize those actions in dry run. Audit frozen product SHA; report conflicts, never weaken verification. Use continuous-qa skill.
