@@ -1,0 +1,1251 @@
+{
+  "baseline": "8db4e20b985febc9839407db95eea39b393943d3",
+  "method": "actual requirement headings prior to open issues, direct test-file links and reversed manual catalog; candidate file links only, not current approved requirements coverage",
+  "rows": [
+    {
+      "id": "INIT-DIAGNOSTICS-54",
+      "priority": "P1",
+      "direct": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "INIT-TAB-27",
+      "priority": "P1",
+      "direct": [
+        "tests/browser-flows.spec.js",
+        "tests/dispatch.spec.js",
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "INIT-01",
+      "priority": "P0",
+      "direct": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "catalog": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "INIT-02",
+      "priority": "P0",
+      "direct": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "catalog": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "INIT-03",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/browser-flows.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "INIT-04",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [
+        "tests/recent-code-regressions.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "INIT-05",
+      "priority": "P0",
+      "direct": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/initialization-and-limits.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "INIT-06",
+      "priority": "P1",
+      "direct": [
+        "tests/stress.spec.js"
+      ],
+      "catalog": [
+        "tests/stress.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "INIT-07",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/initialization-and-limits.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "INIT-08",
+      "priority": "P0",
+      "direct": [
+        "tests/node/performance-inputs.spec.js"
+      ],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/node/performance-limits.spec.js",
+        "tests/stress.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "INIT-09",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/stress.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "CALC-01",
+      "priority": "P0",
+      "direct": [
+        "tests/node/performance-limits.spec.js"
+      ],
+      "catalog": [
+        "tests/node/performance-limits.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "CALC-02",
+      "priority": "P0",
+      "direct": [
+        "tests/node/performance-limits.spec.js"
+      ],
+      "catalog": [
+        "tests/calculations.spec.js",
+        "tests/node/performance-limits.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "CALC-03",
+      "priority": "P0",
+      "direct": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "catalog": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "CALC-04",
+      "priority": "P0",
+      "direct": [
+        "tests/node/performance-limits.spec.js"
+      ],
+      "catalog": [
+        "tests/initialization-and-limits.spec.js",
+        "tests/node/performance-limits.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "CALC-05",
+      "priority": "P0",
+      "direct": [
+        "tests/node/performance-inputs.spec.js"
+      ],
+      "catalog": [
+        "tests/afm-landing.spec.js",
+        "tests/afm-performance-battery.spec.js",
+        "tests/calculations.spec.js",
+        "tests/metar.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "CALC-06",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "CALC-07",
+      "priority": "P0",
+      "direct": [
+        "tests/browser-flows.spec.js"
+      ],
+      "catalog": [
+        "tests/afm-performance-battery.spec.js",
+        "tests/browser-flows.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "CALC-08",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/afm-performance-battery.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "CALC-09",
+      "priority": "P0",
+      "direct": [
+        "tests/engine-regression.spec.js"
+      ],
+      "catalog": [
+        "tests/afm-performance-battery.spec.js",
+        "tests/browser-flows.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "CALC-10",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/calculations.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "CALC-11",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/calculations.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "CALC-12",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-01",
+      "priority": "P0",
+      "direct": [
+        "tests/calculations.spec.js"
+      ],
+      "catalog": [
+        "tests/afm-performance-battery.spec.js",
+        "tests/calculations.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-02",
+      "priority": "P0",
+      "direct": [
+        "tests/calculations.spec.js"
+      ],
+      "catalog": [
+        "tests/afm-performance-battery.spec.js",
+        "tests/calculations.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-03",
+      "priority": "P0",
+      "direct": [
+        "tests/afm-performance-battery.spec.js"
+      ],
+      "catalog": [
+        "tests/calculations.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-04",
+      "priority": "P0",
+      "direct": [
+        "tests/calculations.spec.js"
+      ],
+      "catalog": [
+        "tests/calculations.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-05",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-06",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-07",
+      "priority": "P0",
+      "direct": [
+        "tests/afm-landing.spec.js",
+        "tests/references/c56x-afm-figure-4-44.json"
+      ],
+      "catalog": [
+        "tests/afm-landing.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-08",
+      "priority": "P0",
+      "direct": [
+        "tests/calculations.spec.js"
+      ],
+      "catalog": [
+        "tests/calculations.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-09",
+      "priority": "P0",
+      "direct": [
+        "tests/calculations.spec.js"
+      ],
+      "catalog": [
+        "tests/afm-performance-battery.spec.js",
+        "tests/calculations.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-10",
+      "priority": "P0",
+      "direct": [
+        "tests/calculations.spec.js"
+      ],
+      "catalog": [
+        "tests/calculations.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-11",
+      "priority": "P0",
+      "direct": [
+        "tests/calculations.spec.js"
+      ],
+      "catalog": [
+        "tests/afm-performance-battery.spec.js",
+        "tests/calculations.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-12",
+      "priority": "P0",
+      "direct": [
+        "tests/node/c56x-afm-data-calculations.spec.js"
+      ],
+      "catalog": [
+        "tests/afm-performance-battery.spec.js",
+        "tests/calculations.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-13",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/browser-flows.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-14",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-15",
+      "priority": "P0",
+      "direct": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "catalog": [
+        "tests/browser-flows.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-16",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "C56-17",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "APT-01",
+      "priority": "P0",
+      "direct": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "APT-02",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "APT-03",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/node/airport-data-validation.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "APT-04",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "APT-05",
+      "priority": "P0",
+      "direct": [
+        "tests/browser-flows.spec.js"
+      ],
+      "catalog": [
+        "tests/browser-flows.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "APT-06",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/recent-code-regressions.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "APT-07",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/afm-landing.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "APT-08",
+      "priority": "P0",
+      "direct": [
+        "tests/node/airport-data-validation.spec.js"
+      ],
+      "catalog": [
+        "tests/node/airport-data-validation.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "APT-09",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "APT-10",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "APT-11",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/node/airport-data-validation.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "APT-12",
+      "priority": "P1",
+      "direct": [
+        "tests/node/source-integrity.spec.js"
+      ],
+      "catalog": [
+        "tests/initialization-and-limits.spec.js",
+        "tests/node/source-integrity.spec.js",
+        "tests/pwa.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "SAVE-01",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "SAVE-02",
+      "priority": "P1",
+      "direct": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "SAVE-03",
+      "priority": "P0",
+      "direct": [
+        "tests/custom-airport-issues.spec.js"
+      ],
+      "catalog": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "SAVE-04",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/dispatch-schedule.spec.js",
+        "tests/initialization-and-limits.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "SAVE-05",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [
+        "tests/stress.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "SAVE-06",
+      "priority": "P1",
+      "direct": [
+        "tests/custom-airport-issues.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "SAVE-07",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/browser-flows.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "SAVE-08",
+      "priority": "P1",
+      "direct": [
+        "tests/dispatch.spec.js",
+        "tests/metar.spec.js",
+        "tests/node/dispatch-calculations.spec.js",
+        "tests/node/dispatch-taf.spec.js",
+        "tests/recent-code-regressions.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "METAR-01",
+      "priority": "P0",
+      "direct": [
+        "tests/metar.spec.js"
+      ],
+      "catalog": [
+        "tests/metar.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "METAR-02",
+      "priority": "P0",
+      "direct": [
+        "tests/metar.spec.js"
+      ],
+      "catalog": [
+        "tests/metar.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "METAR-03",
+      "priority": "P0",
+      "direct": [
+        "tests/metar.spec.js"
+      ],
+      "catalog": [
+        "tests/metar.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "METAR-04",
+      "priority": "P0",
+      "direct": [
+        "tests/metar.spec.js"
+      ],
+      "catalog": [
+        "tests/metar.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "METAR-05",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/metar.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "METAR-06",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [
+        "tests/recent-code-regressions.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "METAR-07",
+      "priority": "P0",
+      "direct": [
+        "tests/metar.spec.js"
+      ],
+      "catalog": [
+        "tests/metar.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "METAR-08",
+      "priority": "P0",
+      "direct": [
+        "tests/stress.spec.js"
+      ],
+      "catalog": [
+        "tests/stress.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "METAR-09",
+      "priority": "P1",
+      "direct": [
+        "tests/metar.spec.js"
+      ],
+      "catalog": [
+        "tests/metar.spec.js",
+        "tests/stress.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "METAR-10",
+      "priority": "P0",
+      "direct": [
+        "tests/metar.spec.js"
+      ],
+      "catalog": [
+        "tests/metar.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "METAR-11",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "METAR-12",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "UIREQ-01",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/initialization-and-limits.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "UIREQ-02",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "UIREQ-03",
+      "priority": "P0",
+      "direct": [
+        "tests/browser-flows.spec.js"
+      ],
+      "catalog": [
+        "tests/browser-flows.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "UIREQ-04",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "UIREQ-05",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "UIREQ-06",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [
+        "tests/browser-flows.spec.js",
+        "tests/ui-contract.spec.js",
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "UIREQ-07",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "UIREQ-08",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [
+        "tests/ipad-mini.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "UIREQ-09",
+      "priority": "P1",
+      "direct": [
+        "tests/ui-contract.spec.js"
+      ],
+      "catalog": [
+        "tests/ui-contract.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "UIREQ-10",
+      "priority": "P2",
+      "direct": [],
+      "catalog": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "OFF-01",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/node/source-integrity.spec.js",
+        "tests/pwa.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "OFF-02",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/pwa.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "OFF-03",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/pwa.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "OFF-04",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/initialization-and-limits.spec.js",
+        "tests/pwa.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "OFF-05",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/pwa.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "OFF-06",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [
+        "tests/pwa.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "OFF-07",
+      "priority": "P0",
+      "direct": [
+        "tests/pwa.spec.js"
+      ],
+      "catalog": [
+        "tests/pwa.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "OFF-08",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [
+        "tests/recent-code-regressions.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "OFF-09",
+      "priority": "P0",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "OFF-10",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [
+        "tests/pwa.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "DSP-01",
+      "priority": "P0",
+      "direct": [
+        "tests/dispatch-schedule.spec.js",
+        "tests/node/dispatch-calculations.spec.js",
+        "tests/node/dispatch-runway-selection.spec.js"
+      ],
+      "catalog": [
+        "tests/dispatch-schedule.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "DSP-02",
+      "priority": "P0",
+      "direct": [
+        "tests/dispatch.spec.js",
+        "tests/node/dispatch-calculations.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "DSP-03",
+      "priority": "P0",
+      "direct": [
+        "tests/dispatch-schedule.spec.js",
+        "tests/dispatch.spec.js",
+        "tests/node/dispatch-calculations.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "DSP-04",
+      "priority": "P0",
+      "direct": [
+        "tests/dispatch.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "DSP-05",
+      "priority": "P1",
+      "direct": [
+        "tests/dispatch.spec.js"
+      ],
+      "catalog": [
+        "tests/dispatch.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "DSP-06",
+      "priority": "P0",
+      "direct": [
+        "tests/dispatch-schedule.spec.js",
+        "tests/dispatch.spec.js",
+        "tests/node/dispatch-taf.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "DSP-07",
+      "priority": "P1",
+      "direct": [
+        "tests/dispatch.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "DSP-08",
+      "priority": "P1",
+      "direct": [
+        "tests/dispatch-schedule.spec.js",
+        "tests/dispatch.spec.js",
+        "tests/node/dispatch-presets.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "DSP-09",
+      "priority": "P0",
+      "direct": [
+        "tests/dispatch.spec.js",
+        "tests/node/dispatch-calculations.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "DSP-10",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "DSP-11",
+      "priority": "P0",
+      "direct": [
+        "tests/custom-airport-dispatch.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "DSP-12",
+      "priority": "P0",
+      "direct": [
+        "tests/custom-airport-dispatch.spec.js"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "LEG-01",
+      "priority": "P0",
+      "direct": [
+        "tests/next-leg.spec.js"
+      ],
+      "catalog": [
+        "tests/next-leg.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "REGBASE-01",
+      "priority": "P0",
+      "direct": [
+        "tests/engine-regression.spec.js",
+        "tests/references/engine-regression.json"
+      ],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "QA-01",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "QA-02",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "QA-03",
+      "priority": "P1",
+      "direct": [
+        "tests/node/coverage-report.spec.js"
+      ],
+      "catalog": [
+        "tests/node/coverage-report.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "QA-04",
+      "priority": "P1",
+      "direct": [
+        "tests/node/source-integrity.spec.js"
+      ],
+      "catalog": [
+        "tests/node/source-integrity.spec.js"
+      ],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "QA-05",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    },
+    {
+      "id": "QA-06",
+      "priority": "P1",
+      "direct": [],
+      "catalog": [],
+      "test_files_exist": true,
+      "scope": "file-link only, assertion not established"
+    }
+  ]
+}
