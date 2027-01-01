@@ -6,3 +6,5 @@ Record determinism inventory, repeat-run commands and first-attempt outcomes, ti
 Record governance preflight, active run/branch/PR inventory, resource limits, loop checks, kill-switch events and technical protection status; distinguish proposed from verified enforcement.
 
 Record finding type, credible operational scenario, severity, likelihood, confidence, existing mitigations and effectiveness evidence, residual risk, priority rationale and separate release-block status. Preserve original classifications and document reassessment with evidence; flag missing information and provisional conclusions.
+
+Record qualification and disposition of material findings, evidence and action rationale, deduplication, investigations and observations separately from implementation-ready issue proposals. Preserve safety concerns even when an issue is not ready.

@@ -52,3 +52,5 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 
 ## Independent QA exception
 Dry run is read-only for issues, including comments, labels, assignments, dependencies and closure. Search open and closed issues with pagination; deduplicate by underlying cause/function/evidence, not title alone. Produce proposals using the full issue contract in DOT-QA-SPECIFICATION.md. No publication or update without activation authorization.
+
+QA issue proposals must pass the mandatory Finding Qualification & Issue Eligibility assessment in DOT-QA-SPECIFICATION.md. Separate observations and investigations from implementation-ready proposals; reuse existing issues for material new evidence. General issue commands do not authorize Dot writes.
