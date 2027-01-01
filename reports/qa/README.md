@@ -4,3 +4,5 @@ For authorized QA documentation writes explicitly targeting qa/dry-run only, use
 Record determinism inventory, repeat-run commands and first-attempt outcomes, timing controls, suspected versus confirmed flakes, and false-pass checks. For separately authorized test-maintenance draft PRs, preserve original audit evidence and record candidate SHA, diff scope, before/after results, independent review requirement, PR link and CI status. Audit-only mode never edits tests or opens PRs.
 
 Record governance preflight, active run/branch/PR inventory, resource limits, loop checks, kill-switch events and technical protection status; distinguish proposed from verified enforcement.
+
+Record finding type, credible operational scenario, severity, likelihood, confidence, existing mitigations and effectiveness evidence, residual risk, priority rationale and separate release-block status. Preserve original classifications and document reassessment with evidence; flag missing information and provisional conclusions.

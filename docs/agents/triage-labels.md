@@ -16,4 +16,4 @@ Edit the "Label in our tracker" column to match whatever vocabulary you actually
 
 
 ## QA severity
-P0 potential critical safety, P1 serious safety/compliance, P2 verified other defect or test gap, P3 improvement. Severity is separate from triage status. Do not create labels or apply them during dry run; verify actual labels before future activation.
+P0 credible critical residual risk with absent or insufficient effective mitigations; P1 substantiated significant residual risk or serious compliance/integrity impact; P2 bounded or adequately mitigated defect or gap without established significant residual risk; P3 improvement. Apply DOT-QA-SPECIFICATION.md risk-based assessment; missing mitigation evidence requires provisional classification and needs-info where appropriate, not automatic downgrading or escalation to confirmed P0. Release-block status is separate. Severity is separate from triage status. Do not create labels or apply them during dry run; verify actual labels before future activation.
