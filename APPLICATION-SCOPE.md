@@ -1,4 +1,4 @@
-# Application Scope & Operational Context — approved owner baseline (v2.2)
+# Application Scope & Operational Context — approved owner baseline (v2.3)
 Status: owner-approved operational intent and QA boundaries; not a claim of regulatory approval or completed technical verification.
 
 ## Operational intent and responsibility
@@ -27,5 +27,5 @@ Status: owner-approved operational intent and QA boundaries; not a claim of regu
 - Prefer the smallest safe, verifiable fix. Overall QA approval requires applicable requirements, adequate safety-critical verification and no unacceptable residual risk; it is not formal operational authorization.
 
 ## Scope inventory and unresolved details
-Existing documentation indicates BE20, B190 and C56X families, aircraft-specific workbooks/configurations, performance and dispatch functions, airport/weather data and PWA. These are discovery leads, not independently verified inventory. TESTING.md identifies iPad mini A17 Pro portrait as a full-support target; browser emulation is not physical validation. Audit the frozen product SHA and document each implemented function's ID, intended use, aircraft/configuration, envelope, platform, data geography/currency, applicability, status, limitations, evidence and owner decisions.
+Existing documentation indicates BE20, B190 and C56X families, aircraft-specific workbooks/configurations, performance and dispatch functions, airport/weather data and PWA. These are discovery leads, not independently verified inventory. TESTING.md identifies iPad mini A17 Pro portrait as a full-support target; browser emulation is not physical validation. Audit the latest main SHA frozen at preflight and document each implemented function's ID, intended use, aircraft/configuration, envelope, platform, data geography/currency, applicability, status, limitations, evidence and owner decisions.
 Still verify aircraft serial/configuration, AFM revision traceability, exact functions and operational limits, geographic coverage, offline/freshness policies, EFB classification, intended physical devices/OS, approved tolerances and requirement sources. Do not assume owner approval of unspecified details. Scope changes require approval; never narrow scope to hide failures.
