@@ -1,0 +1,818 @@
+{
+  "note": "Automated direct-link screen; not requirement verification or hazard coverage.",
+  "rows": [
+    {
+      "id": "INIT-DIAGNOSTICS-54",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "INIT-TAB-27",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/initialization-and-limits.spec.js",
+        "tests/dispatch.spec.js",
+        "tests/browser-flows.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "INIT-01",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "INIT-02",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "INIT-03",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "INIT-04",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "INIT-05",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "INIT-06",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/stress.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "INIT-07",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "INIT-08",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/node/performance-inputs.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "INIT-09",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "CALC-01",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/node/performance-limits.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "CALC-02",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/node/performance-limits.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "CALC-03",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "CALC-04",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/node/performance-limits.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "CALC-05",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/node/performance-inputs.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "CALC-06",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "CALC-07",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/browser-flows.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "CALC-08",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "CALC-09",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/engine-regression.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "CALC-10",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "CALC-11",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "CALC-12",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-01",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/calculations.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-02",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/calculations.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-03",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/afm-performance-battery.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-04",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/calculations.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-05",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-06",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-07",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/afm-landing.spec.js",
+        "tests/references/c56x-afm-figure-4-44.json"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-08",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/calculations.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-09",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/calculations.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-10",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/calculations.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-11",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/calculations.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-12",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/node/c56x-afm-data-calculations.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-13",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-14",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-15",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/initialization-and-limits.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-16",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "C56-17",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "APT-01",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "APT-02",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "APT-03",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "APT-04",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "APT-05",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/browser-flows.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "APT-06",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "APT-07",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "APT-08",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/node/airport-data-validation.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "APT-09",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "APT-10",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "APT-11",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "APT-12",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/node/source-integrity.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "SAVE-01",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "SAVE-02",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/ui-feature-coverage.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "SAVE-03",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/custom-airport-issues.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "SAVE-04",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "SAVE-05",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "SAVE-06",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/custom-airport-issues.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "SAVE-07",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "SAVE-08",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/metar.spec.js",
+        "tests/dispatch.spec.js",
+        "tests/node/dispatch-taf.spec.js",
+        "tests/node/dispatch-calculations.spec.js",
+        "tests/recent-code-regressions.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "METAR-01",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/metar.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "METAR-02",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/metar.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "METAR-03",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/metar.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "METAR-04",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/metar.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "METAR-05",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "METAR-06",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "METAR-07",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/metar.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "METAR-08",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/stress.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "METAR-09",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/metar.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "METAR-10",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/metar.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "METAR-11",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "METAR-12",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "UIREQ-01",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "UIREQ-02",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "UIREQ-03",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/browser-flows.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "UIREQ-04",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "UIREQ-05",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "UIREQ-06",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "UIREQ-07",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "UIREQ-08",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "UIREQ-09",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/ui-contract.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "UIREQ-10",
+      "priority": "P2",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "OFF-01",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "OFF-02",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "OFF-03",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "OFF-04",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "OFF-05",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "OFF-06",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "OFF-07",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/pwa.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "OFF-08",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "OFF-09",
+      "priority": "P0",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "OFF-10",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "DSP-01",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/node/dispatch-calculations.spec.js",
+        "tests/node/dispatch-runway-selection.spec.js",
+        "tests/dispatch-schedule.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "DSP-02",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/node/dispatch-calculations.spec.js",
+        "tests/dispatch.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "DSP-03",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/node/dispatch-calculations.spec.js",
+        "tests/dispatch-schedule.spec.js",
+        "tests/dispatch.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "DSP-04",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/dispatch.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "DSP-05",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/dispatch.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "DSP-06",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/node/dispatch-taf.spec.js",
+        "tests/dispatch-schedule.spec.js",
+        "tests/dispatch.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "DSP-07",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/dispatch.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "DSP-08",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/dispatch-schedule.spec.js",
+        "tests/node/dispatch-presets.spec.js",
+        "tests/dispatch.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "DSP-09",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/node/dispatch-calculations.spec.js",
+        "tests/dispatch.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "DSP-10",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "DSP-11",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/custom-airport-dispatch.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "DSP-12",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/custom-airport-dispatch.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "LEG-01",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/next-leg.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "REGBASE-01",
+      "priority": "P0",
+      "directTestFiles": [
+        "tests/engine-regression.spec.js",
+        "tests/references/engine-regression.json"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "QA-01",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "QA-02",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "QA-03",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/node/coverage-report.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "QA-04",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/node/source-integrity.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "QA-05",
+      "priority": "P1",
+      "directTestFiles": [],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    },
+    {
+      "id": "QA-06",
+      "priority": "P1",
+      "directTestFiles": [
+        "tests/metar.spec.js",
+        "tests/ui-feature-coverage.spec.js",
+        "tests/references/c56x-afm-figure-4-44.json",
+        "tests/pwa.spec.js"
+      ],
+      "note": "Linkage only; existence, assertion quality, current applicability and completeness not established"
+    }
+  ]
+}
